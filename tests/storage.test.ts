@@ -198,6 +198,8 @@ test("malformed state recovers without crashing", async () => {
     ["empty profile id", { ...valid, profiles: { ester: { ...validProfile, id: "" } } }],
     ["empty profile name", { ...valid, profiles: { ester: { ...validProfile, name: "" } } }],
     ["empty profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: "" } } }],
+    ["blank profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: "   " } } }],
+    ["non-canonical profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: " sun " } } }],
     ["empty profile createdAt", { ...valid, profiles: { ester: { ...validProfile, createdAt: "" } } }],
     ["invalid profile createdAt", { ...valid, profiles: { ester: { ...validProfile, createdAt: "not-a-date" } } }],
     ["impossible profile createdAt", { ...valid, profiles: { ester: { ...validProfile, createdAt: "2026-02-30T12:00:00Z" } } }],

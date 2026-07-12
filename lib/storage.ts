@@ -151,6 +151,7 @@ function hasValidProfile(value: unknown, profileId: string): boolean {
     isNonemptyString(value.id) &&
     isNonemptyString(value.name) &&
     isNonemptyString(value.avatar) &&
+    value.avatar === value.avatar.trim() &&
     isStrictIsoTimestamp(value.createdAt) &&
     hasValidDiagnostics(value.diagnostics) &&
     hasValidProgress(value.progress)

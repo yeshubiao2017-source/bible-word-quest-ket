@@ -27,6 +27,7 @@
 - 新增 5 个平台逻辑测试，覆盖存储快照/恢复、完整 runtime schema、hostile speech API、英式声音优先级和注入式朗读；完整测试累计 15 个。
 - 根据 Task 6 质量复核对齐领域、存储与浏览器契约：avatar 会 trim 且不得为空，`createdAt` 与 `answeredAt` 复用严格 ISO timestamp 校验，attempts 只接受 safe integer 并显式阻止计数溢出。
 - Web Speech 公共类型现在可直接接收原生 `SpeechSynthesis` 与 `SpeechSynthesisUtterance`，同时保留可推断 fake 和 hostile runtime 防御；选中 voice 的 `lang` 只读取一次并使用同一快照完成朗读。
+- 根据 Task 6 规格复审继续收紧持久化 avatar：存档只接受 `addProfile` 可产生的 canonical 非空值，纯空白或带前后空白的 avatar 均作为损坏存档恢复。
 
 ## 已修复的上游问题
 
@@ -190,4 +191,18 @@ pixi run npm run typecheck                PASS（原生 Web Speech compile-time 
 pixi run npm run build                    PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=high     PASS（0 vulnerabilities）
 git diff --check                          PASS
+```
+
+Task 6 存档头像规格复审 RED/GREEN：
+
+```text
+pixi run npm run test:platform FAIL（4/5：纯空白 avatar 被旧 schema 接受）
+pixi run npm run test:platform PASS（5/5；纯空白及前后空白 avatar 均恢复）
+pixi run npm run test:domain   PASS（6/6）
+pixi run npm test              PASS（15/15）
+pixi run npm run lint          PASS（0 errors、0 warnings）
+pixi run npm run typecheck     PASS
+pixi run npm run build         PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=high PASS（0 vulnerabilities）
+git diff --check               PASS
 ```
