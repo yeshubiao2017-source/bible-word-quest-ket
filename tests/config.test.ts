@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+test("the local MVP is served from the root path with next start support", async () => {
+  const imported = await import("../next.config.js");
+  const config = imported.default as Record<string, unknown>;
+
+  assert.equal(config.basePath, undefined);
+  assert.equal(config.output, undefined);
+});
+
+test("GitHub automation validates the server build instead of uploading a removed out directory", async () => {
+  const workflow = await readFile(".github/workflows/deploy.yml", "utf8");
+
+  assert.doesNotMatch(workflow, /upload-pages-artifact|deploy-pages|path:\s*\.\/out/);
+  assert.match(workflow, /npm test/);
+  assert.match(workflow, /npm run build/);
+});

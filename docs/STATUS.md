@@ -1,6 +1,6 @@
 # 当前状态
 
-更新时间：2026-07-12
+更新时间：2026-07-11
 
 ## 已完成
 
@@ -46,6 +46,10 @@
 - 新增第 4 个 UI 顶层测试，锁定 hydration 前只渲染读取壳且不泄漏旧题库文本；完整测试累计 22 个。
 - 根据 Task 7C 质量复核修正练习难度来源：词义与听力共用词义测评等级，拼读与完整拼词共用拼读测评等级，但四种练习的掌握度和复习日期仍分别记录到原轨道。
 - 四个学习屏幕组件不再各自声明 `<main>`；页面只保留 `app/page.tsx` 的唯一主内容 landmark。存储读取 API 抛错现在显示“无法保存”类提示，只有成功读取到损坏 JSON/schema 才显示“存档格式异常”。
+- 移除上游 GitHub Pages 专用的 `basePath` 和静态导出模式，开发与生产服务均可直接从 `http://localhost:端口/` 打开；新增根路径配置回归测试。
+- 将不再兼容服务器构建的 GitHub Pages 发布流程改为普通 CI，自动执行测试、lint、typecheck、build 和高危依赖审计。
+- 真实浏览器已完成档案创建、6 道词义测评、4 道拼读测评、四种单词练习、反馈后 gloss、英文故事朗读和刷新恢复。
+- 768×1024 与 1024×1366 两种 iPad 视口均无横向溢出，可见按钮最小高度为 52px；题目页同样无横向溢出，浏览器控制台无 error/warn。
 
 ## 已修复的上游问题
 
@@ -57,7 +61,9 @@
 
 阶段 B 的纯逻辑和阶段 C 的 Task 7A、7B、7C 已完成；正式首页现在只使用 KET/PET 圣经单词学习流程，旧多语言题库不再参与构建。
 
-下一步执行 Task 8：启动本地服务，在真实浏览器完成档案、两段测评、四种练习、故事听力、刷新恢复、存储/朗读失败提示及 768×1024、1024×1366 两种 iPad 视口验收，并更新中文 README。
+Task 8 的真实浏览器主流程、刷新恢复和 iPad 视口验收已完成。存储损坏、存储 API 异常和朗读 API 缺失继续由平台自动化测试覆盖；浏览器控制接口未直接篡改 `localStorage` 做异常注入。
+
+Task 8 已完成；当前仅保留后续内容扩充和可访问性优化，不再有 MVP 阻塞项。
 
 ## 验证记录
 
@@ -267,6 +273,46 @@ pixi run npm run build                 PASS（Next.js 16.2.10，执行 TypeScrip
 pixi run npm audit --audit-level=high  PASS（0 vulnerabilities）
 git diff --check                       PASS
 ```
+
+Task 8 本地根路径修复 RED/GREEN：
+
+```text
+真实浏览器 RED：http://localhost:3000/ 返回 404；/bible-quiz-kids 可打开
+config test RED：basePath actual /bible-quiz-kids，expected undefined
+config test GREEN：根路径与 next start 配置通过（1/1）
+真实浏览器 GREEN：http://localhost:3000/ 直接进入“选择学习档案”
+CI workflow RED：仍上传静态导出目录 ./out，但服务器构建不再生成该目录
+CI workflow GREEN：改为服务器构建质量门，不再引用 Pages/out
+```
+
+Task 8 真实浏览器验收：
+
+```text
+儿童档案                  PASS（Ester QA，本机档案）
+词义测评                  PASS（6/6，结果 challenge）
+拼读测评                  PASS（4/4，结果 challenge）
+词义/听力/拼读/完整拼词   PASS（四轨均完成一次正确答题）
+反馈后超纲词解释          PASS（disciples：门徒）
+故事听力与朗读按钮        PASS（Jesus Calms the Storm）
+刷新恢复                  PASS（档案与两个测评结果保持）
+768×1024                 PASS（scrollWidth 768，无横向溢出，最小按钮 52px）
+1024×1366                PASS（scrollWidth 1024，无横向溢出，最小按钮 52px）
+浏览器控制台              PASS（0 error/warn）
+```
+
+Task 8 最终质量门与生产根地址：
+
+```text
+pixi run npm test                    PASS（24/24）
+pixi run npm run lint                PASS（0 warnings）
+pixi run npm run typecheck           PASS
+pixi run npm run build               PASS（生产路由 /）
+pixi run npm audit --audit-level=high PASS（0 vulnerabilities）
+git diff --check                     PASS
+curl -I http://127.0.0.1:3000/       PASS（HTTP 200，next start）
+```
+
+正式服务切换后，应用内浏览器曾短暂落入自身的 `ERR_CONNECTION_REFUSED` 错误页，随后浏览器安全策略禁止从该内部错误页重试。这里没有绕过浏览器策略；生产根地址改由独立 HTTP 请求确认，完整交互仍以前述真实浏览器开发服务验收为准。
 
 Task 7A 学习会话状态机 RED：
 
