@@ -239,6 +239,10 @@ function parseAnsweredAt(answeredAt: unknown): Date {
 function dateAfter(answeredAt: Date, days: number): string {
   const date = new Date(answeredAt.getTime());
   date.setUTCDate(date.getUTCDate() + days);
+  const reviewYear = date.getUTCFullYear();
+  if (reviewYear < 0 || reviewYear > 9999) {
+    throw new Error("REVIEW_DATE_OUT_OF_RANGE");
+  }
   return date.toISOString().slice(0, 10);
 }
 

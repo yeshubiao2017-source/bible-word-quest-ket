@@ -29,8 +29,10 @@ function hasOwn(record: UnknownRecord, property: string): boolean {
   return Object.hasOwn(record, property);
 }
 
-function isNonemptyString(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
+function isCanonicalNonemptyString(value: unknown): value is string {
+  return (
+    typeof value === "string" && value.length > 0 && value === value.trim()
+  );
 }
 
 function daysInMonth(year: number, month: number): number {
@@ -129,7 +131,7 @@ function hasValidProgress(value: unknown): boolean {
   if (!isRecord(value)) return false;
   return Object.keys(value).every(
     (wordId) =>
-      isNonemptyString(wordId) && hasValidWordProgress(value[wordId]),
+      isCanonicalNonemptyString(wordId) && hasValidWordProgress(value[wordId]),
   );
 }
 
@@ -148,10 +150,9 @@ function hasValidProfile(value: unknown, profileId: string): boolean {
 
   return (
     value.id === profileId &&
-    isNonemptyString(value.id) &&
-    isNonemptyString(value.name) &&
-    isNonemptyString(value.avatar) &&
-    value.avatar === value.avatar.trim() &&
+    isCanonicalNonemptyString(value.id) &&
+    isCanonicalNonemptyString(value.name) &&
+    isCanonicalNonemptyString(value.avatar) &&
     isStrictIsoTimestamp(value.createdAt) &&
     hasValidDiagnostics(value.diagnostics) &&
     hasValidProgress(value.progress)
@@ -176,7 +177,7 @@ function isLearningState(value: unknown): value is LearningState {
     profileIds.length > 3 ||
     !profileIds.every(
       (profileId) =>
-        isNonemptyString(profileId) &&
+        isCanonicalNonemptyString(profileId) &&
         hasValidProfile(profiles[profileId], profileId),
     )
   ) {
@@ -185,7 +186,7 @@ function isLearningState(value: unknown): value is LearningState {
 
   return (
     value.activeProfileId === null ||
-    (isNonemptyString(value.activeProfileId) &&
+    (isCanonicalNonemptyString(value.activeProfileId) &&
       hasOwn(profiles, value.activeProfileId))
   );
 }

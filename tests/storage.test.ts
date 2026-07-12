@@ -197,6 +197,24 @@ test("malformed state recovers without crashing", async () => {
     ["profile id mismatch", { ...valid, profiles: { ester: { ...validProfile, id: "other" } } }],
     ["empty profile id", { ...valid, profiles: { ester: { ...validProfile, id: "" } } }],
     ["empty profile name", { ...valid, profiles: { ester: { ...validProfile, name: "" } } }],
+    ["blank profile name", { ...valid, profiles: { ester: { ...validProfile, name: "   " } } }],
+    ["non-canonical profile name", { ...valid, profiles: { ester: { ...validProfile, name: " Ester " } } }],
+    [
+      "blank profile key and id",
+      {
+        ...valid,
+        activeProfileId: null,
+        profiles: { "   ": { ...validProfile, id: "   " } },
+      },
+    ],
+    [
+      "non-canonical active profile key and id",
+      {
+        ...valid,
+        activeProfileId: " ester ",
+        profiles: { " ester ": { ...validProfile, id: " ester " } },
+      },
+    ],
     ["empty profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: "" } } }],
     ["blank profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: "   " } } }],
     ["non-canonical profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: " sun " } } }],
@@ -213,6 +231,8 @@ test("malformed state recovers without crashing", async () => {
     ["invalid diagnostic support", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { ...validProfile.diagnostics, meaning: { score: 0, supportLevel: "expert" } } } } }],
     ["array progress", { ...valid, profiles: { ester: { ...validProfile, progress: [] } } }],
     ["empty word id", { ...valid, profiles: { ester: { ...validProfile, progress: { "": validWordProgress } } } }],
+    ["blank word id", { ...valid, profiles: { ester: { ...validProfile, progress: { "   ": validWordProgress } } } }],
+    ["non-canonical word id", { ...valid, profiles: { ester: { ...validProfile, progress: { " boat ": validWordProgress } } } }],
     ["null word progress", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": null } } } }],
     ["missing track", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { meaning: validTrack, listening: validTrack, phonics: validTrack } } } } }],
     ["array track", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: [] } } } } }],
@@ -291,6 +311,19 @@ test("malformed state recovers without crashing", async () => {
       memoryStorage({ [DEFAULT_KEY]: JSON.stringify(extraFields) }),
     ).load(),
     { state: extraFields, recovered: false },
+  );
+
+  const internalSpaceState = {
+    ...valid,
+    profiles: {
+      ester: { ...validProfile, name: "Mary Jane" },
+    },
+  };
+  assert.deepEqual(
+    createStore(
+      memoryStorage({ [DEFAULT_KEY]: JSON.stringify(internalSpaceState) }),
+    ).load(),
+    { state: internalSpaceState, recovered: false },
   );
 
   const maximumSafeAttempts = {

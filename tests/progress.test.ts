@@ -210,6 +210,47 @@ test("four mastery tracks stay independent with bounded UTC review spacing", asy
   }
   assert.strictEqual(state, beforeInvalidTimestamps);
 
+  const lastInRangeState = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-last-in-range",
+    track: "meaning",
+    correct: true,
+    answeredAt: "9999-12-30T00:00:00Z",
+  });
+  assert.deepEqual(
+    lastInRangeState.profiles.a.progress["a2-last-in-range"].meaning,
+    { mastery: 1, nextReviewAt: "9999-12-31", attempts: 1 },
+  );
+  assert.equal(state.profiles.a.progress["a2-last-in-range"], undefined);
+
+  const finalDayIncorrectState = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-final-day",
+    track: "meaning",
+    correct: false,
+    answeredAt: "9999-12-31T00:00:00Z",
+  });
+  assert.deepEqual(
+    finalDayIncorrectState.profiles.a.progress["a2-final-day"].meaning,
+    { mastery: 0, nextReviewAt: "9999-12-31", attempts: 1 },
+  );
+
+  const beforeReviewOverflow = state;
+  const reviewOverflowSnapshot = structuredClone(state);
+  assert.throws(
+    () =>
+      recordAnswer(state, {
+        profileId: "a",
+        wordId: "a2-review-overflow",
+        track: "meaning",
+        correct: true,
+        answeredAt: "9999-12-31T00:00:00Z",
+      }),
+    hasMessage("REVIEW_DATE_OUT_OF_RANGE"),
+  );
+  assert.strictEqual(state, beforeReviewOverflow);
+  assert.deepEqual(state, reviewOverflowSnapshot);
+
   const offsetState = recordAnswer(state, {
     profileId: "a",
     wordId: "a2-offset",
