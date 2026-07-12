@@ -22,6 +22,9 @@
 - 新增 prototype-key 安全保护：档案和单词 ID 只认 own property，`toString`、`constructor`、`__proto__` 不会误命中或污染 `Object.prototype`。
 - 新增 6 个领域逻辑测试，覆盖档案隔离与不可变更新、四轨掌握度、双轨测评阈值、三类题目、自适应难度限制、到期优先和无候选错误；完整测试累计 10 个。
 - 根据质量复核强化领域输入边界：diagnostic score 与 supportLevel 必须语义一致，答题时间必须是严格合法的 ISO timestamp，Fisher–Yates RNG 必须为 `[0, 1)` 内有限数。
+- 新增版本化本地存储封装，完整校验 `LearningState` v1 的档案、双轨测评、四轨进度和严格日期；读取或存档损坏时返回全新初始状态，写入与清除错误留给后续 UI 提示。
+- 新增英式优先 Web Speech 封装：精确 `en-GB`、`en-GB-*`、其他英语声音依次回退；语音列表、构造器和浏览器 API 异常均稳定降级，不阻断学习流程。
+- 新增 5 个平台逻辑测试，覆盖存储快照/恢复、完整 runtime schema、hostile speech API、英式声音优先级和注入式朗读；完整测试累计 15 个。
 
 ## 已修复的上游问题
 
@@ -31,9 +34,9 @@
 
 ## 当前任务
 
-阶段 B 的内容模型、儿童档案、双轨测评、掌握度和自适应选词纯逻辑已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片未接入 React/UI、localStorage 或朗读流程。
+阶段 B 的内容模型、儿童档案、双轨测评、掌握度、自适应选词、版本化 localStorage 和英式优先朗读纯逻辑已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片仍未接入 React/UI。
 
-下一步继续阶段 B 的版本化 localStorage 与英式优先 speech 纯逻辑；旧题库留待后续接线任务替换。
+下一步进入阶段 C：在 React 流程中接入档案/测评/学习状态、存档恢复提示和单词/情境句/故事朗读，并在接线任务中替换旧题库。
 
 ## 验证记录
 
@@ -137,6 +140,24 @@ Task 5 输入校验质量复核 GREEN：
 ```text
 pixi run npm run test:domain             PASS（6/6）
 pixi run npm test                        PASS（10/10）
+pixi run npm run lint                    PASS（0 errors、0 warnings）
+pixi run npm run typecheck               PASS
+pixi run npm run build                   PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
+git diff --check                         PASS
+```
+
+Task 6 本地存储与朗读 RED：
+
+```text
+pixi run npm run test:platform FAIL（5 个顶层测试均已登记，因 storage/speech 生产模块尚不存在而返回 ERR_MODULE_NOT_FOUND；0/5）
+```
+
+Task 6 本地存储与朗读 GREEN：
+
+```text
+pixi run npm run test:platform           PASS（5/5）
+pixi run npm test                        PASS（15/15）
 pixi run npm run lint                    PASS（0 errors、0 warnings）
 pixi run npm run typecheck               PASS
 pixi run npm run build                   PASS（Next.js 16.2.10，执行 TypeScript）

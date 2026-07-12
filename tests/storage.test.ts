@@ -1,0 +1,305 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+const DEFAULT_KEY = "bible-vocabulary-state";
+const NOW = "2026-07-11T12:00:00.000Z";
+
+const loadStorage = async () => {
+  const [storage, progress] = await Promise.all([
+    import("../lib/storage"),
+    import("../lib/learning/progress"),
+  ]);
+  return { ...storage, ...progress };
+};
+
+function memoryStorage(seed: Readonly<Record<string, string>> = {}) {
+  const values = new Map(Object.entries(seed));
+
+  return {
+    getItem(key: string): string | null {
+      return values.get(key) ?? null;
+    },
+    setItem(key: string, value: string): void {
+      values.set(key, value);
+    },
+    removeItem(key: string): void {
+      values.delete(key);
+    },
+  };
+}
+
+function completePersistedState() {
+  return {
+    version: 1,
+    activeProfileId: "ester",
+    profiles: {
+      ester: {
+        id: "ester",
+        name: "Ester",
+        avatar: "sun",
+        createdAt: NOW,
+        diagnostics: {
+          meaning: { score: 4, supportLevel: "standard" },
+          phonics: { score: 3, supportLevel: "standard" },
+        },
+        progress: {
+          "a2-boat": {
+            meaning: {
+              mastery: 1,
+              attempts: 1,
+              nextReviewAt: "2026-07-12",
+            },
+            listening: { mastery: 0, attempts: 0, nextReviewAt: null },
+            phonics: { mastery: 0, attempts: 0, nextReviewAt: null },
+            spelling: { mastery: 0, attempts: 0, nextReviewAt: null },
+          },
+        },
+      },
+    },
+  };
+}
+
+test("store round-trips complete versioned state", async () => {
+  const {
+    addProfile,
+    createInitialState,
+    createStore,
+    recordAnswer,
+    setDiagnosticResult,
+  } = await loadStorage();
+  let state = addProfile(
+    createInitialState(),
+    { id: "ester", name: "Ester", avatar: "sun" },
+    NOW,
+  );
+  state = setDiagnosticResult(state, "ester", "meaning", {
+    score: 4,
+    supportLevel: "standard",
+  });
+  state = setDiagnosticResult(state, "ester", "phonics", {
+    score: 3,
+    supportLevel: "standard",
+  });
+  state = recordAnswer(state, {
+    profileId: "ester",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: true,
+    answeredAt: NOW,
+  });
+
+  const storage = memoryStorage();
+  const store = createStore(storage);
+  store.save(state);
+  const firstLoad = store.load();
+  const secondLoad = store.load();
+  assert.deepEqual(firstLoad, { state, recovered: false });
+  assert.deepEqual(secondLoad, firstLoad);
+  assert.notStrictEqual(firstLoad, secondLoad);
+  assert.notStrictEqual(firstLoad.state, secondLoad.state);
+  assert.notStrictEqual(
+    firstLoad.state.profiles.ester,
+    secondLoad.state.profiles.ester,
+  );
+
+  const snapshot = structuredClone(state);
+  store.save(snapshot);
+  const mutableSnapshot = snapshot as unknown as {
+    activeProfileId: string | null;
+    profiles: Record<string, { name: string }>;
+  };
+  mutableSnapshot.activeProfileId = "changed";
+  mutableSnapshot.profiles.ester.name = "Changed";
+  const snapshotLoad = store.load();
+  assert.equal(snapshotLoad.state.activeProfileId, "ester");
+  assert.equal(snapshotLoad.state.profiles.ester.name, "Ester");
+
+  const mutableLoad = snapshotLoad.state as unknown as {
+    activeProfileId: string | null;
+    profiles: Record<string, { name: string }>;
+  };
+  mutableLoad.activeProfileId = "changed-again";
+  mutableLoad.profiles.ester.name = "Changed again";
+  const untouchedLoad = store.load();
+  assert.equal(untouchedLoad.state.activeProfileId, "ester");
+  assert.equal(untouchedLoad.state.profiles.ester.name, "Ester");
+
+  store.clear();
+  const firstEmptyLoad = store.load();
+  const secondEmptyLoad = store.load();
+  assert.deepEqual(firstEmptyLoad, {
+    state: createInitialState(),
+    recovered: false,
+  });
+  assert.deepEqual(secondEmptyLoad, firstEmptyLoad);
+  assert.notStrictEqual(firstEmptyLoad.state, secondEmptyLoad.state);
+
+  const customStorage = memoryStorage();
+  const customStore = createStore(customStorage, "custom-key");
+  customStore.save(state);
+  assert.equal(customStorage.getItem(DEFAULT_KEY), null);
+  assert.equal(customStorage.getItem("custom-key"), JSON.stringify(state));
+  assert.deepEqual(customStore.load(), { state, recovered: false });
+
+  const writeError = new Error("WRITE_FAILED");
+  const removeError = new Error("REMOVE_FAILED");
+  const failingStore = createStore({
+    getItem: () => null,
+    setItem: () => {
+      throw writeError;
+    },
+    removeItem: () => {
+      throw removeError;
+    },
+  });
+  assert.throws(() => failingStore.save(state), (error) => error === writeError);
+  assert.throws(() => failingStore.clear(), (error) => error === removeError);
+});
+
+test("malformed state recovers without crashing", async () => {
+  const { createInitialState, createStore } = await loadStorage();
+  const valid = completePersistedState();
+  const validProfile = valid.profiles.ester;
+  const validTrack = validProfile.progress["a2-boat"].meaning;
+  const validWordProgress = validProfile.progress["a2-boat"];
+
+  const invalidStates: ReadonlyArray<readonly [string, unknown]> = [
+    ["null", null],
+    ["array", []],
+    ["number", 1],
+    ["string", "state"],
+    ["boolean", true],
+    ["wrong version", { ...valid, version: 2 }],
+    ["missing version", { activeProfileId: null, profiles: {} }],
+    ["null profiles", { ...valid, profiles: null }],
+    ["array profiles", { ...valid, profiles: [] }],
+    ["primitive profiles", { ...valid, profiles: "profiles" }],
+    [
+      "too many profiles",
+      {
+        ...valid,
+        activeProfileId: "a",
+        profiles: Object.fromEntries(
+          ["a", "b", "c", "d"].map((id) => [
+            id,
+            { ...validProfile, id, progress: {} },
+          ]),
+        ),
+      },
+    ],
+    ["empty active profile", { ...valid, activeProfileId: "" }],
+    ["non-string active profile", { ...valid, activeProfileId: 1 }],
+    ["missing active profile", { ...valid, activeProfileId: "missing" }],
+    ["inherited active profile", { ...valid, activeProfileId: "toString", profiles: {} }],
+    ["empty profile key", { ...valid, activeProfileId: null, profiles: { "": { ...validProfile, id: "" } } }],
+    ["null profile", { ...valid, profiles: { ester: null } }],
+    ["array profile", { ...valid, profiles: { ester: [] } }],
+    ["profile id mismatch", { ...valid, profiles: { ester: { ...validProfile, id: "other" } } }],
+    ["empty profile id", { ...valid, profiles: { ester: { ...validProfile, id: "" } } }],
+    ["empty profile name", { ...valid, profiles: { ester: { ...validProfile, name: "" } } }],
+    ["empty profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: "" } } }],
+    ["empty profile createdAt", { ...valid, profiles: { ester: { ...validProfile, createdAt: "" } } }],
+    ["missing diagnostics", { ...valid, profiles: { ester: { ...validProfile, diagnostics: undefined } } }],
+    ["array diagnostics", { ...valid, profiles: { ester: { ...validProfile, diagnostics: [] } } }],
+    ["missing meaning diagnostic", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { phonics: null } } } }],
+    ["fractional meaning score", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { ...validProfile.diagnostics, meaning: { score: 1.5, supportLevel: "support" } } } } }],
+    ["meaning score out of range", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { ...validProfile.diagnostics, meaning: { score: 7, supportLevel: "challenge" } } } } }],
+    ["phonics score out of range", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { ...validProfile.diagnostics, phonics: { score: 5, supportLevel: "challenge" } } } } }],
+    ["diagnostic support mismatch", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { ...validProfile.diagnostics, meaning: { score: 0, supportLevel: "standard" } } } } }],
+    ["invalid diagnostic support", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { ...validProfile.diagnostics, meaning: { score: 0, supportLevel: "expert" } } } } }],
+    ["array progress", { ...valid, profiles: { ester: { ...validProfile, progress: [] } } }],
+    ["empty word id", { ...valid, profiles: { ester: { ...validProfile, progress: { "": validWordProgress } } } }],
+    ["null word progress", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": null } } } }],
+    ["missing track", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { meaning: validTrack, listening: validTrack, phonics: validTrack } } } } }],
+    ["array track", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: [] } } } } }],
+    ["mastery below range", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, mastery: -1 } } } } } }],
+    ["mastery above range", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, mastery: 4 } } } } } }],
+    ["fractional mastery", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, mastery: 1.5 } } } } } }],
+    ["negative attempts", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, attempts: -1 } } } } } }],
+    ["fractional attempts", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, attempts: 1.5 } } } } } }],
+    ["invalid review format", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, nextReviewAt: "2026-7-12" } } } } } }],
+    ["impossible review date", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, nextReviewAt: "2026-02-30" } } } } } }],
+    ["timestamp review date", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, nextReviewAt: NOW } } } } } }],
+  ];
+
+  const malformedJsonStore = createStore(
+    memoryStorage({ [DEFAULT_KEY]: "{" }),
+  );
+  assert.deepEqual(malformedJsonStore.load(), {
+    state: createInitialState(),
+    recovered: true,
+  });
+
+  for (const [name, value] of invalidStates) {
+    const store = createStore(
+      memoryStorage({ [DEFAULT_KEY]: JSON.stringify(value) }),
+    );
+    const firstLoad = store.load();
+    const secondLoad = store.load();
+    assert.deepEqual(
+      firstLoad,
+      { state: createInitialState(), recovered: true },
+      name,
+    );
+    assert.deepEqual(secondLoad, firstLoad, name);
+    assert.notStrictEqual(firstLoad, secondLoad, name);
+    assert.notStrictEqual(firstLoad.state, secondLoad.state, name);
+  }
+
+  const absentStore = createStore(memoryStorage());
+  const firstAbsentLoad = absentStore.load();
+  const secondAbsentLoad = absentStore.load();
+  assert.deepEqual(firstAbsentLoad, {
+    state: createInitialState(),
+    recovered: false,
+  });
+  assert.notStrictEqual(firstAbsentLoad.state, secondAbsentLoad.state);
+
+  const throwingStore = createStore({
+    getItem(): string | null {
+      throw new Error("READ_FAILED");
+    },
+    setItem(): void {},
+    removeItem(): void {},
+  });
+  const firstThrowingLoad = throwingStore.load();
+  const secondThrowingLoad = throwingStore.load();
+  assert.deepEqual(firstThrowingLoad, {
+    state: createInitialState(),
+    recovered: true,
+  });
+  assert.notStrictEqual(firstThrowingLoad.state, secondThrowingLoad.state);
+
+  const extraFields = {
+    ...valid,
+    ignored: true,
+    profiles: {
+      ester: {
+        ...validProfile,
+        ignored: "allowed",
+        diagnostics: { ...validProfile.diagnostics, ignored: true },
+      },
+    },
+  };
+  assert.deepEqual(
+    createStore(
+      memoryStorage({ [DEFAULT_KEY]: JSON.stringify(extraFields) }),
+    ).load(),
+    { state: extraFields, recovered: false },
+  );
+
+  const prototypeProfiles = Object.create(null) as Record<string, unknown>;
+  prototypeProfiles.__proto__ = { ...validProfile, id: "__proto__" };
+  const prototypeState = {
+    ...valid,
+    activeProfileId: "__proto__",
+    profiles: prototypeProfiles,
+  };
+  const prototypeLoad = createStore(
+    memoryStorage({ [DEFAULT_KEY]: JSON.stringify(prototypeState) }),
+  ).load();
+  assert.equal(prototypeLoad.recovered, false);
+  assert.equal(prototypeLoad.state.activeProfileId, "__proto__");
+  assert.equal(Object.hasOwn(prototypeLoad.state.profiles, "__proto__"), true);
+  assert.equal(Object.hasOwn(Object.prototype, "ester"), false);
+});
