@@ -571,6 +571,27 @@ test("validators report malformed data without throwing", async () => {
     );
   }
 
+  const boatOne = { ...freshBoat(), id: "boat-one" };
+  const boatTwo = { ...freshBoat(), id: "boat-two" };
+  const sharedWordErrors = expectPassageError(
+    "different target ids sharing a missing word are deduplicated",
+    {
+      ...validPassage,
+      text: "Jesus rested.",
+      targetWordIds: ["boat-one", "boat-two"],
+    },
+    [boatOne, boatTwo],
+    'passage.text must contain target word "boat"',
+  );
+  const sharedWordTextErrors = sharedWordErrors.filter(
+    (error) => error === 'passage.text must contain target word "boat"',
+  ).length;
+  if (sharedWordTextErrors !== 1) {
+    reviewFailures.push(
+      `different target ids sharing a missing word are deduplicated: expected 1, got ${sharedWordTextErrors}`,
+    );
+  }
+
   const calmEntry = structuredClone(WORDS[12]);
   expectCatalogError(
     "catalog requires whole-word match",

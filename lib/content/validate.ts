@@ -376,6 +376,7 @@ function inspectListeningPassage(passage: unknown, words: unknown): string[] {
     }
 
     const inspectedTargetIds = new Set<string>();
+    const reportedMissingWordErrors = new Set<string>();
     for (let index = 0; index < indexedTargets.length; index += 1) {
       const target = indexedTargets[index];
       if (inspectedTargetIds.has(target.id)) {
@@ -392,7 +393,12 @@ function inspectListeningPassage(passage: unknown, words: unknown): string[] {
         isNonEmptyString(text) &&
         !containsWholeAsciiWord(text, targetWord)
       ) {
-        errors.push(`passage.text must contain target word "${targetWord}"`);
+        const missingWordError =
+          `passage.text must contain target word "${targetWord}"`;
+        if (!reportedMissingWordErrors.has(missingWordError)) {
+          reportedMissingWordErrors.add(missingWordError);
+          errors.push(missingWordError);
+        }
       }
     }
   }

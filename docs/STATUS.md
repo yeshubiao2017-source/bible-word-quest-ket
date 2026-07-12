@@ -17,6 +17,7 @@
 - 新增防御性内容校验，畸形词库、拼读数据和听力引用均返回稳定错误数组，不抛出 `TypeError`。
 - 新增 4 个内容模型测试，覆盖批准词表、`boat` 拼读题、故事听力复用和畸形输入。
 - 根据质量复核强化内容校验：稀疏数组不再跳过 holes，hostile getter 安全降级，中文选项保持唯一，目标词索引与重复错误保持稳定，并改用 ASCII 英文整词匹配。
+- 修复多个不同 target ID 映射同一缺失单词时的重复听力关联错误，同时保留 unknown ID 各自的原始索引错误。
 
 ## 已修复的上游问题
 
@@ -76,6 +77,13 @@ pixi run npm run typecheck                PASS
 pixi run npm run build                    PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
 git diff --check                          PASS
+```
+
+Task 4 听力关联去重 RED/GREEN：
+
+```text
+pixi run npm run test:content FAIL（两个不同 ID 指向 boat 时，相同 missing-word 错误计数为 2）
+pixi run npm run test:content PASS（4/4，相同 missing-word 错误计数为 1）
 ```
 
 Task 4 质量复核 RED：
