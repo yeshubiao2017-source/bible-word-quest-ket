@@ -30,6 +30,9 @@
 - 根据 Task 6 规格复审继续收紧持久化 avatar：存档只接受 `addProfile` 可产生的 canonical 非空值，纯空白或带前后空白的 avatar 均作为损坏存档恢复。
 - 根据 Task 6 代码质量复审统一持久化 canonical string：profile key/id/name/avatar、activeProfileId 和 progress wordId 均拒绝纯空白及前后空白，同时保留 `Mary Jane` 这类内部空格。
 - 复习日期生成会拒绝超出四位 UTC year 的结果并抛 `REVIEW_DATE_OUT_OF_RANGE`；`9999-12-30` 正确答题仍可生成并持久化 `9999-12-31`，最终日错误答题也保持可用。
+- 新增纯 TypeScript 学习会话状态机，将新档案依次引导到 6 题词义测评、4 题拼读测评和学习主页；测评题按 ID 查找，不依赖词库顺序，并复用现有题目构造器与分级阈值。
+- 新增四种练习模式到独立掌握轨道的映射，以及听力题 ASCII 整词遮词；畸形会话、缺失测评词和非法练习模式均返回稳定错误且不修改输入。
+- 新增 3 个会话流程测试，使用真实 `WORDS`、档案和测评结果完成双轨测评，并覆盖四种题型、完整拼词 accepted spellings、遮词和 runtime 边界；完整测试累计 18 个。
 
 ## 已修复的上游问题
 
@@ -39,9 +42,9 @@
 
 ## 当前任务
 
-阶段 B 的内容模型、儿童档案、双轨测评、掌握度、自适应选词、版本化 localStorage 和英式优先朗读纯逻辑已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片仍未接入 React/UI。
+阶段 B 的内容模型、儿童档案、双轨测评、掌握度、自适应选词、版本化 localStorage 和英式优先朗读纯逻辑已完成。阶段 C 的 Task 7A 会话状态机也已完成；旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片仍未接入 React/UI。
 
-下一步进入阶段 C：在 React 流程中接入档案/测评/学习状态、存档恢复提示和单词/情境句/故事朗读，并在接线任务中替换旧题库。
+下一步执行 Task 7B：新增触屏档案、学习主页、题目卡和故事听力受控组件，并以服务端静态渲染测试锁定经文置顶、反馈后 gloss 和触控尺寸。
 
 ## 验证记录
 
@@ -229,4 +232,23 @@ pixi run npm run typecheck     PASS
 pixi run npm run build         PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=high PASS（0 vulnerabilities）
 git diff --check               PASS
+```
+
+Task 7A 学习会话状态机 RED：
+
+```text
+pixi run npm run test:session FAIL（3 个顶层测试均因 session 生产模块尚不存在而返回 ERR_MODULE_NOT_FOUND；0/3）
+```
+
+Task 7A 学习会话状态机 GREEN：
+
+```text
+pixi run npm run test:session          PASS（3/3）
+pixi run npm run test:domain           PASS（6/6）
+pixi run npm test                      PASS（18/18）
+pixi run npm run lint                  PASS（0 errors、0 warnings）
+pixi run npm run typecheck             PASS
+pixi run npm run build                 PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=high  PASS（0 vulnerabilities）
+git diff --check                       PASS
 ```

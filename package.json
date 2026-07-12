@@ -11,6 +11,7 @@
         "test:content": "tsx --test tests/content.test.ts",
         "test:domain": "tsx --test tests/progress.test.ts tests/learning.test.ts",
         "test:platform": "tsx --test tests/storage.test.ts tests/speech.test.ts",
+        "test:session": "tsx --test tests/session.test.ts",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
