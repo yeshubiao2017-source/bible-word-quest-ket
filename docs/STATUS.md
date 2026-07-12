@@ -12,6 +12,10 @@
 - 使用 Next.js 16 官方 flat config 接入 `core-web-vitals` 与 TypeScript ESLint 规则。
 - 将直接和传递 PostCSS 统一到 8.5.17，依赖审计为 0 个漏洞。
 - 上游生产构建可以生成静态页面，并会真实执行 TypeScript 检查。
+- 使用 pixi 查询并固定兼容 Node.js 22 的 `tsx` 4.23.0，新增统一 TypeScript 测试入口。
+- 从已验证原型逐字段迁移 12 个 A2/KET 词、3 个 B1/PET 挑战词和一段故事听力；内容对象及嵌套数组/对象均已冻结。
+- 新增防御性内容校验，畸形词库、拼读数据和听力引用均返回稳定错误数组，不抛出 `TypeError`。
+- 新增 4 个内容模型测试，覆盖批准词表、`boat` 拼读题、故事听力复用和畸形输入。
 
 ## 已修复的上游问题
 
@@ -21,7 +25,9 @@
 
 ## 当前任务
 
-阶段 A 的三个底座质量门已修复；本提交未迁移产品功能。
+阶段 B 的内容模型切片已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片未接入 React/UI、档案、存储或朗读流程。
+
+下一步继续阶段 B 的其余纯逻辑；旧题库留待后续接线任务替换。
 
 ## 验证记录
 
@@ -50,4 +56,23 @@ pixi run npm run typecheck               PASS
 pixi run npm run build                   PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
 git diff --check                         PASS
+```
+
+Task 4 内容模型 RED：
+
+```text
+pixi run npm run test:content FAIL（4 个测试均因生产模块尚不存在而返回 ERR_MODULE_NOT_FOUND）
+```
+
+Task 4 内容模型 GREEN：
+
+```text
+原型与 TypeScript 内容 JSON 逐字段比对       PASS（15 个词、1 段 listening passage 完全一致）
+pixi run npm run test:content             PASS（4/4）
+pixi run npm test                         PASS（4/4）
+pixi run npm run lint                     PASS（0 errors、0 warnings）
+pixi run npm run typecheck                PASS
+pixi run npm run build                    PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
+git diff --check                          PASS
 ```
