@@ -90,6 +90,7 @@ test("question card keeps Bible context first and reveals answers only after che
 
   const beforeTree = LearningQuestionCard(baseProps);
   const before = renderToStaticMarkup(beforeTree);
+  assert.doesNotMatch(before, /<main(?:\s|>)/);
   assert.ok(before.indexOf('data-section="bible-context"') >= 0);
   assert.ok(before.indexOf('data-section="answer-controls"') >= 0);
   assert.ok(
@@ -211,6 +212,7 @@ test("profile and learning home expose controlled child and activity choices", a
       onCreate={() => {}}
     />,
   );
+  assert.doesNotMatch(profileHtml, /<main(?:\s|>)/);
   assert.match(profileHtml, /选择学习档案/);
   assert.match(profileHtml, /Mary/);
   assert.match(profileHtml, /Esther/);
@@ -248,6 +250,7 @@ test("profile and learning home expose controlled child and activity choices", a
     onSwitchProfile() {},
   });
   const homeHtml = renderToStaticMarkup(homeTree);
+  assert.doesNotMatch(homeHtml, /<main(?:\s|>)/);
   const labels = ["词义练习", "听音辨词", "拼读填空", "完整拼词", "圣经故事听力"];
   let previous = -1;
   for (const label of labels) {
@@ -291,6 +294,7 @@ test("story listening screen renders only the approved English passage", async (
     },
   });
   const html = renderToStaticMarkup(tree);
+  assert.doesNotMatch(html, /<main(?:\s|>)/);
   assert.match(html, /Jesus Calms the Storm/);
   assert.match(html, /Jesus and his disciples were in a boat/);
   assert.match(html, /Mark 4:35–41/);

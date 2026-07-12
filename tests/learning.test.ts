@@ -217,7 +217,10 @@ test("adaptive selection respects reachability, due order, and safe fallbacks", 
     progress: Object.fromEntries(
       WORDS.filter((word) => word.level === "a2").map((word) => [
         word.id,
-        { phonics: { mastery: 3, nextReviewAt: "2099-01-01" } },
+        {
+          phonics: { mastery: 3, nextReviewAt: "2099-01-01" },
+          spelling: { mastery: 3, nextReviewAt: "2099-01-01" },
+        },
       ]),
     ),
   };
@@ -228,6 +231,46 @@ test("adaptive selection respects reachability, due order, and safe fallbacks", 
     "2026-07-11",
   );
   assert.ok(["a2-easy", "a2-standard"].includes(standardWord.difficulty));
+  const standardSpellingWord = selectNextWord(
+    WORDS,
+    standardProfile,
+    "spelling",
+    "2026-07-11",
+  );
+  assert.notEqual(standardSpellingWord.level, "b1");
+
+  const mixedProfile = {
+    diagnostics: {
+      meaning: { supportLevel: "support" },
+      phonics: { supportLevel: "challenge" },
+    },
+    progress: Object.fromEntries(
+      WORDS.filter((word) => word.level === "a2").map((word) => [
+        word.id,
+        {
+          listening: { mastery: 3, nextReviewAt: "2099-01-01" },
+          phonics: { mastery: 3, nextReviewAt: "2099-01-01" },
+          spelling: { mastery: 3, nextReviewAt: "2099-01-01" },
+        },
+      ]),
+    ),
+  };
+  const listeningSupportWord = selectNextWord(
+    WORDS,
+    mixedProfile,
+    "listening",
+    "2026-07-11",
+  );
+  assert.equal(listeningSupportWord.difficulty, "a2-easy");
+  assert.notEqual(listeningSupportWord.level, "b1");
+  assert.equal(
+    selectNextWord(WORDS, mixedProfile, "phonics", "2026-07-11").level,
+    "b1",
+  );
+  assert.equal(
+    selectNextWord(WORDS, mixedProfile, "spelling", "2026-07-11").level,
+    "b1",
+  );
 
   const challengeProfile = {
     diagnostics: { meaning: { supportLevel: "challenge" } },

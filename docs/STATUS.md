@@ -44,6 +44,8 @@
 - 首页元数据、中文语言标记和全局视觉已改为明亮绿色、暖白背景、粗圆角和触屏厚底反馈；保留 Nunito 并增加 macOS/Windows 中文系统字体回退。
 - 已删除上游乌克兰语/俄语旧题库及其 4 个旧流程组件，移除不再使用的 `canvas-confetti` 与类型包；上游 GitHub attribution 和 MIT `LICENSE` 继续保留。
 - 新增第 4 个 UI 顶层测试，锁定 hydration 前只渲染读取壳且不泄漏旧题库文本；完整测试累计 22 个。
+- 根据 Task 7C 质量复核修正练习难度来源：词义与听力共用词义测评等级，拼读与完整拼词共用拼读测评等级，但四种练习的掌握度和复习日期仍分别记录到原轨道。
+- 四个学习屏幕组件不再各自声明 `<main>`；页面只保留 `app/page.tsx` 的唯一主内容 landmark。存储读取 API 抛错现在显示“无法保存”类提示，只有成功读取到损坏 JSON/schema 才显示“存档格式异常”。
 
 ## 已修复的上游问题
 
@@ -317,3 +319,27 @@ Task 7B 单词朗读规格复审 RED/GREEN：
 pixi run npm run test:ui RED（2/3；词义题缺少 aria-label="朗读单词" 按钮）
 pixi run npm run test:ui GREEN（3/3；词义、拼读填空、完整拼词均朗读 targetWord，听力未答题仍不泄露目标词）
 ```
+
+Task 7C 代码质量复审 RED：
+
+```text
+pixi run npm run test:domain FAIL（5/6；meaning support + phonics challenge 档案的 listening 错选 b1-challenge，期望 a2-easy）
+pixi run npm run test:ui     FAIL（1/4；前三个顶层测试分别发现学习组件嵌套 main，第 4 个 hydration 测试通过）
+```
+
+Task 7C 代码质量复审 GREEN：
+
+```text
+pixi run npm run test:domain            PASS（6/6；并锁定 phonics/spelling 继续跟随 phonics diagnostic）
+pixi run npm run test:ui                PASS（4/4；四个学习组件均无嵌套 main）
+pixi run npm run test:session           PASS（3/3）
+pixi run npm run test:platform          PASS（5/5）
+pixi run npm test                       PASS（22/22）
+pixi run npm run lint                   PASS（0 errors、0 warnings）
+pixi run npm run typecheck              PASS
+pixi run npm run build                  PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=high   PASS（0 vulnerabilities）
+git diff --check                        PASS
+```
+
+存储读取异常与损坏存档提示的分流目前经过静态代码复核；真实 `localStorage` 异常注入和浏览器提示显示留到 Task 8 探针验收。

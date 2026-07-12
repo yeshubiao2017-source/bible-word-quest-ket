@@ -42,7 +42,7 @@ export function LearningHome({
   const phonicsLevel = profile.diagnostics.phonics?.supportLevel;
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
       <header className="rounded-3xl bg-emerald-50 p-5">
         <div className="flex items-center gap-3">
           <span className="text-4xl" aria-hidden="true">{profile.avatar}</span>
@@ -93,6 +93,6 @@ export function LearningHome({
       >
         切换学习档案
       </button>
-    </main>
+    </div>
   );
 }

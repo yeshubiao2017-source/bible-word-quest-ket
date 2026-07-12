@@ -20,7 +20,7 @@ export function StoryListeningScreen({
   onBack,
 }: StoryListeningScreenProps): ReactNode {
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-5 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-2xl space-y-5 p-4 sm:p-6">
       <header className="text-center">
         <p className="text-sm font-bold text-amber-700">Bible listening</p>
         <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
@@ -68,6 +68,6 @@ export function StoryListeningScreen({
       >
         返回学习主页
       </button>
-    </main>
+    </div>
   );
 }

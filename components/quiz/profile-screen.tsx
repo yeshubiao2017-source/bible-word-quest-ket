@@ -36,7 +36,7 @@ export function ProfileScreen({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-2xl space-y-6 p-4 sm:p-6">
       <header className="text-center">
         <p className="text-4xl" aria-hidden="true">📖</p>
         <h1 className="mt-2 text-3xl font-extrabold text-slate-900">
@@ -123,6 +123,6 @@ export function ProfileScreen({
           最多创建 3 个儿童档案。请选择已有档案继续学习。
         </p>
       )}
-    </main>
+    </div>
   );
 }

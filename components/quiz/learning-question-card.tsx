@@ -60,7 +60,7 @@ export function LearningQuestionCard({
   const hasAnswer = selectedAnswer.length > 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-6">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-6">
       <header className="space-y-2 text-center">
         <p className="text-sm font-bold text-emerald-700">{progressLabel}</p>
         <h1 className="text-2xl font-extrabold text-slate-900">
@@ -220,6 +220,6 @@ export function LearningQuestionCard({
           继续
         </button>
       ) : null}
-    </main>
+    </div>
   );
 }

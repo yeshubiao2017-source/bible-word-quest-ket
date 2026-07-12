@@ -177,12 +177,31 @@ export function BibleQuiz() {
 
       let next = createInitialState();
       try {
-        const storage: StorageLike = window.localStorage;
+        const browserStorage = window.localStorage;
+        let readFailed = false;
+        const storage: StorageLike = {
+          getItem(key) {
+            try {
+              return browserStorage.getItem(key);
+            } catch (error) {
+              readFailed = true;
+              throw error;
+            }
+          },
+          setItem(key, value) {
+            browserStorage.setItem(key, value);
+          },
+          removeItem(key) {
+            browserStorage.removeItem(key);
+          },
+        };
         const store = createStore(storage);
         storeRef.current = store;
         const loaded = store.load();
         next = loaded.state;
-        if (loaded.recovered) addNotice(RECOVERY_NOTICE);
+        if (loaded.recovered) {
+          addNotice(readFailed ? SAVE_ERROR_NOTICE : RECOVERY_NOTICE);
+        }
       } catch {
         addNotice(SAVE_ERROR_NOTICE);
       }

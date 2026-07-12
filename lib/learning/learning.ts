@@ -250,7 +250,7 @@ export function selectNextWord(
   today: string,
 ): WordEntry {
   const diagnosticTrack: DiagnosticTrack =
-    track === "meaning" ? "meaning" : "phonics";
+    track === "meaning" || track === "listening" ? "meaning" : "phonics";
   const supportLevel = diagnosticSupportLevel(profile, diagnosticTrack);
   let allowedDifficulties: readonly Difficulty[];
   switch (supportLevel) {
