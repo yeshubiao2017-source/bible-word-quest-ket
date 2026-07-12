@@ -77,9 +77,24 @@ test("question builders preserve catalog data and expose all answer modes", asyn
   const originalPhonicsChoices = [...boat.phonics.options];
   const originalSoundBlocks = [...boat.phonics.soundBlocks];
 
-  const shuffled = shuffle(Object.freeze(["a", "b", "c"]), fixedRng);
+  const shuffleInput = Object.freeze(["a", "b", "c"]);
+  const shuffled = shuffle(shuffleInput, fixedRng);
   assert.deepEqual(shuffled, ["a", "c", "b"]);
-  assert.notStrictEqual(shuffled, boat.choicesZh);
+  assert.notStrictEqual(shuffled, shuffleInput);
+  assert.deepEqual(shuffleInput, ["a", "b", "c"]);
+
+  for (const invalidRng of [1, -0.1, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.throws(
+      () => shuffle(shuffleInput, () => invalidRng),
+      hasMessage(`INVALID_RNG:${invalidRng}`),
+    );
+    assert.deepEqual(shuffleInput, ["a", "b", "c"]);
+  }
+  for (const validRng of [0, 1 - Number.EPSILON]) {
+    const validShuffle: string[] = shuffle(shuffleInput, () => validRng);
+    assert.deepEqual([...validShuffle].sort(), ["a", "b", "c"]);
+    assert.deepEqual(shuffleInput, ["a", "b", "c"]);
+  }
 
   const meaning = makeMeaningQuestion(boat, fixedRng);
   assert.deepEqual(meaning, {

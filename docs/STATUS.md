@@ -21,6 +21,7 @@
 - 从最终审查原型逐行为准迁移儿童档案、词义/拼读双轨测评、四轨掌握度与自适应选词纯逻辑；档案最多 3 个，四轨按 1/3/7 个 UTC 日复习。
 - 新增 prototype-key 安全保护：档案和单词 ID 只认 own property，`toString`、`constructor`、`__proto__` 不会误命中或污染 `Object.prototype`。
 - 新增 6 个领域逻辑测试，覆盖档案隔离与不可变更新、四轨掌握度、双轨测评阈值、三类题目、自适应难度限制、到期优先和无候选错误；完整测试累计 10 个。
+- 根据质量复核强化领域输入边界：diagnostic score 与 supportLevel 必须语义一致，答题时间必须是严格合法的 ISO timestamp，Fisher–Yates RNG 必须为 `[0, 1)` 内有限数。
 
 ## 已修复的上游问题
 
@@ -114,6 +115,24 @@ pixi run npm run test:domain FAIL（6 个顶层测试均已登记，因 progress
 ```
 
 Task 5 领域逻辑 GREEN：
+
+```text
+pixi run npm run test:domain             PASS（6/6）
+pixi run npm test                        PASS（10/10）
+pixi run npm run lint                    PASS（0 errors、0 warnings）
+pixi run npm run typecheck               PASS
+pixi run npm run build                   PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
+git diff --check                         PASS
+```
+
+Task 5 输入校验质量复核 RED：
+
+```text
+pixi run npm run test:domain FAIL（3/6：非法 diagnostic、answeredAt 与 RNG 均未按稳定错误拒绝）
+```
+
+Task 5 输入校验质量复核 GREEN：
 
 ```text
 pixi run npm run test:domain             PASS（6/6）

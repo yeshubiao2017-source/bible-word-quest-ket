@@ -1,3 +1,5 @@
+import { classifyDiagnostic } from "./learning";
+
 export const TRACKS = Object.freeze([
   "meaning",
   "listening",
@@ -140,6 +142,32 @@ export function setDiagnosticResult(
     throw new Error(`INVALID_DIAGNOSTIC:${track}`);
   }
 
+  if (typeof result !== "object" || result === null) {
+    throw new Error(`INVALID_DIAGNOSTIC_RESULT:${track}`);
+  }
+  const candidate = result as Readonly<{
+    score?: unknown;
+    supportLevel?: unknown;
+  }>;
+  const expectedSupportLevel = classifyDiagnostic(
+    track,
+    candidate.score as number,
+  );
+  if (
+    candidate.supportLevel !== "support" &&
+    candidate.supportLevel !== "standard" &&
+    candidate.supportLevel !== "challenge"
+  ) {
+    throw new Error(`INVALID_DIAGNOSTIC_RESULT:${track}`);
+  }
+  if (candidate.supportLevel !== expectedSupportLevel) {
+    throw new Error(`INVALID_DIAGNOSTIC_RESULT:${track}`);
+  }
+  const validatedResult: DiagnosticResult = {
+    score: candidate.score as number,
+    supportLevel: candidate.supportLevel,
+  };
+
   const profile = requireProfile(state, profileId);
   return {
     ...state,
@@ -149,15 +177,62 @@ export function setDiagnosticResult(
         ...profile,
         diagnostics: {
           ...profile.diagnostics,
-          [track]: { ...result },
+          [track]: validatedResult,
         },
       },
     },
   };
 }
 
-function dateAfter(answeredAt: string, days: number): string {
-  const date = new Date(answeredAt);
+const ISO_TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/;
+
+function daysInMonth(year: number, month: number): number {
+  if (month === 2) {
+    const leapYear =
+      year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    return leapYear ? 29 : 28;
+  }
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
+function parseAnsweredAt(answeredAt: unknown): Date {
+  if (typeof answeredAt !== "string") {
+    throw new Error("INVALID_ANSWERED_AT");
+  }
+  const match = ISO_TIMESTAMP.exec(answeredAt);
+  if (!match) throw new Error("INVALID_ANSWERED_AT");
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+  const offsetHour = match[8] === undefined ? 0 : Number(match[8]);
+  const offsetMinute = match[9] === undefined ? 0 : Number(match[9]);
+  if (
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > daysInMonth(year, month) ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 59 ||
+    offsetHour > 23 ||
+    offsetMinute > 59
+  ) {
+    throw new Error("INVALID_ANSWERED_AT");
+  }
+
+  const timestamp = Date.parse(answeredAt);
+  if (!Number.isFinite(timestamp)) {
+    throw new Error("INVALID_ANSWERED_AT");
+  }
+  return new Date(timestamp);
+}
+
+function dateAfter(answeredAt: Date, days: number): string {
+  const date = new Date(answeredAt.getTime());
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
@@ -166,6 +241,7 @@ export function recordAnswer(
   state: LearningState,
   { profileId, wordId, track, correct, answeredAt }: AnswerInput,
 ): LearningState {
+  const answerDate = parseAnsweredAt(answeredAt);
   if (!TRACKS.includes(track)) throw new Error(`INVALID_TRACK:${track}`);
   const normalizedWordId = typeof wordId === "string" ? wordId.trim() : "";
   if (!normalizedWordId) throw new Error("INVALID_WORD_ID");
@@ -179,8 +255,8 @@ export function recordAnswer(
     ? Math.min(3, previousTrack.mastery + 1)
     : Math.max(0, previousTrack.mastery - 1)) as Mastery;
   const nextReviewAt = correct
-    ? dateAfter(answeredAt, REVIEW_DAYS[mastery - 1])
-    : dateAfter(answeredAt, 0);
+    ? dateAfter(answerDate, REVIEW_DAYS[mastery - 1])
+    : dateAfter(answerDate, 0);
 
   return {
     ...state,

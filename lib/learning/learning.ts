@@ -123,7 +123,11 @@ export function shuffle<T>(
 ): T[] {
   const shuffled = [...items];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(rng() * (index + 1));
+    const rngValue = rng();
+    if (!Number.isFinite(rngValue) || rngValue < 0 || rngValue >= 1) {
+      throw new Error(`INVALID_RNG:${rngValue}`);
+    }
+    const swapIndex = Math.floor(rngValue * (index + 1));
     [shuffled[index], shuffled[swapIndex]] = [
       shuffled[swapIndex],
       shuffled[index],

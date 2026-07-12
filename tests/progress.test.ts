@@ -158,6 +158,41 @@ test("four mastery tracks stay independent with bounded UTC review spacing", asy
     );
   }
 
+  const beforeInvalidTimestamps = state;
+  for (const answeredAt of [
+    "2026-02-30T12:00:00Z",
+    "2026-07-11",
+    "not-a-date",
+  ]) {
+    assert.throws(
+      () =>
+        recordAnswer(state, {
+          profileId: "missing",
+          wordId: "a2-boat",
+          track: "meaning",
+          correct: true,
+          answeredAt,
+        }),
+      hasMessage("INVALID_ANSWERED_AT"),
+      answeredAt,
+    );
+  }
+  assert.strictEqual(state, beforeInvalidTimestamps);
+
+  const offsetState = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-offset",
+    track: "meaning",
+    correct: true,
+    answeredAt: "2026-07-11T23:30:00-02:00",
+  });
+  assert.deepEqual(offsetState.profiles.a.progress["a2-offset"].meaning, {
+    mastery: 1,
+    nextReviewAt: "2026-07-13",
+    attempts: 1,
+  });
+  assert.equal(state.profiles.a.progress["a2-offset"], undefined);
+
   const beforeIncorrectAnswer = state;
   state = recordAnswer(state, {
     profileId: "a",
@@ -357,14 +392,49 @@ test("diagnostic results remain copied and independent by profile and track", as
     score: 3,
     supportLevel: "standard",
   });
+
+  const beforeRejectedResults = state;
   assert.throws(
     () =>
       setDiagnosticResult(
         state,
         "a",
         "listening" as never,
-        { score: 1, supportLevel: "support" },
+        null as never,
       ),
     hasMessage("INVALID_DIAGNOSTIC:listening"),
   );
+  assert.throws(
+    () =>
+      setDiagnosticResult(state, "a", "meaning", {
+        score: 99,
+        supportLevel: "challenge",
+      }),
+    hasMessage("INVALID_DIAGNOSTIC_SCORE:meaning:99"),
+  );
+  assert.throws(
+    () =>
+      setDiagnosticResult(state, "a", "meaning", {
+        score: 0,
+        supportLevel: "standard",
+      }),
+    hasMessage("INVALID_DIAGNOSTIC_RESULT:meaning"),
+  );
+  for (const invalidResult of [
+    null,
+    "invalid",
+    { score: 4, supportLevel: "expert" },
+  ]) {
+    assert.throws(
+      () =>
+        setDiagnosticResult(
+          state,
+          "a",
+          "meaning",
+          invalidResult as never,
+        ),
+      hasMessage("INVALID_DIAGNOSTIC_RESULT:meaning"),
+    );
+  }
+  assert.strictEqual(state, beforeRejectedResults);
 });
