@@ -25,6 +25,8 @@
 - 新增版本化本地存储封装，完整校验 `LearningState` v1 的档案、双轨测评、四轨进度和严格日期；读取或存档损坏时返回全新初始状态，写入与清除错误留给后续 UI 提示。
 - 新增英式优先 Web Speech 封装：精确 `en-GB`、`en-GB-*`、其他英语声音依次回退；语音列表、构造器和浏览器 API 异常均稳定降级，不阻断学习流程。
 - 新增 5 个平台逻辑测试，覆盖存储快照/恢复、完整 runtime schema、hostile speech API、英式声音优先级和注入式朗读；完整测试累计 15 个。
+- 根据 Task 6 质量复核对齐领域、存储与浏览器契约：avatar 会 trim 且不得为空，`createdAt` 与 `answeredAt` 复用严格 ISO timestamp 校验，attempts 只接受 safe integer 并显式阻止计数溢出。
+- Web Speech 公共类型现在可直接接收原生 `SpeechSynthesis` 与 `SpeechSynthesisUtterance`，同时保留可推断 fake 和 hostile runtime 防御；选中 voice 的 `lang` 只读取一次并使用同一快照完成朗读。
 
 ## 已修复的上游问题
 
@@ -163,4 +165,29 @@ pixi run npm run typecheck               PASS
 pixi run npm run build                   PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
 git diff --check                         PASS
+```
+
+Task 6 平台契约质量复核 RED：
+
+```text
+pixi run npm run test:domain   FAIL（5/6：空 avatar 未抛 INVALID_PROFILE）
+pixi run npm run test:domain   FAIL（5/6：非法 createdAt 未抛 INVALID_CREATED_AT）
+pixi run npm run test:platform FAIL（4/5：非空非法 createdAt 被当作有效存档）
+pixi run npm run typecheck     FAIL（缺少 SpeechOptions，SynthesisLike/UtteranceConstructor 不支持原生类型泛型）
+pixi run npm run test:platform FAIL（4/5：同一 voice.lang 二次读取后从 en-GB 漂移为 fr-FR）
+pixi run npm run test:domain   FAIL（5/6：MAX_SAFE_INTEGER attempts 继续 +1）
+pixi run npm run test:platform FAIL（4/5：2 ** 53 attempts 被当作有效存档）
+```
+
+Task 6 平台契约质量复核 GREEN：
+
+```text
+pixi run npm run test:domain              PASS（6/6）
+pixi run npm run test:platform            PASS（5/5）
+pixi run npm test                         PASS（15/15）
+pixi run npm run lint                     PASS（0 errors、0 warnings）
+pixi run npm run typecheck                PASS（原生 Web Speech compile-time probe）
+pixi run npm run build                    PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=high     PASS（0 vulnerabilities）
+git diff --check                          PASS
 ```

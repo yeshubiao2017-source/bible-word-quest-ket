@@ -8,12 +8,23 @@ export type UtteranceLike = {
   voice?: VoiceLike | null;
 };
 
-export type UtteranceConstructor = new (text: string) => UtteranceLike;
+export type UtteranceConstructor<
+  TUtterance extends object = UtteranceLike,
+> = new (text: string) => TUtterance;
 
-export type SynthesisLike = Readonly<{
+export type SynthesisLike<
+  TUtterance extends object = UtteranceLike,
+> = Readonly<{
   getVoices?: () => unknown;
   cancel?: () => unknown;
-  speak?: (utterance: UtteranceLike) => unknown;
+  speak?: (utterance: TUtterance) => unknown;
+}>;
+
+export type SpeechOptions<
+  TUtterance extends object = UtteranceLike,
+> = Readonly<{
+  synth?: SynthesisLike<TUtterance> | null;
+  Utterance?: UtteranceConstructor<TUtterance> | null;
 }>;
 
 export type SpeakResult =
@@ -65,12 +76,20 @@ function writeProperty(
   }
 }
 
-function normalizedLanguage(voice: unknown): string {
+type VoiceCandidate = Readonly<{
+  voice: VoiceLike;
+  language: string;
+  normalizedLanguage: string;
+}>;
+
+function languageSnapshot(voice: unknown) {
   const language = readProperty(voice, "lang");
-  return typeof language === "string" ? language.toLowerCase() : "";
+  return typeof language === "string"
+    ? { language, normalizedLanguage: language.toLowerCase() }
+    : { language: "", normalizedLanguage: "" };
 }
 
-export function chooseEnglishVoice(voices: unknown): VoiceLike | null {
+function chooseEnglishVoiceCandidate(voices: unknown): VoiceCandidate | null {
   let collection: unknown[];
   let voiceCount: number;
   try {
@@ -81,14 +100,14 @@ export function chooseEnglishVoice(voices: unknown): VoiceLike | null {
     return null;
   }
 
-  const candidates: Array<Readonly<{ voice: VoiceLike; language: string }>> = [];
+  const candidates: VoiceCandidate[] = [];
   for (let index = 0; index < voiceCount; index += 1) {
     try {
       if (!Object.hasOwn(collection, index)) continue;
       const voice = collection[index];
       candidates.push({
         voice: voice as VoiceLike,
-        language: normalizedLanguage(voice),
+        ...languageSnapshot(voice),
       });
     } catch {
       // Ignore an unreadable voice slot and continue scanning.
@@ -96,18 +115,30 @@ export function chooseEnglishVoice(voices: unknown): VoiceLike | null {
   }
 
   return (
-    candidates.find(({ language }) => language === "en-gb")?.voice ??
-    candidates.find(({ language }) => language.startsWith("en-gb-"))?.voice ??
     candidates.find(
-      ({ language }) =>
-        (language === "en" || language.startsWith("en-")) &&
-        !language.startsWith("en-gb"),
-    )?.voice ??
+      ({ normalizedLanguage }) => normalizedLanguage === "en-gb",
+    ) ??
+    candidates.find(({ normalizedLanguage }) =>
+      normalizedLanguage.startsWith("en-gb-"),
+    ) ??
+    candidates.find(
+      ({ normalizedLanguage }) =>
+        (normalizedLanguage === "en" ||
+          normalizedLanguage.startsWith("en-")) &&
+        !normalizedLanguage.startsWith("en-gb"),
+    ) ??
     null
   );
 }
 
-export function speakText(text: string, options: unknown = {}): SpeakResult {
+export function chooseEnglishVoice(voices: unknown): VoiceLike | null {
+  return chooseEnglishVoiceCandidate(voices)?.voice ?? null;
+}
+
+export function speakText<TUtterance extends object = UtteranceLike>(
+  text: string,
+  options: SpeechOptions<TUtterance> = {},
+): SpeakResult {
   const synth = readProperty(options, "synth");
   const Utterance = readProperty(options, "Utterance");
   const speak = readProperty(synth, "speak");
@@ -115,9 +146,9 @@ export function speakText(text: string, options: unknown = {}): SpeakResult {
     return audioUnavailable();
   }
 
-  let utterance: UtteranceLike;
+  let utterance: TUtterance;
   try {
-    const Constructor = Utterance as UtteranceConstructor;
+    const Constructor = Utterance as UtteranceConstructor<TUtterance>;
     utterance = new Constructor(text);
   } catch {
     return audioUnavailable();
@@ -133,13 +164,9 @@ export function speakText(text: string, options: unknown = {}): SpeakResult {
     }
   }
 
-  const voice = chooseEnglishVoice(voices);
-  let language = "en-GB";
-  if (voice !== null) {
-    const voiceLanguage = readProperty(voice, "lang");
-    if (typeof voiceLanguage !== "string") return audioUnavailable();
-    language = voiceLanguage;
-  }
+  const voiceCandidate = chooseEnglishVoiceCandidate(voices);
+  const voice = voiceCandidate?.voice ?? null;
+  const language = voiceCandidate?.language ?? "en-GB";
 
   if (!writeProperty(utterance, "lang", language)) {
     return audioUnavailable();

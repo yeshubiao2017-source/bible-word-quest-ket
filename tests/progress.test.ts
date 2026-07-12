@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 const NOW = "2026-07-11T12:00:00.000Z";
+const OFFSET_NOW = "2026-07-11T23:30:00-02:00";
 
 const loadProgress = () => import("../lib/learning/progress");
 
@@ -18,9 +19,39 @@ test("profiles are separate, normalized, immutable, and limited to three", async
   const initialState = createInitialState();
   let state = addProfile(
     initialState,
-    { id: "  a  ", name: " Ester ", avatar: "sun" },
-    NOW,
+    { id: "  a  ", name: " Ester ", avatar: " sun " },
+    OFFSET_NOW,
   );
+
+  for (const avatar of ["", "   "]) {
+    assert.throws(
+      () =>
+        addProfile(
+          initialState,
+          { id: "avatar-check", name: "Avatar check", avatar },
+          NOW,
+        ),
+      hasMessage("INVALID_PROFILE"),
+      JSON.stringify(avatar),
+    );
+  }
+  for (const createdAt of [
+    "",
+    "not-a-date",
+    "2026-02-30T12:00:00Z",
+    "2026-07-11",
+  ]) {
+    assert.throws(
+      () =>
+        addProfile(
+          initialState,
+          { id: "created-at-check", name: "Created at check", avatar: "sun" },
+          createdAt,
+        ),
+      hasMessage("INVALID_CREATED_AT"),
+      createdAt,
+    );
+  }
 
   assert.deepEqual(initialState, {
     version: 1,
@@ -33,7 +64,7 @@ test("profiles are separate, normalized, immutable, and limited to three", async
     id: "a",
     name: "Ester",
     avatar: "sun",
-    createdAt: NOW,
+    createdAt: OFFSET_NOW,
     diagnostics: { meaning: null, phonics: null },
     progress: {},
   });
@@ -233,6 +264,29 @@ test("four mastery tracks stay independent with bounded UTC review spacing", asy
     });
     assert.notStrictEqual(boatProgress.meaning, boatProgress[track]);
   }
+
+  const maximumAttemptsState = structuredClone(state);
+  const mutableMaximumAttemptsState = maximumAttemptsState as unknown as {
+    profiles: Record<
+      string,
+      { progress: Record<string, { meaning: { attempts: number } }> }
+    >;
+  };
+  mutableMaximumAttemptsState.profiles.a.progress["a2-boat"].meaning.attempts =
+    Number.MAX_SAFE_INTEGER;
+  const maximumAttemptsSnapshot = structuredClone(maximumAttemptsState);
+  assert.throws(
+    () =>
+      recordAnswer(maximumAttemptsState, {
+        profileId: "a",
+        wordId: "a2-boat",
+        track: "meaning",
+        correct: true,
+        answeredAt: NOW,
+      }),
+    hasMessage("ATTEMPTS_OVERFLOW:a2-boat:meaning"),
+  );
+  assert.deepEqual(maximumAttemptsState, maximumAttemptsSnapshot);
 
   const masteryOneState = state;
   state = recordAnswer(state, {

@@ -2,6 +2,7 @@ import { classifyDiagnostic } from "./learning/learning";
 import {
   TRACKS,
   createInitialState,
+  isStrictIsoTimestamp,
   type DiagnosticResult,
   type LearningState,
 } from "./learning/progress";
@@ -111,7 +112,7 @@ function hasValidTrackProgress(value: unknown): boolean {
     Number.isInteger(value.mastery) &&
     (value.mastery as number) >= 0 &&
     (value.mastery as number) <= 3 &&
-    Number.isInteger(value.attempts) &&
+    Number.isSafeInteger(value.attempts) &&
     (value.attempts as number) >= 0 &&
     (value.nextReviewAt === null || isIsoDate(value.nextReviewAt))
   );
@@ -150,7 +151,7 @@ function hasValidProfile(value: unknown, profileId: string): boolean {
     isNonemptyString(value.id) &&
     isNonemptyString(value.name) &&
     isNonemptyString(value.avatar) &&
-    isNonemptyString(value.createdAt) &&
+    isStrictIsoTimestamp(value.createdAt) &&
     hasValidDiagnostics(value.diagnostics) &&
     hasValidProgress(value.progress)
   );

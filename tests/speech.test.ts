@@ -1,7 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type {
+  SpeechOptions,
+  SynthesisLike,
+  UtteranceConstructor,
+} from "../lib/speech";
 
 const loadSpeech = () => import("../lib/speech");
+
+function nativeSpeechCompatibilityProbe(
+  speakText: typeof import("../lib/speech").speakText,
+  synth: SpeechSynthesis,
+  Utterance: typeof SpeechSynthesisUtterance,
+): void {
+  const compatible: SynthesisLike<SpeechSynthesisUtterance> = synth;
+  const CompatibleUtterance: UtteranceConstructor<SpeechSynthesisUtterance> =
+    Utterance;
+  speakText("boat", { synth, Utterance });
+  void compatible;
+  void CompatibleUtterance;
+}
+void nativeSpeechCompatibilityProbe;
+
+const unsafeSpeechOptions = (value: unknown): SpeechOptions<object> =>
+  value as SpeechOptions<object>;
 
 test("British voice wins, then another English voice", async () => {
   const { chooseEnglishVoice } = await loadSpeech();
@@ -209,22 +231,29 @@ test("speech invocation is injectable and reports its voice", async () => {
     get lang(): string {
       unstableLanguageReads += 1;
       if (unstableLanguageReads === 1) return "en-GB";
-      throw new Error("VOICE_LANGUAGE_FAILED");
+      return "fr-FR";
     },
   };
   const unstableLanguageCalls: string[] = [];
+  let unstableLanguageUtterance: FakeUtterance | undefined;
   assert.deepEqual(
     speakText("boat", {
       synth: {
         getVoices: () => [unstableLanguageVoice],
         cancel: () => unstableLanguageCalls.push("cancel"),
-        speak: () => unstableLanguageCalls.push("speak"),
+        speak(utterance: FakeUtterance) {
+          unstableLanguageCalls.push("speak");
+          unstableLanguageUtterance = utterance;
+        },
       },
       Utterance: FakeUtterance,
     }),
-    { ok: false, reason: "AUDIO_UNAVAILABLE" },
+    { ok: true, voiceName: "Unstable UK", language: "en-GB" },
   );
-  assert.deepEqual(unstableLanguageCalls, []);
+  assert.equal(unstableLanguageReads, 1);
+  assert.deepEqual(unstableLanguageCalls, ["cancel", "speak"]);
+  assert.equal(unstableLanguageUtterance?.lang, "en-GB");
+  assert.strictEqual(unstableLanguageUtterance?.voice, unstableLanguageVoice);
 
   let assignedLanguage: string | undefined;
   class WriteOnlyLanguageUtterance {
@@ -296,17 +325,23 @@ test("missing speech APIs return a non-fatal result", async () => {
     { synth: { speak() {} }, Utterance: {} },
   ];
   for (const options of unavailableCases) {
-    assert.deepEqual(speakText("boat", options), unavailable);
+    assert.deepEqual(
+      speakText("boat", unsafeSpeechOptions(options)),
+      unavailable,
+    );
   }
 
   function ThrowingUtterance(): never {
     throw new Error("CONSTRUCTION_FAILED");
   }
   assert.deepEqual(
-    speakText("boat", {
-      synth: { speak() {} },
-      Utterance: ThrowingUtterance,
-    }),
+    speakText(
+      "boat",
+      unsafeSpeechOptions({
+        synth: { speak() {} },
+        Utterance: ThrowingUtterance,
+      }),
+    ),
     unavailable,
   );
   assert.deepEqual(
@@ -366,22 +401,31 @@ test("missing speech APIs return a non-fatal result", async () => {
 
   const hostileOptions = Proxy.revocable({}, {});
   hostileOptions.revoke();
-  assert.deepEqual(speakText("boat", hostileOptions.proxy), unavailable);
   assert.deepEqual(
-    speakText("boat", {
-      get synth(): never {
-        throw new Error("OPTIONS_SYNTH_FAILED");
-      },
-    }),
+    speakText("boat", unsafeSpeechOptions(hostileOptions.proxy)),
     unavailable,
   );
   assert.deepEqual(
-    speakText("boat", {
-      synth: { speak() {} },
-      get Utterance(): never {
-        throw new Error("OPTIONS_UTTERANCE_FAILED");
-      },
-    }),
+    speakText(
+      "boat",
+      unsafeSpeechOptions({
+        get synth(): never {
+          throw new Error("OPTIONS_SYNTH_FAILED");
+        },
+      }),
+    ),
+    unavailable,
+  );
+  assert.deepEqual(
+    speakText(
+      "boat",
+      unsafeSpeechOptions({
+        synth: { speak() {} },
+        get Utterance(): never {
+          throw new Error("OPTIONS_UTTERANCE_FAILED");
+        },
+      }),
+    ),
     unavailable,
   );
 
@@ -391,10 +435,13 @@ test("missing speech APIs return a non-fatal result", async () => {
     },
   };
   assert.deepEqual(
-    speakText("boat", {
-      synth: throwingSpeakAccessor,
-      Utterance: FakeUtterance,
-    }),
+    speakText(
+      "boat",
+      unsafeSpeechOptions({
+        synth: throwingSpeakAccessor,
+        Utterance: FakeUtterance,
+      }),
+    ),
     unavailable,
   );
 

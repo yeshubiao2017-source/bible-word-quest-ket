@@ -98,8 +98,12 @@ export function addProfile(
 ): LearningState {
   const normalizedId = typeof id === "string" ? id.trim() : "";
   const normalizedName = typeof name === "string" ? name.trim() : "";
-  if (!normalizedId || !normalizedName) {
+  const normalizedAvatar = typeof avatar === "string" ? avatar.trim() : "";
+  if (!normalizedId || !normalizedName || !normalizedAvatar) {
     throw new Error("INVALID_PROFILE");
+  }
+  if (!isStrictIsoTimestamp(now)) {
+    throw new Error("INVALID_CREATED_AT");
   }
   if (Object.hasOwn(state.profiles, normalizedId)) {
     throw new Error(`DUPLICATE_PROFILE:${normalizedId}`);
@@ -111,7 +115,7 @@ export function addProfile(
   const profile: ChildProfile = {
     id: normalizedId,
     name: normalizedName,
-    avatar,
+    avatar: normalizedAvatar,
     createdAt: now,
     diagnostics: { meaning: null, phonics: null },
     progress: {},
@@ -195,12 +199,10 @@ function daysInMonth(year: number, month: number): number {
   return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
-function parseAnsweredAt(answeredAt: unknown): Date {
-  if (typeof answeredAt !== "string") {
-    throw new Error("INVALID_ANSWERED_AT");
-  }
-  const match = ISO_TIMESTAMP.exec(answeredAt);
-  if (!match) throw new Error("INVALID_ANSWERED_AT");
+export function isStrictIsoTimestamp(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const match = ISO_TIMESTAMP.exec(value);
+  if (!match) return false;
 
   const year = Number(match[1]);
   const month = Number(match[2]);
@@ -221,14 +223,17 @@ function parseAnsweredAt(answeredAt: unknown): Date {
     offsetHour > 23 ||
     offsetMinute > 59
   ) {
-    throw new Error("INVALID_ANSWERED_AT");
+    return false;
   }
 
-  const timestamp = Date.parse(answeredAt);
-  if (!Number.isFinite(timestamp)) {
+  return Number.isFinite(Date.parse(value));
+}
+
+function parseAnsweredAt(answeredAt: unknown): Date {
+  if (!isStrictIsoTimestamp(answeredAt)) {
     throw new Error("INVALID_ANSWERED_AT");
   }
-  return new Date(timestamp);
+  return new Date(Date.parse(answeredAt));
 }
 
 function dateAfter(answeredAt: Date, days: number): string {
@@ -251,6 +256,13 @@ export function recordAnswer(
     ? profile.progress[normalizedWordId]
     : blankWordProgress();
   const previousTrack = wordProgress[track];
+  if (
+    !Number.isSafeInteger(previousTrack.attempts) ||
+    previousTrack.attempts < 0 ||
+    previousTrack.attempts >= Number.MAX_SAFE_INTEGER
+  ) {
+    throw new Error(`ATTEMPTS_OVERFLOW:${normalizedWordId}:${track}`);
+  }
   const mastery = (correct
     ? Math.min(3, previousTrack.mastery + 1)
     : Math.max(0, previousTrack.mastery - 1)) as Mastery;

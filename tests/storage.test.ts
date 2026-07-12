@@ -199,6 +199,8 @@ test("malformed state recovers without crashing", async () => {
     ["empty profile name", { ...valid, profiles: { ester: { ...validProfile, name: "" } } }],
     ["empty profile avatar", { ...valid, profiles: { ester: { ...validProfile, avatar: "" } } }],
     ["empty profile createdAt", { ...valid, profiles: { ester: { ...validProfile, createdAt: "" } } }],
+    ["invalid profile createdAt", { ...valid, profiles: { ester: { ...validProfile, createdAt: "not-a-date" } } }],
+    ["impossible profile createdAt", { ...valid, profiles: { ester: { ...validProfile, createdAt: "2026-02-30T12:00:00Z" } } }],
     ["missing diagnostics", { ...valid, profiles: { ester: { ...validProfile, diagnostics: undefined } } }],
     ["array diagnostics", { ...valid, profiles: { ester: { ...validProfile, diagnostics: [] } } }],
     ["missing meaning diagnostic", { ...valid, profiles: { ester: { ...validProfile, diagnostics: { phonics: null } } } }],
@@ -217,6 +219,7 @@ test("malformed state recovers without crashing", async () => {
     ["fractional mastery", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, mastery: 1.5 } } } } } }],
     ["negative attempts", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, attempts: -1 } } } } } }],
     ["fractional attempts", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, attempts: 1.5 } } } } } }],
+    ["unsafe attempts", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, attempts: 2 ** 53 } } } } } }],
     ["invalid review format", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, nextReviewAt: "2026-7-12" } } } } } }],
     ["impossible review date", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, nextReviewAt: "2026-02-30" } } } } } }],
     ["timestamp review date", { ...valid, profiles: { ester: { ...validProfile, progress: { "a2-boat": { ...validWordProgress, meaning: { ...validTrack, nextReviewAt: NOW } } } } } }],
@@ -286,6 +289,30 @@ test("malformed state recovers without crashing", async () => {
       memoryStorage({ [DEFAULT_KEY]: JSON.stringify(extraFields) }),
     ).load(),
     { state: extraFields, recovered: false },
+  );
+
+  const maximumSafeAttempts = {
+    ...valid,
+    profiles: {
+      ester: {
+        ...validProfile,
+        progress: {
+          "a2-boat": {
+            ...validWordProgress,
+            meaning: {
+              ...validTrack,
+              attempts: Number.MAX_SAFE_INTEGER,
+            },
+          },
+        },
+      },
+    },
+  };
+  assert.deepEqual(
+    createStore(
+      memoryStorage({ [DEFAULT_KEY]: JSON.stringify(maximumSafeAttempts) }),
+    ).load(),
+    { state: maximumSafeAttempts, recovered: false },
   );
 
   const prototypeProfiles = Object.create(null) as Record<string, unknown>;
