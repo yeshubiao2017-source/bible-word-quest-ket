@@ -112,7 +112,7 @@ git commit -m "feat: 添加学习会话状态机"
 
 **文件：**
 
-- 重写：`components/quiz/question-card.tsx`
+- 新建：`components/quiz/learning-question-card.tsx`
 - 新建：`components/quiz/profile-screen.tsx`
 - 新建：`components/quiz/learning-home.tsx`
 - 新建：`components/quiz/story-listening-screen.tsx`
@@ -154,14 +154,18 @@ type QuestionCardProps = Readonly<{
   answered: boolean;
   correct: boolean | null;
   selectedAnswer: string;
+  selectedTileIndexes: readonly number[];
   onSelect(answer: string): void;
+  onSelectTile(index: number): void;
+  onUndoTile(): void;
+  onClearTiles(): void;
   onCheck(): void;
   onContinue(): void;
   onSpeak(text: string): void;
 }>;
 ```
 
-完整拼词使用 tiles 逐块加入 `selectedAnswer`，并提供“撤销”与“清空”；其他题型使用单选按钮。gloss 仅在 `answered === true` 时渲染。
+完整拼词使用 `selectedTileIndexes` 精确记录 tiles（不能用字符串包含关系猜测），逐块组成 `selectedAnswer`，并提供“撤销”与“清空”；其他题型使用单选按钮。gloss 仅在 `answered === true` 时渲染。
 
 - [ ] **Step 4：运行 GREEN 与完整门禁**
 
@@ -190,6 +194,7 @@ git commit -m "feat: 添加单词学习触屏组件"
 - 修改：`app/layout.tsx`
 - 修改：`styles/globals.css`
 - 删除：`components/quiz/completion-screen.tsx`
+- 删除：`components/quiz/question-card.tsx`
 - 删除：`components/quiz/story-screen.tsx`
 - 删除：`components/quiz/sound-manager.tsx`
 - 删除：`lib/quiz-data.ts`
