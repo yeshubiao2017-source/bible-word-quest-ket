@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { quizData, totalQuestions } from '@/lib/quiz-data';
 import { SoundProvider, useSound } from './sound-manager';
@@ -44,8 +44,6 @@ function QuizContent() {
             setAnsweredCount(prev => prev + 1);
         }
     }, []);
-
-    const currentPart = currentScreen.part || 'josiah';
 
     return (
         <div className="min-h-screen relative flex flex-col items-center justify-center overflow-x-hidden">

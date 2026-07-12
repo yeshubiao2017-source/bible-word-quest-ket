@@ -34,10 +34,13 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
 
     const playTone = useCallback((freq: number, type: OscillatorType, duration: number) => {
         if (!isEnabled) return;
-        const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-        if (!AudioContext) return;
+        const audioWindow = window as typeof window & {
+            webkitAudioContext?: typeof AudioContext;
+        };
+        const AudioContextConstructor = window.AudioContext || audioWindow.webkitAudioContext;
+        if (!AudioContextConstructor) return;
 
-        const ctx = new AudioContext();
+        const ctx = new AudioContextConstructor();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
 

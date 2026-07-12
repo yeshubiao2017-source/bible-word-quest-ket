@@ -4,12 +4,22 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import type { Language } from './bible-quiz';
-import { quizData } from '@/lib/quiz-data';
+import { quizData, type LocalizedString } from '@/lib/quiz-data';
 
 interface ImageItem {
     src: string;
-    alt: { uk: string; ru: string; en: string };
-    title: { uk: string; ru: string; en: string };
+    alt: LocalizedString;
+    title: LocalizedString;
+}
+
+interface CompletionLabels {
+    badge: string;
+    title: string;
+    desc: string;
+    learn: string;
+    close: string;
+    download: string;
+    subline: string;
 }
 
 const EXTERNAL_LINKS = {
@@ -25,6 +35,12 @@ const EXTERNAL_LINKS = {
         { title: 'Josiah Movie', url: 'https://www.jw.org/finder?wtlocale=E&docid=1102019289&srcid=share', color: 'bg-orange-600 hover:bg-orange-700' },
         { title: 'Jeremiah Video', url: 'https://www.jw.org/finder?wtlocale=E&docid=503000104&srcid=share', color: 'bg-blue-600 hover:bg-blue-700' }
     ]
+};
+
+const LABELS: Record<Language, CompletionLabels> = {
+    uk: { badge: '🏆 НАГОРОДА ЗА СТАРАННІСТЬ 🏆', title: 'Ти справжній знавець Біблії!', desc: 'Твої старання не залишилися непоміченими. В подарунок ти отримуєш колекцію красивих шпалер для твого пристрою.', learn: 'Продовжуй дізнаватися нове', close: 'Закрити', download: 'Скачати шпалери', subline: 'Чудова картинка для твого робочого столу' },
+    ru: { badge: '🏆 НАГРАДА ЗА СТАРАНИЕ 🏆', title: 'Ты настоящий знаток Библии!', desc: 'Твои старания не остались незамеченными. В подарок ты получаешь коллекцию красивых обоев для твоего устройства.', learn: 'Продолжай узнавать новое', close: 'Закрыть', download: 'Скачать обои', subline: 'Отличная картинка для твоего рабочего стола' },
+    en: { badge: '🏆 REWARD FOR DILIGENCE 🏆', title: 'You are a Bible expert!', desc: 'Your efforts did not go unnoticed. As a gift, you receive a collection of beautiful wallpapers for your device.', learn: 'Keep learning new things', close: 'Close', download: 'Download wallpaper', subline: 'A beautiful picture for your desktop' },
 };
 
 interface CompletionScreenProps {
@@ -43,11 +59,7 @@ export function CompletionScreen({ language }: CompletionScreenProps) {
         document.body.removeChild(link);
     };
 
-    const labels = ({
-        uk: { badge: '🏆 НАГОРОДА ЗА СТАРАННІСТЬ 🏆', title: 'Ти справжній знавець Біблії!', desc: 'Твої старання не залишилися непоміченими. В подарунок ти отримуєш колекцію красивих шпалер для твого пристрою.', learn: 'Продовжуй дізнаватися нове', close: 'Закрити', download: 'Скачати шпалери', subline: 'Чудова картинка для твого робочого столу' },
-        ru: { badge: '🏆 НАГРАДА ЗА СТАРАНИЕ 🏆', title: 'Ты настоящий знаток Библии!', desc: 'Твои старания не остались незамеченными. В подарок ты получаешь коллекцию красивых обоев для твоего устройства.', learn: 'Продолжай узнавать новое', close: 'Закрыть', download: 'Скачать обои', subline: 'Отличная картинка для твоего рабочего стола' },
-        en: { badge: '🏆 REWARD FOR DILIGENCE 🏆', title: 'You are a Bible expert!', desc: 'Your efforts did not go unnoticed. As a gift, you receive a collection of beautiful wallpapers for your device.', learn: 'Keep learning new things', close: 'Close', download: 'Download wallpaper', subline: 'A beautiful picture for your desktop' },
-    } as Record<Language, any>)[language] || { badge: '', title: '', desc: '', learn: '', close: '', download: '', subline: '' };
+    const labels = LABELS[language];
 
     // Deduplicate images from quizData
     const uniqueImages: ImageItem[] = Array.from(new Set(quizData.filter(q => q.image).map(q => q.image)))
@@ -105,11 +117,7 @@ export function CompletionScreen({ language }: CompletionScreenProps) {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: idx * 0.05 }}
-                                onClick={() => setSelectedImage({
-                                    src: img.src,
-                                    alt: img.alt,
-                                    title: img.title as any
-                                })}
+                                onClick={() => setSelectedImage(img)}
                                 className="group relative aspect-square rounded-2xl md:rounded-3xl overflow-hidden shadow-lg border-4 border-white transition-all hover:scale-105 active:scale-95 hover:shadow-2xl hover:z-20"
                             >
                                 <Image

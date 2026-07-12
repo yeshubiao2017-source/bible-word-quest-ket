@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { QuizQuestion } from '@/lib/quiz-data';
@@ -69,6 +69,10 @@ const TRY_AGAIN_PHRASES = {
     ]
 };
 
+function pickRandomPhrase(phrases: readonly string[]) {
+    return phrases[Math.floor(Math.random() * phrases.length)];
+}
+
 interface QuestionCardProps {
     question: QuizQuestion;
     onAnswer: (isCorrect: boolean) => void;
@@ -80,36 +84,17 @@ export function QuestionCard({ question, onAnswer, onContinue, language }: Quest
     const [selectedOptions, setSelectedOptions] = useState<number[]>([]);
     const [showResult, setShowResult] = useState(false);
     const [isCorrect, setIsCorrect] = useState(false);
-    const [hasAttempted, setHasAttempted] = useState(false);
     const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
+    const [fallbackFeedback, setFallbackFeedback] = useState('');
 
     const { playClick, playError } = useSound();
 
     const bgImage = question.part === 'josiah' ? '/bible-quiz-kids/images/josiah.jpg' : '/bible-quiz-kids/images/jeremiah.jpg';
 
-    const feedbackText = useMemo(() => {
-        if (showResult && lastClickedIndex !== null) {
-            const optionFeedback = question.options?.[lastClickedIndex]?.feedback?.[language];
-            if (optionFeedback) return optionFeedback;
-        }
-
-        // Fallback to random phrases if no specific feedback
-        if (isCorrect) {
-            const phrases = CORRECT_PHRASES[language];
-            return phrases[Math.floor(Math.random() * phrases.length)];
-        } else {
-            const phrases = TRY_AGAIN_PHRASES[language];
-            return phrases[Math.floor(Math.random() * phrases.length)];
-        }
-    }, [question.id, language, showResult, isCorrect, lastClickedIndex]);
-
-    useEffect(() => {
-        setSelectedOptions([]);
-        setShowResult(false);
-        setIsCorrect(false);
-        setHasAttempted(false);
-        setLastClickedIndex(null);
-    }, [question.id]);
+    const optionFeedback = showResult && lastClickedIndex !== null
+        ? question.options?.[lastClickedIndex]?.feedback?.[language]
+        : undefined;
+    const feedbackText = optionFeedback || fallbackFeedback;
 
     const isSingle = question.type === 'single';
     const isMulti = question.type === 'multi';
@@ -125,6 +110,8 @@ export function QuestionCard({ question, onAnswer, onContinue, language }: Quest
         setLastClickedIndex(lastIdx);
 
         if (isSpecialSummary) {
+            const phrases = CORRECT_PHRASES[language];
+            setFallbackFeedback(pickRandomPhrase(phrases));
             setIsCorrect(true);
             setShowResult(true);
             confetti({
@@ -147,7 +134,8 @@ export function QuestionCard({ question, onAnswer, onContinue, language }: Quest
 
         setIsCorrect(isAnswerCorrect);
         setShowResult(true);
-        setHasAttempted(true);
+        const phrases = isAnswerCorrect ? CORRECT_PHRASES[language] : TRY_AGAIN_PHRASES[language];
+        setFallbackFeedback(pickRandomPhrase(phrases));
 
         if (isAnswerCorrect) {
             confetti({
@@ -199,6 +187,7 @@ export function QuestionCard({ question, onAnswer, onContinue, language }: Quest
         setShowResult(false);
         setIsCorrect(false);
         setLastClickedIndex(null);
+        setFallbackFeedback('');
     };
 
     const labels = {
