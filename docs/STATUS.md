@@ -33,6 +33,10 @@
 - 新增纯 TypeScript 学习会话状态机，将新档案依次引导到 6 题词义测评、4 题拼读测评和学习主页；测评题按 ID 查找，不依赖词库顺序，并复用现有题目构造器与分级阈值。
 - 新增四种练习模式到独立掌握轨道的映射，以及听力题 ASCII 整词遮词；畸形会话、缺失测评词和非法练习模式均返回稳定错误且不修改输入。
 - 新增 3 个会话流程测试，使用真实 `WORDS`、档案和测评结果完成双轨测评，并覆盖四种题型、完整拼词 accepted spellings、遮词和 runtime 边界；完整测试累计 18 个。
+- 新增 4 个无浏览器平台副作用、可静态渲染的受控触屏组件：学习题卡、档案选择、学习主页和圣经故事听力。
+- 学习题卡固定将英文圣经情境置于答案控件上方；听力题作答前遮蔽目标词，拼词题按 tile index 精确禁用，超纲词中文解释只在作答后显示。
+- 档案组件支持最多 3 个儿童、三种 emoji 头像及受控错误提示；学习主页按固定顺序提供四种单词练习和故事听力，并显示双轨测评等级。
+- 新增 3 个服务端静态渲染 UI 测试，使用真实 `boat` 题目、`ChildProfile` 和 `LISTENING_PASSAGE`，与原有 18 个逻辑测试合计 21 个顶层测试。
 
 ## 已修复的上游问题
 
@@ -42,9 +46,9 @@
 
 ## 当前任务
 
-阶段 B 的内容模型、儿童档案、双轨测评、掌握度、自适应选词、版本化 localStorage 和英式优先朗读纯逻辑已完成。阶段 C 的 Task 7A 会话状态机也已完成；旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片仍未接入 React/UI。
+阶段 B 的内容模型、儿童档案、双轨测评、掌握度、自适应选词、版本化 localStorage 和英式优先朗读纯逻辑已完成。阶段 C 的 Task 7A 会话状态机和 Task 7B 受控触屏组件已完成；旧 `lib/quiz-data.ts` 与新词库暂时并存，新组件尚未接入 `app/` 页面状态容器。
 
-下一步执行 Task 7B：新增触屏档案、学习主页、题目卡和故事听力受控组件，并以服务端静态渲染测试锁定经文置顶、反馈后 gloss 和触控尺寸。
+下一步执行 Task 7C：在新的 React 客户端状态容器中连接档案、两段测评、四种练习、localStorage 恢复和 Web Speech，并替换首页入口；保留旧组件到增量构建验证完成。
 
 ## 验证记录
 
@@ -251,4 +255,23 @@ pixi run npm run typecheck             PASS
 pixi run npm run build                 PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=high  PASS（0 vulnerabilities）
 git diff --check                       PASS
+```
+
+Task 7B 受控触屏组件 RED：
+
+```text
+pixi run npm run test:ui FAIL（3 个顶层测试均因新组件尚不存在而返回 ERR_MODULE_NOT_FOUND；0/3）
+```
+
+Task 7B 受控触屏组件 GREEN：
+
+```text
+pixi run npm run test:ui              PASS（3/3）
+pixi run npm run test:session         PASS（3/3）
+pixi run npm test                     PASS（原有逻辑测试 18/18；加 UI 测试累计 21/21）
+pixi run npm run lint                 PASS（0 errors、0 warnings）
+pixi run npm run typecheck            PASS
+pixi run npm run build                PASS（Next.js 16.2.10，执行 TypeScript，静态页面生成成功）
+pixi run npm audit --audit-level=high PASS（0 vulnerabilities）
+git diff --check                      PASS
 ```

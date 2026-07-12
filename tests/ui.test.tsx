@@ -1,0 +1,287 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+type ElementProps = Readonly<Record<string, unknown> & { children?: ReactNode }>;
+
+const loadUi = async () => {
+  const [content, learning, progress, questionCard, profileScreen, home, story] =
+    await Promise.all([
+      import("../lib/content/words"),
+      import("../lib/learning/learning"),
+      import("../lib/learning/progress"),
+      import("../components/quiz/learning-question-card"),
+      import("../components/quiz/profile-screen"),
+      import("../components/quiz/learning-home"),
+      import("../components/quiz/story-listening-screen"),
+    ]);
+  return {
+    ...content,
+    ...learning,
+    ...progress,
+    ...questionCard,
+    ...profileScreen,
+    ...home,
+    ...story,
+  };
+};
+
+function elements(node: ReactNode): ReactElement<ElementProps>[] {
+  const found: ReactElement<ElementProps>[] = [];
+  Children.forEach(node, (child) => {
+    if (!isValidElement<ElementProps>(child)) return;
+    found.push(child);
+    found.push(...elements(child.props.children as ReactNode));
+  });
+  return found;
+}
+
+function profileFixture(
+  id: string,
+  name: string,
+  avatar: string,
+  supportLevel: "support" | "standard" | "challenge" = "standard",
+) {
+  return {
+    id,
+    name,
+    avatar,
+    createdAt: "2026-07-11T12:00:00Z",
+    diagnostics: {
+      meaning: { score: 4, supportLevel },
+      phonics: { score: 3, supportLevel },
+    },
+    progress: {},
+  } as const;
+}
+
+test("question card keeps Bible context first and reveals answers only after checking", async () => {
+  const {
+    LearningQuestionCard,
+    WORDS,
+    makeMeaningQuestion,
+    makePhonicsQuestion,
+  } = await loadUi();
+  const boat = WORDS.find(({ id }: { id: string }) => id === "a2-boat");
+  assert.ok(boat);
+  const meaning = makeMeaningQuestion(boat, () => 0.5);
+  let contextSpoken = "";
+  const baseProps = {
+    question: meaning,
+    mode: "meaning" as const,
+    progressLabel: "第 1 / 6 题",
+    contextSentence: meaning.sentence,
+    glosses: meaning.glosses,
+    answered: false,
+    correct: null,
+    selectedAnswer: "",
+    selectedTileIndexes: [],
+    onSelect() {},
+    onSelectTile() {},
+    onUndoTile() {},
+    onClearTiles() {},
+    onCheck() {},
+    onContinue() {},
+    onSpeak(text: string) {
+      contextSpoken = text;
+    },
+  };
+
+  const beforeTree = LearningQuestionCard(baseProps);
+  const before = renderToStaticMarkup(beforeTree);
+  assert.ok(before.indexOf('data-section="bible-context"') >= 0);
+  assert.ok(before.indexOf('data-section="answer-controls"') >= 0);
+  assert.ok(
+    before.indexOf('data-section="bible-context"') <
+      before.indexOf('data-section="answer-controls"'),
+  );
+  assert.match(before, /Jesus got into the boat/);
+  assert.match(before, /Matthew 8:23/);
+  assert.doesNotMatch(before, /门徒/);
+  const contextSpeak = elements(beforeTree).find(
+    (element) => element.props["aria-label"] === "朗读情境句",
+  );
+  assert.ok(contextSpeak);
+  (contextSpeak.props.onClick as () => void)();
+  assert.equal(contextSpoken, meaning.sentence);
+
+  const after = renderToStaticMarkup(
+    <LearningQuestionCard
+      {...baseProps}
+      answered
+      correct={false}
+      selectedAnswer="房子"
+    />,
+  );
+  assert.match(after, /回答错误/);
+  assert.match(after, /正确答案/);
+  assert.match(after, /disciples/);
+  assert.match(after, /门徒/);
+  assert.match(after, /继续/);
+
+  let spoken = "";
+  const masked = meaning.sentence.replaceAll(/boat/gi, "____");
+  const listeningTree = LearningQuestionCard({
+    ...baseProps,
+    mode: "listening",
+    contextSentence: masked,
+    onSpeak: (text: string) => {
+      spoken = text;
+    },
+  });
+  const listening = renderToStaticMarkup(listeningTree).toLowerCase();
+  assert.doesNotMatch(listening, /boat/);
+  assert.match(listening, /播放单词/);
+  const playWord = elements(listeningTree).find(
+    (element) => element.props["aria-label"] === "播放单词",
+  );
+  assert.ok(playWord);
+  (playWord.props.onClick as () => void)();
+  assert.equal(spoken, "boat");
+
+  const ordering = makePhonicsQuestion(boat, "ordering", () => 0.5);
+  const orderingTree = LearningQuestionCard({
+    ...baseProps,
+    question: ordering,
+    mode: "spelling",
+    selectedAnswer: "boa",
+    selectedTileIndexes: [1],
+  });
+  const orderingHtml = renderToStaticMarkup(orderingTree);
+  assert.match(orderingHtml, /boa/);
+  assert.match(orderingHtml, /撤销/);
+  assert.match(orderingHtml, /清空/);
+  const tileButtons = elements(orderingTree).filter(
+    (element) => typeof element.props["data-tile-index"] === "number",
+  );
+  assert.equal(tileButtons.length, ordering.tiles.length);
+  assert.deepEqual(
+    tileButtons.map((button) => Boolean(button.props.disabled)),
+    ordering.tiles.map((_: string, index: number) => index === 1),
+  );
+});
+
+test("profile and learning home expose controlled child and activity choices", async () => {
+  const { ProfileScreen, LearningHome } = await loadUi();
+  const mary = profileFixture("mary", "Mary", "🌟");
+  const profiles = [mary];
+  const profileHtml = renderToStaticMarkup(
+    <ProfileScreen
+      profiles={profiles}
+      activeProfileId="mary"
+      name="Esther"
+      avatar="🐑"
+      error="请输入名字"
+      onSelectProfile={() => {}}
+      onNameChange={() => {}}
+      onAvatarChange={() => {}}
+      onCreate={() => {}}
+    />,
+  );
+  assert.match(profileHtml, /选择学习档案/);
+  assert.match(profileHtml, /Mary/);
+  assert.match(profileHtml, /Esther/);
+  assert.match(profileHtml, /🌟/);
+  assert.match(profileHtml, /🐑/);
+  assert.match(profileHtml, /⛵/);
+  assert.match(profileHtml, /role="alert"/);
+  assert.match(profileHtml, /min-h-12/);
+
+  const maxHtml = renderToStaticMarkup(
+    <ProfileScreen
+      profiles={[
+        mary,
+        profileFixture("sam", "Sam", "🐑"),
+        profileFixture("ruth", "Ruth", "⛵", "challenge"),
+      ]}
+      activeProfileId="mary"
+      name=""
+      avatar="🌟"
+      error=""
+      onSelectProfile={() => {}}
+      onNameChange={() => {}}
+      onAvatarChange={() => {}}
+      onCreate={() => {}}
+    />,
+  );
+  assert.match(maxHtml, /最多创建 3 个/);
+  assert.doesNotMatch(maxHtml, /创建新档案/);
+
+  const seenModes: string[] = [];
+  const homeTree = LearningHome({
+    profile: mary,
+    onStartPractice: (mode: string) => seenModes.push(mode),
+    onOpenStory() {},
+    onSwitchProfile() {},
+  });
+  const homeHtml = renderToStaticMarkup(homeTree);
+  const labels = ["词义练习", "听音辨词", "拼读填空", "完整拼词", "圣经故事听力"];
+  let previous = -1;
+  for (const label of labels) {
+    const index = homeHtml.indexOf(label);
+    assert.ok(index > previous, `${label} should follow the previous activity`);
+    previous = index;
+  }
+  assert.match(homeHtml, /Mary/);
+  assert.match(homeHtml, /词义测评/);
+  assert.match(homeHtml, /拼读测评/);
+  assert.match(homeHtml, /标准/);
+  assert.match(homeHtml, /min-h-12/);
+  const practiceButtons = elements(homeTree).filter((element) =>
+    ["meaning", "listening", "phonics", "spelling"].includes(
+      String(element.props["data-practice-mode"]),
+    ),
+  );
+  for (const button of practiceButtons) {
+    (button.props.onClick as () => void)();
+  }
+  assert.deepEqual(seenModes, ["meaning", "listening", "phonics", "spelling"]);
+});
+
+test("story listening screen renders only the approved English passage", async () => {
+  const { StoryListeningScreen, LISTENING_PASSAGE, WORDS } = await loadUi();
+  const targetWords = LISTENING_PASSAGE.targetWordIds.map((id: string) => {
+    const word = WORDS.find((candidate: { id: string }) => candidate.id === id);
+    assert.ok(word);
+    return word;
+  });
+  let spoken = "";
+  let returned = false;
+  const tree = StoryListeningScreen({
+    passage: LISTENING_PASSAGE,
+    targetWords,
+    onSpeak: (text: string) => {
+      spoken = text;
+    },
+    onBack: () => {
+      returned = true;
+    },
+  });
+  const html = renderToStaticMarkup(tree);
+  assert.match(html, /Jesus Calms the Storm/);
+  assert.match(html, /Jesus and his disciples were in a boat/);
+  assert.match(html, /Mark 4:35–41/);
+  for (const word of targetWords) assert.match(html, new RegExp(word.word));
+  assert.doesNotMatch(
+    html,
+    /耶稣和门徒在船上，风暴来临后，耶稣使湖面平静。/,
+  );
+  assert.match(html, /朗读故事/);
+  assert.match(html, /返回学习主页/);
+  assert.match(html, /min-h-12/);
+
+  const buttons = elements(tree).filter((element) => element.type === "button");
+  const speakButton = buttons.find(
+    (button) => button.props["aria-label"] === "朗读故事",
+  );
+  const backButton = buttons.find(
+    (button) => button.props["aria-label"] === "返回学习主页",
+  );
+  assert.ok(speakButton);
+  assert.ok(backButton);
+  (speakButton.props.onClick as () => void)();
+  (backButton.props.onClick as () => void)();
+  assert.equal(spoken, LISTENING_PASSAGE.text);
+  assert.equal(returned, true);
+});

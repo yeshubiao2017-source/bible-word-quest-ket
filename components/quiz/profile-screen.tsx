@@ -1,0 +1,128 @@
+"use client";
+
+import type { ChangeEvent, FormEvent, ReactNode } from "react";
+import type { ChildProfile } from "../../lib/learning/progress";
+
+export type ProfileScreenProps = Readonly<{
+  profiles: readonly ChildProfile[];
+  activeProfileId: string | null;
+  name: string;
+  avatar: string;
+  error: string;
+  onSelectProfile(profileId: string): void;
+  onNameChange(name: string): void;
+  onAvatarChange(avatar: string): void;
+  onCreate(): void;
+}>;
+
+const avatars = Object.freeze(["🌟", "🐑", "⛵"] as const);
+const buttonClass =
+  "min-h-12 rounded-2xl border-2 px-4 py-3 font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+
+export function ProfileScreen({
+  profiles,
+  activeProfileId,
+  name,
+  avatar,
+  error,
+  onSelectProfile,
+  onNameChange,
+  onAvatarChange,
+  onCreate,
+}: ProfileScreenProps): ReactNode {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onCreate();
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-2xl space-y-6 p-4 sm:p-6">
+      <header className="text-center">
+        <p className="text-4xl" aria-hidden="true">📖</p>
+        <h1 className="mt-2 text-3xl font-extrabold text-slate-900">
+          选择学习档案
+        </h1>
+        <p className="mt-2 text-slate-600">每个孩子都有自己的测评和学习进度。</p>
+      </header>
+
+      {profiles.length > 0 ? (
+        <section className="grid gap-3" aria-label="已有档案">
+          {profiles.slice(0, 3).map((profile) => {
+            const active = profile.id === activeProfileId;
+            return (
+              <button
+                key={profile.id}
+                type="button"
+                className={`${buttonClass} flex items-center gap-3 text-left ${
+                  active
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-950"
+                    : "border-slate-200 bg-white text-slate-900"
+                }`}
+                aria-pressed={active}
+                onClick={() => onSelectProfile(profile.id)}
+              >
+                <span className="text-3xl" aria-hidden="true">{profile.avatar}</span>
+                <span>{profile.name}</span>
+                {active ? <span className="ml-auto text-sm">当前档案</span> : null}
+              </button>
+            );
+          })}
+        </section>
+      ) : null}
+
+      {profiles.length < 3 ? (
+        <form
+          className="space-y-4 rounded-3xl border-2 border-sky-200 bg-sky-50 p-5"
+          onSubmit={submit}
+        >
+          <h2 className="text-xl font-extrabold text-slate-900">创建新档案</h2>
+          <label className="block font-bold text-slate-800">
+            孩子的名字
+            <input
+              className="mt-2 min-h-12 w-full rounded-2xl border-2 border-slate-300 bg-white px-4 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              type="text"
+              value={name}
+              maxLength={24}
+              autoComplete="off"
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                onNameChange(event.currentTarget.value)
+              }
+            />
+          </label>
+          <fieldset>
+            <legend className="font-bold text-slate-800">选择头像</legend>
+            <div className="mt-2 grid grid-cols-3 gap-3">
+              {avatars.map((candidate) => (
+                <button
+                  key={candidate}
+                  type="button"
+                  className={`${buttonClass} text-3xl ${
+                    avatar === candidate
+                      ? "border-sky-600 bg-white"
+                      : "border-sky-200 bg-sky-100"
+                  }`}
+                  aria-label={`选择头像 ${candidate}`}
+                  aria-pressed={avatar === candidate}
+                  onClick={() => onAvatarChange(candidate)}
+                >
+                  {candidate}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          {error ? <p role="alert" className="font-bold text-rose-700">{error}</p> : null}
+          <button
+            type="submit"
+            className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white`}
+          >
+            创建并开始
+          </button>
+        </form>
+      ) : (
+        <p className="rounded-2xl bg-amber-50 p-4 text-center font-bold text-amber-900">
+          最多创建 3 个儿童档案。请选择已有档案继续学习。
+        </p>
+      )}
+    </main>
+  );
+}
