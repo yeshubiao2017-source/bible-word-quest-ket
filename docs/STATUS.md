@@ -18,6 +18,9 @@
 - 新增 4 个内容模型测试，覆盖批准词表、`boat` 拼读题、故事听力复用和畸形输入。
 - 根据质量复核强化内容校验：稀疏数组不再跳过 holes，hostile getter 安全降级，中文选项保持唯一，目标词索引与重复错误保持稳定，并改用 ASCII 英文整词匹配。
 - 修复多个不同 target ID 映射同一缺失单词时的重复听力关联错误，同时保留 unknown ID 各自的原始索引错误。
+- 从最终审查原型逐行为准迁移儿童档案、词义/拼读双轨测评、四轨掌握度与自适应选词纯逻辑；档案最多 3 个，四轨按 1/3/7 个 UTC 日复习。
+- 新增 prototype-key 安全保护：档案和单词 ID 只认 own property，`toString`、`constructor`、`__proto__` 不会误命中或污染 `Object.prototype`。
+- 新增 6 个领域逻辑测试，覆盖档案隔离与不可变更新、四轨掌握度、双轨测评阈值、三类题目、自适应难度限制、到期优先和无候选错误；完整测试累计 10 个。
 
 ## 已修复的上游问题
 
@@ -27,9 +30,9 @@
 
 ## 当前任务
 
-阶段 B 的内容模型切片及质量复核修复已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片未接入 React/UI、档案、存储或朗读流程。
+阶段 B 的内容模型、儿童档案、双轨测评、掌握度和自适应选词纯逻辑已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片未接入 React/UI、localStorage 或朗读流程。
 
-下一步继续阶段 B 的其余纯逻辑；旧题库留待后续接线任务替换。
+下一步继续阶段 B 的版本化 localStorage 与英式优先 speech 纯逻辑；旧题库留待后续接线任务替换。
 
 ## 验证记录
 
@@ -102,4 +105,22 @@ pixi run npm run typecheck                PASS
 pixi run npm run build                    PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
 git diff --check                          PASS
+```
+
+Task 5 领域逻辑 RED：
+
+```text
+pixi run npm run test:domain FAIL（6 个顶层测试均已登记，因 progress/learning 生产模块尚不存在而返回 ERR_MODULE_NOT_FOUND）
+```
+
+Task 5 领域逻辑 GREEN：
+
+```text
+pixi run npm run test:domain             PASS（6/6）
+pixi run npm test                        PASS（10/10）
+pixi run npm run lint                    PASS（0 errors、0 warnings）
+pixi run npm run typecheck               PASS
+pixi run npm run build                   PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
+git diff --check                         PASS
 ```

@@ -9,6 +9,7 @@
         "start": "next start",
         "test": "tsx --test tests/*.test.ts",
         "test:content": "tsx --test tests/content.test.ts",
+        "test:domain": "tsx --test tests/progress.test.ts tests/learning.test.ts",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {

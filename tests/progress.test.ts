@@ -1,0 +1,370 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+const NOW = "2026-07-11T12:00:00.000Z";
+
+const loadProgress = () => import("../lib/learning/progress");
+
+const hasMessage = (expected: string) => (error: unknown): boolean =>
+  error instanceof Error && error.message === expected;
+
+test("profiles are separate, normalized, immutable, and limited to three", async () => {
+  const {
+    addProfile,
+    createInitialState,
+    recordAnswer,
+    selectProfile,
+  } = await loadProgress();
+  const initialState = createInitialState();
+  let state = addProfile(
+    initialState,
+    { id: "  a  ", name: " Ester ", avatar: "sun" },
+    NOW,
+  );
+
+  assert.deepEqual(initialState, {
+    version: 1,
+    activeProfileId: null,
+    profiles: {},
+  });
+  assert.notStrictEqual(state, initialState);
+  assert.equal(state.activeProfileId, "a");
+  assert.deepEqual(state.profiles.a, {
+    id: "a",
+    name: "Ester",
+    avatar: "sun",
+    createdAt: NOW,
+    diagnostics: { meaning: null, phonics: null },
+    progress: {},
+  });
+  assert.equal(Object.hasOwn(state.profiles, "  a  "), false);
+  assert.throws(
+    () => selectProfile(state, "toString"),
+    hasMessage("PROFILE_NOT_FOUND:toString"),
+  );
+
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: true,
+    answeredAt: NOW,
+  });
+  const stateBeforeRejectedAdds = state;
+  const savedProgress = structuredClone(state.profiles.a.progress);
+  assert.throws(
+    () =>
+      addProfile(
+        state,
+        { id: "a", name: "Replacement", avatar: "moon" },
+        NOW,
+      ),
+    hasMessage("DUPLICATE_PROFILE:a"),
+  );
+  assert.throws(
+    () =>
+      addProfile(
+        state,
+        { id: "  a  ", name: "Replacement", avatar: "moon" },
+        NOW,
+      ),
+    hasMessage("DUPLICATE_PROFILE:a"),
+  );
+  assert.strictEqual(state, stateBeforeRejectedAdds);
+  assert.deepEqual(state.profiles.a.progress, savedProgress);
+
+  state = addProfile(
+    state,
+    { id: "b", name: " Child 2 ", avatar: "wave" },
+    NOW,
+  );
+  assert.equal(state.activeProfileId, "b");
+  assert.equal(state.profiles.b.name, "Child 2");
+  state = addProfile(
+    state,
+    { id: "c", name: "Child 3", avatar: "leaf" },
+    NOW,
+  );
+
+  assert.equal(Object.keys(state.profiles).length, 3);
+  assert.throws(
+    () =>
+      addProfile(
+        state,
+        { id: " ", name: "Child 4", avatar: "moon" },
+        NOW,
+      ),
+    hasMessage("INVALID_PROFILE"),
+  );
+  assert.throws(
+    () =>
+      addProfile(
+        state,
+        { id: "d", name: "   ", avatar: "moon" },
+        NOW,
+      ),
+    hasMessage("INVALID_PROFILE"),
+  );
+  assert.throws(
+    () =>
+      addProfile(
+        state,
+        { id: "d", name: "Child 4", avatar: "moon" },
+        NOW,
+      ),
+    hasMessage("MAX_PROFILES"),
+  );
+
+  const selectedState = selectProfile(state, "b");
+  assert.equal(selectedState.activeProfileId, "b");
+  assert.equal(state.activeProfileId, "c");
+  assert.equal(selectedState.profiles.a.progress["a2-boat"].meaning.mastery, 1);
+  assert.deepEqual(selectedState.profiles.b.progress, {});
+});
+
+test("four mastery tracks stay independent with bounded UTC review spacing", async () => {
+  const { TRACKS, addProfile, createInitialState, recordAnswer } =
+    await loadProgress();
+  let state = addProfile(
+    createInitialState(),
+    { id: "a", name: "Ester", avatar: "sun" },
+    NOW,
+  );
+
+  assert.deepEqual(TRACKS, ["meaning", "listening", "phonics", "spelling"]);
+  assert.equal(Object.isFrozen(TRACKS), true);
+  assert.throws(
+    () =>
+      recordAnswer(state, {
+        profileId: "a",
+        wordId: "a2-boat",
+        track: "grammar" as never,
+        correct: true,
+        answeredAt: NOW,
+      }),
+    hasMessage("INVALID_TRACK:grammar"),
+  );
+  for (const wordId of [undefined, "", "   "]) {
+    assert.throws(
+      () =>
+        recordAnswer(state, {
+          profileId: "a",
+          wordId: wordId as never,
+          track: "meaning",
+          correct: true,
+          answeredAt: NOW,
+        }),
+      hasMessage("INVALID_WORD_ID"),
+    );
+  }
+
+  const beforeIncorrectAnswer = state;
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "  a2-lake  ",
+    track: "meaning",
+    correct: false,
+    answeredAt: NOW,
+  });
+  assert.deepEqual(beforeIncorrectAnswer.profiles.a.progress, {});
+  assert.equal(Object.hasOwn(state.profiles.a.progress, "  a2-lake  "), false);
+  assert.deepEqual(state.profiles.a.progress["a2-lake"].meaning, {
+    mastery: 0,
+    nextReviewAt: "2026-07-11",
+    attempts: 1,
+  });
+
+  const beforeCorrectAnswer = state;
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: true,
+    answeredAt: NOW,
+  });
+  const boatProgress = state.profiles.a.progress["a2-boat"];
+  assert.equal(beforeCorrectAnswer.profiles.a.progress["a2-boat"], undefined);
+  assert.deepEqual(boatProgress.meaning, {
+    mastery: 1,
+    nextReviewAt: "2026-07-12",
+    attempts: 1,
+  });
+  assert.equal(new Set(Object.values(boatProgress)).size, 4);
+  for (const track of ["listening", "phonics", "spelling"] as const) {
+    assert.deepEqual(boatProgress[track], {
+      mastery: 0,
+      nextReviewAt: null,
+      attempts: 0,
+    });
+    assert.notStrictEqual(boatProgress.meaning, boatProgress[track]);
+  }
+
+  const masteryOneState = state;
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: true,
+    answeredAt: "2026-07-12T12:00:00.000Z",
+  });
+  assert.equal(masteryOneState.profiles.a.progress["a2-boat"].meaning.mastery, 1);
+  assert.equal(
+    state.profiles.a.progress["a2-boat"].meaning.nextReviewAt,
+    "2026-07-15",
+  );
+
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: true,
+    answeredAt: "2026-07-15T12:00:00.000Z",
+  });
+  assert.deepEqual(state.profiles.a.progress["a2-boat"].meaning, {
+    mastery: 3,
+    nextReviewAt: "2026-07-22",
+    attempts: 3,
+  });
+
+  const masteryThreeState = state;
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: true,
+    answeredAt: "2026-07-22T12:00:00.000Z",
+  });
+  assert.deepEqual(masteryThreeState.profiles.a.progress["a2-boat"].meaning, {
+    mastery: 3,
+    nextReviewAt: "2026-07-22",
+    attempts: 3,
+  });
+  assert.deepEqual(state.profiles.a.progress["a2-boat"].meaning, {
+    mastery: 3,
+    nextReviewAt: "2026-07-29",
+    attempts: 4,
+  });
+
+  const cappedState = state;
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: false,
+    answeredAt: "2026-07-29T12:00:00.000Z",
+  });
+  assert.equal(cappedState.profiles.a.progress["a2-boat"].meaning.mastery, 3);
+  assert.deepEqual(state.profiles.a.progress["a2-boat"].meaning, {
+    mastery: 2,
+    nextReviewAt: "2026-07-29",
+    attempts: 5,
+  });
+
+  const beforeListening = state;
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "listening",
+    correct: true,
+    answeredAt: NOW,
+  });
+  assert.deepEqual(
+    beforeListening.profiles.a.progress["a2-boat"].meaning,
+    state.profiles.a.progress["a2-boat"].meaning,
+  );
+  assert.equal(state.profiles.a.progress["a2-boat"].listening.mastery, 1);
+  assert.equal(state.profiles.a.progress["a2-boat"].phonics.mastery, 0);
+  assert.equal(state.profiles.a.progress["a2-boat"].spelling.mastery, 0);
+
+  const inheritedWordIds = ["toString", "constructor", "__proto__"];
+  const prototypeDescriptors = inheritedWordIds.map((wordId) =>
+    Object.getOwnPropertyDescriptor(Object.prototype, wordId),
+  );
+  for (const wordId of inheritedWordIds) {
+    assert.equal(Object.hasOwn(state.profiles.a.progress, wordId), false);
+    state = recordAnswer(state, {
+      profileId: "a",
+      wordId,
+      track: "meaning",
+      correct: true,
+      answeredAt: NOW,
+    });
+    assert.equal(Object.hasOwn(state.profiles.a.progress, wordId), true);
+    assert.deepEqual(state.profiles.a.progress[wordId].meaning, {
+      mastery: 1,
+      nextReviewAt: "2026-07-12",
+      attempts: 1,
+    });
+    assert.equal(state.profiles.a.progress[wordId].phonics.mastery, 0);
+    assert.strictEqual(
+      Object.getPrototypeOf(state.profiles.a.progress),
+      Object.prototype,
+    );
+  }
+  for (const [index, wordId] of inheritedWordIds.entries()) {
+    assert.deepEqual(
+      Object.getOwnPropertyDescriptor(Object.prototype, wordId),
+      prototypeDescriptors[index],
+    );
+  }
+  assert.equal(Object.hasOwn(Object.prototype, "meaning"), false);
+});
+
+test("diagnostic results remain copied and independent by profile and track", async () => {
+  const {
+    addProfile,
+    createInitialState,
+    setDiagnosticResult,
+  } = await loadProgress();
+  let state = addProfile(
+    createInitialState(),
+    { id: "a", name: "Ester", avatar: "sun" },
+    NOW,
+  );
+  state = addProfile(
+    state,
+    { id: "b", name: "Child 2", avatar: "wave" },
+    NOW,
+  );
+  const result = { score: 4, supportLevel: "standard" as const };
+  const beforeDiagnostic = state;
+
+  state = setDiagnosticResult(state, "a", "meaning", result);
+
+  assert.equal(beforeDiagnostic.profiles.a.diagnostics.meaning, null);
+  assert.notStrictEqual(state.profiles.a.diagnostics.meaning, result);
+  result.score = 0;
+  assert.deepEqual(state.profiles.a.diagnostics.meaning, {
+    score: 4,
+    supportLevel: "standard",
+  });
+  assert.equal(state.profiles.a.diagnostics.phonics, null);
+  assert.deepEqual(state.profiles.b.diagnostics, {
+    meaning: null,
+    phonics: null,
+  });
+
+  const meaningState = state;
+  state = setDiagnosticResult(state, "a", "phonics", {
+    score: 3,
+    supportLevel: "standard",
+  });
+  assert.deepEqual(
+    state.profiles.a.diagnostics.meaning,
+    meaningState.profiles.a.diagnostics.meaning,
+  );
+  assert.deepEqual(state.profiles.a.diagnostics.phonics, {
+    score: 3,
+    supportLevel: "standard",
+  });
+  assert.throws(
+    () =>
+      setDiagnosticResult(
+        state,
+        "a",
+        "listening" as never,
+        { score: 1, supportLevel: "support" },
+      ),
+    hasMessage("INVALID_DIAGNOSTIC:listening"),
+  );
+});
