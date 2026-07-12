@@ -7,7 +7,7 @@
         "dev": "next dev",
         "lint": "eslint . --max-warnings=0",
         "start": "next start",
-        "test": "tsx --test tests/*.test.ts",
+        "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
         "test:content": "tsx --test tests/content.test.ts",
         "test:domain": "tsx --test tests/progress.test.ts tests/learning.test.ts",
         "test:platform": "tsx --test tests/storage.test.ts tests/speech.test.ts",

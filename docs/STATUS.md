@@ -36,7 +36,7 @@
 - 新增 4 个无浏览器平台副作用、可静态渲染的受控触屏组件：学习题卡、档案选择、学习主页和圣经故事听力。
 - 学习题卡固定将英文圣经情境置于答案控件上方；听力题作答前遮蔽目标词，拼词题按 tile index 精确禁用，超纲词中文解释只在作答后显示。
 - 档案组件支持最多 3 个儿童、三种 emoji 头像及受控错误提示；学习主页按固定顺序提供四种单词练习和故事听力，并显示双轨测评等级。
-- 新增 3 个服务端静态渲染 UI 测试，使用真实 `boat` 题目、`ChildProfile` 和 `LISTENING_PASSAGE`，与原有 18 个逻辑测试合计 21 个顶层测试。
+- 新增 3 个服务端静态渲染 UI 测试，使用真实 `boat` 题目、`ChildProfile` 和 `LISTENING_PASSAGE`；主 `npm test` 显式收集 `.test.ts` 与 `.test.tsx`，全量门禁共 21 个顶层测试。
 
 ## 已修复的上游问题
 
@@ -268,10 +268,17 @@ Task 7B 受控触屏组件 GREEN：
 ```text
 pixi run npm run test:ui              PASS（3/3）
 pixi run npm run test:session         PASS（3/3）
-pixi run npm test                     PASS（原有逻辑测试 18/18；加 UI 测试累计 21/21）
+pixi run npm test                     PASS（全量 21/21，包含 3 个 UI 测试）
 pixi run npm run lint                 PASS（0 errors、0 warnings）
 pixi run npm run typecheck            PASS
 pixi run npm run build                PASS（Next.js 16.2.10，执行 TypeScript，静态页面生成成功）
 pixi run npm audit --audit-level=high PASS（0 vulnerabilities）
 git diff --check                      PASS
+```
+
+Task 7B 全量测试收集门禁 RED/GREEN：
+
+```text
+pixi run npm test RED（命令退出 0 但只收集 18/18；tests/ui.test.tsx 未进入全量门禁）
+pixi run npm test GREEN（显式使用两个 glob 后收集并通过 21/21）
 ```
