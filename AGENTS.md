@@ -1,0 +1,43 @@
+# 项目地图
+
+## 目标
+
+本项目基于 `kiku-jw/bible-quiz-kids`，改造成面向 6–8 岁儿童的 KET/PET 单词学习网站。核心是中文词义识别、英式听力、拼读与完整拼词；圣经故事只作为英语情境和听力材料。
+
+## 关键文档
+
+- 迁移计划与验收标准：`docs/plans/2026-07-11-ket-bible-migration.md`
+- 当前进度与验证证据：`docs/STATUS.md`
+- 上游许可证：`LICENSE`，不得删除或改写原版权声明。
+
+## 目录职责
+
+- `app/`：Next.js 页面入口与全局布局。
+- `components/quiz/`：故事、题目、反馈和完成页面。
+- `lib/`：学习内容、档案、测评、进度、存储和朗读等纯逻辑。
+- `public/`：插图与音频；新增单个文件不得超过 50MB。
+- `docs/`：计划、决策和验证记录，默认使用中文。
+
+## 环境与命令
+
+统一使用 pixi 提供 Node.js 环境：
+
+```bash
+pixi run npm ci
+pixi run npm run lint
+pixi run npm run build
+```
+
+新增测试后统一通过 `pixi run npm test` 运行。不要使用 conda 或 pip。
+
+## 修改边界
+
+- 保留上游 MIT 许可证和来源记录。
+- 不加入账号、云数据库、支付、广告、LLM 或第三方付费语音服务。
+- 儿童档案和学习进度只保存在本机 `localStorage`。
+- 不照抄受版权保护的圣经译本文本；采用忠于故事、难度接近 KET 的简化英文表述。
+- 原型 `/Users/yebill/Desktop/AI_data_analysis/english games ester/bible-vocabulary-mvp` 只作为已验证业务逻辑参考，不直接覆盖。
+
+## 完成前验证
+
+每个功能切片至少运行相关测试、完整 lint、TypeScript/build 检查和 `git diff --check`。最终必须在真实浏览器中验证首页、档案、两段测评、词义题、拼读题、故事听力、刷新恢复及 iPad 尺寸。

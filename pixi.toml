@@ -1,0 +1,15 @@
+[workspace]
+authors = ["yebill <yebill@local>"]
+channels = ["conda-forge"]
+name = "bible-ket-kids"
+platforms = ["osx-arm64"]
+version = "0.1.0"
+
+[pypi-options]
+index-url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+extra-index-urls = ["https://mirrors.aliyun.com/pypi/simple/", "https://pypi.org/simple"]
+
+[tasks]
+
+[dependencies]
+nodejs = "22.*"
