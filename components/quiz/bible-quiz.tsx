@@ -1,148 +1,574 @@
-'use client';
+"use client";
 
-import { useState, useCallback } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { quizData, totalQuestions } from '@/lib/quiz-data';
-import { SoundProvider, useSound } from './sound-manager';
-import { QuestionCard } from './question-card';
-import { StoryScreen } from './story-screen';
-import { CompletionScreen } from './completion-screen';
+import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { LISTENING_PASSAGE, WORDS, type WordEntry } from "../../lib/content/words";
+import {
+  DIAGNOSTIC_IDS,
+  isQuestionCorrect,
+  selectNextWord,
+  type Question,
+} from "../../lib/learning/learning";
+import {
+  addProfile,
+  createInitialState,
+  recordAnswer,
+  selectProfile,
+  setDiagnosticResult,
+  type ChildProfile,
+  type LearningState,
+} from "../../lib/learning/progress";
+import {
+  advanceDiagnostic,
+  makeDiagnosticQuestion,
+  makePracticeQuestion,
+  maskTargetWord,
+  startDiagnostic,
+  trackForPractice,
+  type DiagnosticSession,
+  type PracticeMode,
+} from "../../lib/learning/session";
+import { speakText } from "../../lib/speech";
+import { createStore, type StorageLike } from "../../lib/storage";
+import { LearningHome } from "./learning-home";
+import { LearningQuestionCard } from "./learning-question-card";
+import { ProfileScreen } from "./profile-screen";
+import { StoryListeningScreen } from "./story-listening-screen";
 
-export type Language = 'uk' | 'ru' | 'en';
+export const RECOVERY_NOTICE = "存档格式异常，已安全恢复。";
+export const SAVE_ERROR_NOTICE = "暂时无法保存到本机。请检查浏览器存储。";
+export const AUDIO_NOTICE = "当前浏览器暂时无法朗读，请继续完成题目。";
 
-function QuizContent() {
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [answeredCount, setAnsweredCount] = useState(0);
-    const [isStarted, setIsStarted] = useState(false);
-    const [isCompleted, setIsCompleted] = useState(false);
-    const [language, setLanguage] = useState<Language>('uk');
+type DiagnosticScreen = Readonly<{
+  kind: "diagnostic";
+  session: DiagnosticSession;
+  question: Question;
+}>;
 
-    const { playContinue, playComplete, isEnabled, toggleSound, startBackgroundMusic } = useSound();
+type PracticeScreen = Readonly<{
+  kind: "practice";
+  mode: PracticeMode;
+  word: WordEntry;
+  question: Question;
+}>;
 
-    const currentScreen = quizData[currentIndex];
-    const isQuestion = currentScreen.type === 'single' || currentScreen.type === 'multi';
+type Screen =
+  | Readonly<{ kind: "profiles" }>
+  | DiagnosticScreen
+  | Readonly<{ kind: "home" }>
+  | PracticeScreen
+  | Readonly<{ kind: "story" }>;
 
-    const handleStart = useCallback(() => {
-        setIsStarted(true);
-        startBackgroundMusic();
-        // Skip the intro screen since we're "starting" from it
-        setCurrentIndex(1);
-    }, [startBackgroundMusic]);
+type Store = ReturnType<typeof createStore>;
 
-    const handleContinue = useCallback(() => {
-        playContinue();
-        if (currentIndex < quizData.length - 1) {
-            setCurrentIndex(prev => prev + 1);
-        } else {
-            playComplete();
-            setIsCompleted(true);
-        }
-    }, [currentIndex, playContinue, playComplete]);
+const loadingShell = (
+  <div className="flex min-h-screen items-center justify-center bg-amber-50 p-6">
+    <p
+      role="status"
+      className="rounded-3xl border-2 border-emerald-200 bg-white px-6 py-5 text-center text-lg font-extrabold text-emerald-800 shadow-[0_6px_0_#a7f3d0]"
+    >
+      正在读取本机学习进度…
+    </p>
+  </div>
+);
 
-    const handleAnswer = useCallback((isCorrect: boolean) => {
-        if (isCorrect) {
-            setAnsweredCount(prev => prev + 1);
-        }
-    }, []);
+function activeProfile(state: LearningState): ChildProfile | null {
+  const profileId = state.activeProfileId;
+  if (!profileId || !Object.hasOwn(state.profiles, profileId)) return null;
+  return state.profiles[profileId] ?? null;
+}
 
-    return (
-        <div className="min-h-screen relative flex flex-col items-center justify-center overflow-x-hidden">
-            {/* Decorative background effects */}
-            <div className="fixed inset-0 pointer-events-none opacity-20 z-20">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/20 blur-[120px] rounded-full" />
-            </div>
+function diagnosticScreen(session: DiagnosticSession): DiagnosticScreen {
+  return {
+    kind: "diagnostic",
+    session,
+    question: makeDiagnosticQuestion(session, WORDS),
+  };
+}
 
-            {/* Header: Transparent and minimalist */}
-            <header className="fixed top-0 left-0 right-0 p-2 md:p-4 flex justify-between items-center z-50 pointer-events-none">
-                <div className="flex flex-col w-full max-w-xl mx-auto pointer-events-auto">
-                    {/* Progress bar: only show when in quiz */}
-                    {isStarted && isQuestion && !isCompleted && (
-                        <div className="w-full space-y-1">
-                            <div className="flex justify-between items-center text-[10px] md:text-xs font-medium text-muted-foreground/80 px-1">
-                                <span>
-                                    {language === 'uk' ? 'Питання' : language === 'ru' ? 'Вопрос' : 'Question'} {answeredCount + 1} {language === 'uk' ? 'з' : language === 'ru' ? 'из' : 'of'} {totalQuestions}
-                                </span>
-                            </div>
-                            <div className="h-1 bg-muted/10 backdrop-blur-sm rounded-full overflow-hidden border border-white/5 shadow-inner">
-                                <motion.div
-                                    className="h-full bg-gradient-to-r from-primary/60 via-primary to-primary/60 shadow-[0_0_15px_rgba(var(--primary),0.6)]"
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${(answeredCount / totalQuestions) * 100}%` }}
-                                    transition={{ type: 'spring', stiffness: 40, damping: 20 }}
-                                />
-                            </div>
-                        </div>
-                    )}
-                </div>
+function routeForState(state: LearningState): Screen {
+  const profile = activeProfile(state);
+  if (!profile) return { kind: "profiles" };
+  const session = startDiagnostic(profile);
+  return session ? diagnosticScreen(session) : { kind: "home" };
+}
 
-                <div className="pointer-events-auto">
-                    <button
-                        onClick={toggleSound}
-                        className="p-1.5 md:p-2 rounded-full bg-background/10 hover:bg-background/20 backdrop-blur-md border border-white/10 shadow-sm transition-all active:scale-90"
-                    >
-                        {isEnabled ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                            </svg>
-                        ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground">
-                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="22" y1="9" x2="16" y2="15" /><line x1="16" y1="9" x2="22" y2="15" />
-                            </svg>
-                        )}
-                    </button>
-                </div>
-            </header>
+function wordForQuestion(question: Question): WordEntry {
+  const word = WORDS.find((candidate) => candidate.id === question.wordId);
+  if (!word) throw new Error(`WORD_NOT_FOUND:${question.wordId}`);
+  return word;
+}
 
-            <main className="w-full z-10 flex-1 flex flex-col items-center justify-center">
-                <AnimatePresence mode="wait">
-                    {!isStarted ? (
-                        <StoryScreen
-                            key="start"
-                            screen={quizData[0]}
-                            onContinue={handleStart}
-                            language={language}
-                            onLanguageChange={setLanguage}
-                        />
-                    ) : isCompleted ? (
-                        <CompletionScreen language={language} />
-                    ) : (
-                        isQuestion ? (
-                            <QuestionCard
-                                key={`q-${currentIndex}`}
-                                question={currentScreen}
-                                onAnswer={handleAnswer}
-                                onContinue={handleContinue}
-                                language={language}
-                            />
-                        ) : (
-                            <StoryScreen
-                                key={`s-${currentIndex}`}
-                                screen={currentScreen}
-                                onContinue={handleContinue}
-                                language={language}
-                            />
-                        )
-                    )}
-                </AnimatePresence>
-            </main>
+function utcDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
-            <a
-                href="https://github.com/kiku-jw/bible-quiz-kids"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="fixed bottom-2 right-2 text-[8px] md:text-[10px] text-muted-foreground/20 hover:text-muted-foreground/40 transition-colors z-50 cursor-pointer"
-            >
-                v4.3.31 [Interactive]
-            </a>
-        </div>
-    );
+function newProfileId(): string {
+  try {
+    const candidate = window.crypto?.randomUUID?.();
+    if (
+      typeof candidate === "string" &&
+      candidate.length > 0 &&
+      candidate === candidate.trim()
+    ) {
+      return candidate;
+    }
+  } catch {
+    // The timestamp/random suffix below remains local and canonical.
+  }
+  return `child-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function friendlyError(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (message === "MAX_PROFILES") return "最多只能创建 3 个儿童档案。";
+  if (message === "INVALID_PROFILE") return "请输入孩子的名字并选择头像。";
+  if (message.startsWith("PROFILE_NOT_FOUND")) return "这个档案已不存在，请重新选择。";
+  return "刚才的操作没有完成，请再试一次。";
 }
 
 export function BibleQuiz() {
-    return (
-        <SoundProvider>
-            <QuizContent />
-        </SoundProvider>
+  const [learningState, setLearningState] = useState<LearningState | null>(null);
+  const [screen, setScreen] = useState<Screen>({ kind: "profiles" });
+  const [profileName, setProfileName] = useState("");
+  const [profileAvatar, setProfileAvatar] = useState("🌟");
+  const [profileError, setProfileError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [notices, setNotices] = useState<readonly string[]>([]);
+  const [selectedAnswer, setSelectedAnswer] = useState("");
+  const [selectedTileIndexes, setSelectedTileIndexes] = useState<readonly number[]>([]);
+  const [answered, setAnswered] = useState(false);
+  const [correct, setCorrect] = useState<boolean | null>(null);
+  const hydratedRef = useRef(false);
+  const answeredRef = useRef(false);
+  const stateRef = useRef<LearningState | null>(null);
+  const storeRef = useRef<Store | null>(null);
+
+  function addNotice(message: string) {
+    setNotices((current) =>
+      current.includes(message) ? current : [...current, message],
     );
+  }
+
+  function resetAnswer() {
+    answeredRef.current = false;
+    setSelectedAnswer("");
+    setSelectedTileIndexes([]);
+    setAnswered(false);
+    setCorrect(null);
+    setActionError("");
+  }
+
+  function commit(next: LearningState) {
+    stateRef.current = next;
+    setLearningState(next);
+    try {
+      storeRef.current?.save(next);
+    } catch {
+      addNotice(SAVE_ERROR_NOTICE);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled || hydratedRef.current) return;
+      hydratedRef.current = true;
+
+      let next = createInitialState();
+      try {
+        const storage: StorageLike = window.localStorage;
+        const store = createStore(storage);
+        storeRef.current = store;
+        const loaded = store.load();
+        next = loaded.state;
+        if (loaded.recovered) addNotice(RECOVERY_NOTICE);
+      } catch {
+        addNotice(SAVE_ERROR_NOTICE);
+      }
+
+      stateRef.current = next;
+      setLearningState(next);
+      try {
+        setScreen(routeForState(next));
+      } catch (error) {
+        setActionError(friendlyError(error));
+        setScreen({ kind: "profiles" });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (learningState === null) return loadingShell;
+
+  const profile = activeProfile(learningState);
+
+  function handleCreateProfile() {
+    const current = stateRef.current;
+    if (!current) return;
+    setProfileError("");
+    try {
+      const next = addProfile(
+        current,
+        { id: newProfileId(), name: profileName, avatar: profileAvatar },
+        new Date().toISOString(),
+      );
+      commit(next);
+      setProfileName("");
+      resetAnswer();
+      setScreen(routeForState(next));
+    } catch (error) {
+      setProfileError(friendlyError(error));
+    }
+  }
+
+  function handleSelectProfile(profileId: string) {
+    const current = stateRef.current;
+    if (!current) return;
+    setProfileError("");
+    try {
+      const next = selectProfile(current, profileId);
+      commit(next);
+      resetAnswer();
+      setScreen(routeForState(next));
+    } catch (error) {
+      setProfileError(friendlyError(error));
+    }
+  }
+
+  function handleStartPractice(mode: PracticeMode) {
+    const current = stateRef.current;
+    const currentProfile = current ? activeProfile(current) : null;
+    if (!currentProfile) {
+      setScreen({ kind: "profiles" });
+      return;
+    }
+    try {
+      const track = trackForPractice(mode);
+      const word = selectNextWord(WORDS, currentProfile, track, utcDate());
+      resetAnswer();
+      setScreen({
+        kind: "practice",
+        mode,
+        word,
+        question: makePracticeQuestion(mode, word),
+      });
+    } catch (error) {
+      setActionError(friendlyError(error));
+    }
+  }
+
+  function handleSelect(answer: string) {
+    if (answered) return;
+    setSelectedAnswer(answer);
+  }
+
+  function handleSelectTile(index: number) {
+    if (answered || screen.kind !== "practice") return;
+    const question = screen.question;
+    if (
+      question.type !== "phonics-ordering" ||
+      !Number.isSafeInteger(index) ||
+      index < 0 ||
+      index >= question.tiles.length ||
+      selectedTileIndexes.includes(index)
+    ) {
+      return;
+    }
+    const indexes = [...selectedTileIndexes, index];
+    setSelectedTileIndexes(indexes);
+    setSelectedAnswer(indexes.map((tileIndex) => question.tiles[tileIndex]).join(""));
+  }
+
+  function handleUndoTile() {
+    if (answered || screen.kind !== "practice") return;
+    const question = screen.question;
+    if (question.type !== "phonics-ordering") return;
+    const indexes = selectedTileIndexes.slice(0, -1);
+    setSelectedTileIndexes(indexes);
+    setSelectedAnswer(indexes.map((index) => question.tiles[index]).join(""));
+  }
+
+  function handleClearTiles() {
+    if (answered) return;
+    setSelectedTileIndexes([]);
+    setSelectedAnswer("");
+  }
+
+  function handleCheck() {
+    if (answeredRef.current || answered || !selectedAnswer) return;
+    if (screen.kind !== "diagnostic" && screen.kind !== "practice") return;
+
+    const isCorrect = isQuestionCorrect(screen.question, selectedAnswer);
+    answeredRef.current = true;
+    if (screen.kind === "practice") {
+      const current = stateRef.current;
+      const currentProfile = current ? activeProfile(current) : null;
+      if (!current || !currentProfile) {
+        answeredRef.current = false;
+        setScreen({ kind: "profiles" });
+        return;
+      }
+      try {
+        const next = recordAnswer(current, {
+          profileId: currentProfile.id,
+          wordId: screen.word.id,
+          track: trackForPractice(screen.mode),
+          correct: isCorrect,
+          answeredAt: new Date().toISOString(),
+        });
+        commit(next);
+      } catch (error) {
+        answeredRef.current = false;
+        setActionError(friendlyError(error));
+        return;
+      }
+    }
+
+    setCorrect(isCorrect);
+    setAnswered(true);
+  }
+
+  function handleContinue() {
+    if (!answered || correct === null) return;
+    if (screen.kind === "diagnostic") {
+      const current = stateRef.current;
+      const currentProfile = current ? activeProfile(current) : null;
+      if (!current || !currentProfile) {
+        setScreen({ kind: "profiles" });
+        return;
+      }
+      try {
+        const advanced = advanceDiagnostic(screen.session, correct);
+        resetAnswer();
+        if (!advanced.done) {
+          setScreen(diagnosticScreen(advanced.session));
+          return;
+        }
+
+        const next = setDiagnosticResult(
+          current,
+          currentProfile.id,
+          advanced.track,
+          advanced.result,
+        );
+        commit(next);
+        setScreen(routeForState(next));
+      } catch (error) {
+        setActionError(friendlyError(error));
+      }
+      return;
+    }
+
+    if (screen.kind === "practice") {
+      const current = stateRef.current;
+      const currentProfile = current ? activeProfile(current) : null;
+      if (!currentProfile) {
+        setScreen({ kind: "profiles" });
+        return;
+      }
+      try {
+        const track = trackForPractice(screen.mode);
+        const word = selectNextWord(WORDS, currentProfile, track, utcDate());
+        const question = makePracticeQuestion(screen.mode, word);
+        resetAnswer();
+        setScreen({ kind: "practice", mode: screen.mode, word, question });
+      } catch (error) {
+        setActionError(friendlyError(error));
+      }
+    }
+  }
+
+  function handleSpeak(text: string) {
+    try {
+      if (
+        typeof window.speechSynthesis === "undefined" ||
+        typeof window.SpeechSynthesisUtterance === "undefined"
+      ) {
+        addNotice(AUDIO_NOTICE);
+        return;
+      }
+      const result = speakText(text, {
+        synth: window.speechSynthesis,
+        Utterance: window.SpeechSynthesisUtterance,
+      });
+      if (!result.ok) addNotice(AUDIO_NOTICE);
+    } catch {
+      addNotice(AUDIO_NOTICE);
+    }
+  }
+
+  let content;
+  if (screen.kind === "profiles") {
+    content = (
+      <ProfileScreen
+        profiles={Object.values(learningState.profiles)}
+        activeProfileId={learningState.activeProfileId}
+        name={profileName}
+        avatar={profileAvatar}
+        error={profileError}
+        onSelectProfile={handleSelectProfile}
+        onNameChange={(name) => {
+          setProfileName(name);
+          setProfileError("");
+        }}
+        onAvatarChange={(avatar) => {
+          setProfileAvatar(avatar);
+          setProfileError("");
+        }}
+        onCreate={handleCreateProfile}
+      />
+    );
+  } else if (screen.kind === "diagnostic") {
+    const word = wordForQuestion(screen.question);
+    const count = DIAGNOSTIC_IDS[screen.session.track].length;
+    content = (
+      <LearningQuestionCard
+        question={screen.question}
+        mode="diagnostic"
+        progressLabel={`${screen.session.track === "meaning" ? "词义测评" : "拼读测评"} · 第 ${screen.session.index + 1} / ${count} 题`}
+        contextSentence={screen.question.sentence}
+        glosses={word.storyGlosses}
+        answered={answered}
+        correct={correct}
+        selectedAnswer={selectedAnswer}
+        selectedTileIndexes={selectedTileIndexes}
+        onSelect={handleSelect}
+        onSelectTile={handleSelectTile}
+        onUndoTile={handleUndoTile}
+        onClearTiles={handleClearTiles}
+        onCheck={handleCheck}
+        onContinue={handleContinue}
+        onSpeak={handleSpeak}
+      />
+    );
+  } else if (screen.kind === "practice") {
+    const contextSentence =
+      screen.mode === "listening" && !answered
+        ? maskTargetWord(screen.question.sentence, screen.question.targetWord)
+        : screen.question.sentence;
+    content = (
+      <>
+        <div className="mx-auto w-full max-w-2xl px-4 pt-4 sm:px-6">
+          <button
+            type="button"
+            className="min-h-12 rounded-2xl border-2 border-slate-300 bg-white px-4 py-3 font-bold text-slate-800 shadow-[0_4px_0_#cbd5e1] active:translate-y-1 active:shadow-none"
+            onClick={() => {
+              resetAnswer();
+              setScreen({ kind: "home" });
+            }}
+          >
+            ← 返回学习主页
+          </button>
+        </div>
+        <LearningQuestionCard
+          question={screen.question}
+          mode={screen.mode}
+          progressLabel="单词闯关"
+          contextSentence={contextSentence}
+          glosses={screen.word.storyGlosses}
+          answered={answered}
+          correct={correct}
+          selectedAnswer={selectedAnswer}
+          selectedTileIndexes={selectedTileIndexes}
+          onSelect={handleSelect}
+          onSelectTile={handleSelectTile}
+          onUndoTile={handleUndoTile}
+          onClearTiles={handleClearTiles}
+          onCheck={handleCheck}
+          onContinue={handleContinue}
+          onSpeak={handleSpeak}
+        />
+      </>
+    );
+  } else if (screen.kind === "story") {
+    const targetWords = LISTENING_PASSAGE.targetWordIds.map((wordId) => {
+      const word = WORDS.find((candidate) => candidate.id === wordId);
+      if (!word) throw new Error(`STORY_WORD_NOT_FOUND:${wordId}`);
+      return word;
+    });
+    content = (
+      <StoryListeningScreen
+        passage={LISTENING_PASSAGE}
+        targetWords={targetWords}
+        onSpeak={handleSpeak}
+        onBack={() => setScreen(profile ? { kind: "home" } : { kind: "profiles" })}
+      />
+    );
+  } else if (profile) {
+    content = (
+      <LearningHome
+        profile={profile}
+        onStartPractice={handleStartPractice}
+        onOpenStory={() => {
+          resetAnswer();
+          setScreen({ kind: "story" });
+        }}
+        onSwitchProfile={() => {
+          resetAnswer();
+          setScreen({ kind: "profiles" });
+        }}
+      />
+    );
+  } else {
+    content = (
+      <ProfileScreen
+        profiles={Object.values(learningState.profiles)}
+        activeProfileId={learningState.activeProfileId}
+        name={profileName}
+        avatar={profileAvatar}
+        error="请选择或创建学习档案。"
+        onSelectProfile={handleSelectProfile}
+        onNameChange={setProfileName}
+        onAvatarChange={setProfileAvatar}
+        onCreate={handleCreateProfile}
+      />
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen min-w-0 flex-col overflow-x-hidden bg-amber-50">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-4" aria-live="polite">
+        {notices.map((notice) => (
+          <p
+            key={notice}
+            role="status"
+            className="mb-3 rounded-2xl border-2 border-amber-300 bg-white p-3 font-bold text-amber-900"
+          >
+            {notice}
+          </p>
+        ))}
+        {actionError ? (
+          <p role="alert" className="mb-3 rounded-2xl border-2 border-rose-300 bg-rose-50 p-3 font-bold text-rose-800">
+            {actionError}
+          </p>
+        ) : null}
+      </div>
+
+      <motion.div
+        key={screen.kind}
+        className="min-w-0 flex-1"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18 }}
+      >
+        {content}
+      </motion.div>
+
+      <footer className="px-4 py-5 text-center text-xs font-semibold text-slate-500">
+        界面底座来源：{" "}
+        <a
+          href="https://github.com/kiku-jw/bible-quiz-kids"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-2 underline-offset-2"
+        >
+          kiku-jw/bible-quiz-kids
+        </a>
+      </footer>
+    </div>
+  );
 }

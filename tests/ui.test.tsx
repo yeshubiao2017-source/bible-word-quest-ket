@@ -317,3 +317,22 @@ test("story listening screen renders only the approved English passage", async (
   assert.equal(spoken, LISTENING_PASSAGE.text);
   assert.equal(returned, true);
 });
+
+test("BibleQuiz renders only a stable loading shell before local hydration", async () => {
+  const {
+    BibleQuiz,
+    RECOVERY_NOTICE,
+    SAVE_ERROR_NOTICE,
+    AUDIO_NOTICE,
+  } = await import("../components/quiz/bible-quiz");
+
+  assert.equal(RECOVERY_NOTICE, "存档格式异常，已安全恢复。");
+  assert.equal(SAVE_ERROR_NOTICE, "暂时无法保存到本机。请检查浏览器存储。");
+  assert.equal(AUDIO_NOTICE, "当前浏览器暂时无法朗读，请继续完成题目。");
+
+  const html = renderToStaticMarkup(<BibleQuiz />);
+  assert.match(html, /role="status"/);
+  assert.match(html, /正在读取本机学习进度…/);
+  assert.doesNotMatch(html, /Біблійна Вікторина|Почати подорож|Питання/);
+  assert.doesNotMatch(html, /Йосія|Єремії|Jeremiah|Josiah/);
+});

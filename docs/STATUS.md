@@ -1,6 +1,6 @@
 # 当前状态
 
-更新时间：2026-07-11
+更新时间：2026-07-12
 
 ## 已完成
 
@@ -38,6 +38,12 @@
 - 词义、拼读填空、完整拼词和作答后的听力题均提供不暴露答案文本的“朗读单词”按钮；听力题作答前保留“播放单词”标签并继续遮蔽目标词。
 - 档案组件支持最多 3 个儿童、三种 emoji 头像及受控错误提示；学习主页按固定顺序提供四种单词练习和故事听力，并显示双轨测评等级。
 - 新增 3 个服务端静态渲染 UI 测试，使用真实 `boat` 题目、`ChildProfile` 和 `LISTENING_PASSAGE`；主 `npm test` 显式收集 `.test.ts` 与 `.test.tsx`，全量门禁共 21 个顶层测试。
+- 新增 React 客户端学习状态容器：首页首次渲染只显示稳定读取提示，挂载后才读取 `localStorage`；档案、词义 6 题测评、拼读 4 题测评、四种练习和故事听力现在共用一个可恢复的页面流程。
+- 所有学习状态更新先保留在内存再尝试写入本机；损坏存档、存储不可用和朗读不可用均显示中文非阻断提示，不会让页面白屏或回滚孩子刚完成的答题。
+- 练习题进入屏幕后保持稳定；完整拼词按 tile index 防重复和越界，听音辨词答题前遮蔽英文目标词，答题后恢复完整情境并显示超纲词解释。
+- 首页元数据、中文语言标记和全局视觉已改为明亮绿色、暖白背景、粗圆角和触屏厚底反馈；保留 Nunito 并增加 macOS/Windows 中文系统字体回退。
+- 已删除上游乌克兰语/俄语旧题库及其 4 个旧流程组件，移除不再使用的 `canvas-confetti` 与类型包；上游 GitHub attribution 和 MIT `LICENSE` 继续保留。
+- 新增第 4 个 UI 顶层测试，锁定 hydration 前只渲染读取壳且不泄漏旧题库文本；完整测试累计 22 个。
 
 ## 已修复的上游问题
 
@@ -47,9 +53,9 @@
 
 ## 当前任务
 
-阶段 B 的内容模型、儿童档案、双轨测评、掌握度、自适应选词、版本化 localStorage 和英式优先朗读纯逻辑已完成。阶段 C 的 Task 7A 会话状态机和 Task 7B 受控触屏组件已完成；旧 `lib/quiz-data.ts` 与新词库暂时并存，新组件尚未接入 `app/` 页面状态容器。
+阶段 B 的纯逻辑和阶段 C 的 Task 7A、7B、7C 已完成；正式首页现在只使用 KET/PET 圣经单词学习流程，旧多语言题库不再参与构建。
 
-下一步执行 Task 7C：在新的 React 客户端状态容器中连接档案、两段测评、四种练习、localStorage 恢复和 Web Speech，并替换首页入口；保留旧组件到增量构建验证完成。
+下一步执行 Task 8：启动本地服务，在真实浏览器完成档案、两段测评、四种练习、故事听力、刷新恢复、存储/朗读失败提示及 768×1024、1024×1366 两种 iPad 视口验收，并更新中文 README。
 
 ## 验证记录
 
@@ -237,6 +243,27 @@ pixi run npm run typecheck     PASS
 pixi run npm run build         PASS（Next.js 16.2.10，执行 TypeScript）
 pixi run npm audit --audit-level=high PASS（0 vulnerabilities）
 git diff --check               PASS
+```
+
+Task 7C React 首页接线 RED：
+
+```text
+pixi run npm run test:ui FAIL（3/4；第 4 项因 RECOVERY_NOTICE 尚未导出而失败，actual undefined）
+```
+
+Task 7C React 首页接线 GREEN：
+
+```text
+pixi run npm run test:ui               PASS（4/4）
+pixi run npm run test:session          PASS（3/3）
+pixi run npm run test:domain           PASS（6/6）
+pixi run npm run test:platform         PASS（5/5）
+pixi run npm test                      PASS（22/22）
+pixi run npm run lint                  PASS（0 errors、0 warnings）
+pixi run npm run typecheck             PASS
+pixi run npm run build                 PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=high  PASS（0 vulnerabilities）
+git diff --check                       PASS
 ```
 
 Task 7A 学习会话状态机 RED：
