@@ -361,4 +361,232 @@ test("validators report malformed data without throwing", async () => {
       `${name}: expected "${expected}" in ${JSON.stringify(errors)}`,
     );
   }
+
+  const reviewFailures: string[] = [];
+  const sparseArray = (
+    length: number,
+    entries: ReadonlyArray<readonly [number, unknown]>,
+  ): unknown[] => {
+    const result: unknown[] = [];
+    result.length = length;
+    for (const [index, value] of entries) {
+      result[index] = value;
+    }
+    return result;
+  };
+  const expectCatalogError = (
+    name: string,
+    input: unknown,
+    expected: string,
+  ): void => {
+    let errors: string[];
+    try {
+      errors = validateCatalog(input);
+    } catch (error) {
+      reviewFailures.push(`${name}: threw ${String(error)}`);
+      return;
+    }
+    if (!errors.some((error) => error.includes(expected))) {
+      reviewFailures.push(
+        `${name}: expected "${expected}" in ${JSON.stringify(errors)}`,
+      );
+    }
+  };
+  const expectPassageError = (
+    name: string,
+    passage: unknown,
+    words: unknown,
+    expected: string,
+  ): string[] => {
+    let errors: string[];
+    try {
+      errors = validateListeningPassage(passage, words);
+    } catch (error) {
+      reviewFailures.push(`${name}: threw ${String(error)}`);
+      return [];
+    }
+    if (!errors.some((error) => error.includes(expected))) {
+      reviewFailures.push(
+        `${name}: expected "${expected}" in ${JSON.stringify(errors)}`,
+      );
+    }
+    return errors;
+  };
+
+  expectCatalogError(
+    "sparse catalog",
+    sparseArray(1, []),
+    "catalog[0] must be an object",
+  );
+  expectCatalogError(
+    "sparse choices",
+    catalogWith({
+      choicesZh: sparseArray(3, [
+        [0, "船"],
+        [2, "山"],
+      ]),
+    }),
+    "catalog[0].choicesZh must contain exactly 3 Chinese choices",
+  );
+  expectCatalogError(
+    "sparse spellings",
+    catalogWith({ acceptedSpellings: sparseArray(1, []) }),
+    "catalog[0].acceptedSpellings must be a non-empty string array",
+  );
+  expectCatalogError(
+    "sparse phonics options",
+    catalogWith({
+      phonics: phonicsWith({
+        options: sparseArray(2, [[0, "oa"]]),
+      }),
+    }),
+    "catalog[0].phonics.options must contain at least 2 unique strings",
+  );
+  expectCatalogError(
+    "sparse sound blocks",
+    catalogWith({
+      phonics: phonicsWith({
+        soundBlocks: sparseArray(3, [
+          [0, "b"],
+          [2, "t"],
+        ]),
+      }),
+    }),
+    "catalog[0].phonics.soundBlocks must be a non-empty string array",
+  );
+  expectCatalogError(
+    "sparse glosses",
+    catalogWith({ storyGlosses: sparseArray(1, []) }),
+    "catalog[0].storyGlosses must be an array of valid glosses",
+  );
+  expectPassageError(
+    "sparse targets",
+    {
+      ...validPassage,
+      targetWordIds: sparseArray(2, [[1, "a2-boat"]]),
+    },
+    WORDS,
+    "passage.targetWordIds[0] must be a non-empty string",
+  );
+
+  expectCatalogError(
+    "duplicate choices",
+    catalogWith({ choicesZh: ["船", "房子", "房子"] }),
+    "catalog[0].choicesZh must contain 3 unique choices",
+  );
+
+  const throwingEntry = freshBoat();
+  Object.defineProperty(throwingEntry, "word", {
+    enumerable: true,
+    get() {
+      throw new Error("hostile word getter");
+    },
+  });
+  expectCatalogError(
+    "throwing entry getter",
+    [throwingEntry],
+    "catalog could not be inspected",
+  );
+
+  const nullForEachCatalog = [freshBoat()];
+  Object.defineProperty(nullForEachCatalog, "forEach", { value: null });
+  expectCatalogError(
+    "catalog with shadowed forEach",
+    nullForEachCatalog,
+    "catalog could not be inspected",
+  );
+
+  const throwingCatalog = sparseArray(1, []);
+  Object.defineProperty(throwingCatalog, 0, {
+    get() {
+      throw new Error("hostile catalog index getter");
+    },
+  });
+  expectCatalogError(
+    "throwing catalog index getter",
+    throwingCatalog,
+    "catalog could not be inspected",
+  );
+
+  const throwingPassage = structuredClone(validPassage) as unknown as Record<
+    string,
+    unknown
+  >;
+  Object.defineProperty(throwingPassage, "text", {
+    enumerable: true,
+    get() {
+      throw new Error("hostile passage getter");
+    },
+  });
+  expectPassageError(
+    "throwing passage getter",
+    throwingPassage,
+    WORDS,
+    "passage could not be inspected",
+  );
+
+  const throwingTargets = sparseArray(1, []);
+  Object.defineProperty(throwingTargets, 0, {
+    get() {
+      throw new Error("hostile target getter");
+    },
+  });
+  expectPassageError(
+    "throwing target getter",
+    { ...validPassage, targetWordIds: throwingTargets },
+    WORDS,
+    "passage could not be inspected",
+  );
+
+  const indexedErrors = expectPassageError(
+    "target errors preserve original index",
+    { ...validPassage, targetWordIds: [null, "a2-missing"] },
+    WORDS,
+    "passage.targetWordIds[1] must reference an existing word",
+  );
+  if (
+    indexedErrors.includes(
+      "passage.targetWordIds[0] must reference an existing word",
+    )
+  ) {
+    reviewFailures.push("target errors preserve original index: used index 0");
+  }
+
+  const duplicateTargetErrors = expectPassageError(
+    "duplicate target text error is deduplicated",
+    {
+      ...validPassage,
+      text: "Jesus rested.",
+      targetWordIds: ["a2-boat", "a2-boat"],
+    },
+    WORDS,
+    "passage.targetWordIds must contain unique ids",
+  );
+  const duplicateTextErrors = duplicateTargetErrors.filter(
+    (error) => error === 'passage.text must contain target word "boat"',
+  ).length;
+  if (duplicateTextErrors !== 1) {
+    reviewFailures.push(
+      `duplicate target text error is deduplicated: expected 1, got ${duplicateTextErrors}`,
+    );
+  }
+
+  const calmEntry = structuredClone(WORDS[12]);
+  expectCatalogError(
+    "catalog requires whole-word match",
+    [{ ...calmEntry, contextSentence: "The lake became calmer." }],
+    "catalog[0].contextSentence must contain word",
+  );
+  expectPassageError(
+    "passage requires whole-word match",
+    {
+      ...validPassage,
+      text: "The lake became calmer.",
+      targetWordIds: ["b1-calm"],
+    },
+    WORDS,
+    'passage.text must contain target word "calm"',
+  );
+
+  assert.deepEqual(reviewFailures, []);
 });

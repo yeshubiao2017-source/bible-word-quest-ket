@@ -16,6 +16,7 @@
 - 从已验证原型逐字段迁移 12 个 A2/KET 词、3 个 B1/PET 挑战词和一段故事听力；内容对象及嵌套数组/对象均已冻结。
 - 新增防御性内容校验，畸形词库、拼读数据和听力引用均返回稳定错误数组，不抛出 `TypeError`。
 - 新增 4 个内容模型测试，覆盖批准词表、`boat` 拼读题、故事听力复用和畸形输入。
+- 根据质量复核强化内容校验：稀疏数组不再跳过 holes，hostile getter 安全降级，中文选项保持唯一，目标词索引与重复错误保持稳定，并改用 ASCII 英文整词匹配。
 
 ## 已修复的上游问题
 
@@ -25,7 +26,7 @@
 
 ## 当前任务
 
-阶段 B 的内容模型切片已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片未接入 React/UI、档案、存储或朗读流程。
+阶段 B 的内容模型切片及质量复核修复已完成。旧 `lib/quiz-data.ts` 与新词库暂时并存，本切片未接入 React/UI、档案、存储或朗读流程。
 
 下一步继续阶段 B 的其余纯逻辑；旧题库留待后续接线任务替换。
 
@@ -68,6 +69,24 @@ Task 4 内容模型 GREEN：
 
 ```text
 原型与 TypeScript 内容 JSON 逐字段比对       PASS（15 个词、1 段 listening passage 完全一致）
+pixi run npm run test:content             PASS（4/4）
+pixi run npm test                         PASS（4/4）
+pixi run npm run lint                     PASS（0 errors、0 warnings）
+pixi run npm run typecheck                PASS
+pixi run npm run build                    PASS（Next.js 16.2.10，执行 TypeScript）
+pixi run npm audit --audit-level=moderate PASS（0 vulnerabilities）
+git diff --check                          PASS
+```
+
+Task 4 质量复核 RED：
+
+```text
+pixi run npm run test:content FAIL（第 4 个顶层测试汇总 18 项边界失败：holes、重复 choices、throwing getter、target 索引/去重及 calmer 整词误判）
+```
+
+Task 4 质量复核 GREEN：
+
+```text
 pixi run npm run test:content             PASS（4/4）
 pixi run npm test                         PASS（4/4）
 pixi run npm run lint                     PASS（0 errors、0 warnings）
