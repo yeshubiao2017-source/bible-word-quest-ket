@@ -106,19 +106,30 @@ test("question card keeps Bible context first and reveals answers only after che
   (contextSpeak.props.onClick as () => void)();
   assert.equal(contextSpoken, meaning.sentence);
 
-  const after = renderToStaticMarkup(
-    <LearningQuestionCard
-      {...baseProps}
-      answered
-      correct={false}
-      selectedAnswer="房子"
-    />,
+  contextSpoken = "";
+  const meaningWordSpeak = elements(beforeTree).find(
+    (element) => element.props["aria-label"] === "朗读单词",
   );
+  assert.ok(meaningWordSpeak);
+  (meaningWordSpeak.props.onClick as () => void)();
+  assert.equal(contextSpoken, meaning.targetWord);
+
+  const afterTree = LearningQuestionCard({
+    ...baseProps,
+    answered: true,
+    correct: false,
+    selectedAnswer: "房子",
+  });
+  const after = renderToStaticMarkup(afterTree);
   assert.match(after, /回答错误/);
   assert.match(after, /正确答案/);
   assert.match(after, /disciples/);
   assert.match(after, /门徒/);
   assert.match(after, /继续/);
+  const answeredWordSpeak = elements(afterTree).find(
+    (element) => element.props["aria-label"] === "朗读单词",
+  );
+  assert.ok(answeredWordSpeak);
 
   let spoken = "";
   const masked = meaning.sentence.replaceAll(/boat/gi, "____");
@@ -140,6 +151,20 @@ test("question card keeps Bible context first and reveals answers only after che
   (playWord.props.onClick as () => void)();
   assert.equal(spoken, "boat");
 
+  const scaffold = makePhonicsQuestion(boat, "scaffold", () => 0.5);
+  const scaffoldTree = LearningQuestionCard({
+    ...baseProps,
+    question: scaffold,
+    mode: "phonics",
+  });
+  contextSpoken = "";
+  const scaffoldWordSpeak = elements(scaffoldTree).find(
+    (element) => element.props["aria-label"] === "朗读单词",
+  );
+  assert.ok(scaffoldWordSpeak);
+  (scaffoldWordSpeak.props.onClick as () => void)();
+  assert.equal(contextSpoken, scaffold.targetWord);
+
   const ordering = makePhonicsQuestion(boat, "ordering", () => 0.5);
   const orderingTree = LearningQuestionCard({
     ...baseProps,
@@ -160,6 +185,13 @@ test("question card keeps Bible context first and reveals answers only after che
     tileButtons.map((button) => Boolean(button.props.disabled)),
     ordering.tiles.map((_: string, index: number) => index === 1),
   );
+  contextSpoken = "";
+  const orderingWordSpeak = elements(orderingTree).find(
+    (element) => element.props["aria-label"] === "朗读单词",
+  );
+  assert.ok(orderingWordSpeak);
+  (orderingWordSpeak.props.onClick as () => void)();
+  assert.equal(contextSpoken, ordering.targetWord);
 });
 
 test("profile and learning home expose controlled child and activity choices", async () => {

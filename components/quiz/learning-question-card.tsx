@@ -88,16 +88,16 @@ export function LearningQuestionCard({
       </section>
 
       <section className="space-y-3" aria-label="题目提示">
-        {mode === "listening" && !answered ? (
-          <button
-            type="button"
-            className={`${buttonClass} w-full border-sky-400 bg-sky-50 text-sky-900`}
-            aria-label="播放单词"
-            onClick={() => onSpeak(question.targetWord)}
-          >
-            🔊 播放单词
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className={`${buttonClass} w-full border-sky-400 bg-sky-50 text-sky-900`}
+          aria-label={
+            mode === "listening" && !answered ? "播放单词" : "朗读单词"
+          }
+          onClick={() => onSpeak(question.targetWord)}
+        >
+          🔊 {mode === "listening" && !answered ? "播放单词" : "朗读单词"}
+        </button>
         {question.type === "phonics-scaffold" ? (
           <p className="rounded-2xl bg-slate-100 p-4 text-center text-3xl font-black tracking-widest text-slate-900">
             {question.prompt}
