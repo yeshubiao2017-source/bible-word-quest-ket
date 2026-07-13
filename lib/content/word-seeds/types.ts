@@ -17,3 +17,14 @@ export type WordSeed = Readonly<{
   coverageStatus: "matched";
   placementRepresentative?: true;
 }>;
+
+export type WordSeedRow = readonly [
+  id: string,
+  partOfSpeech: string,
+  sense: string,
+  meaningZh: string,
+  contextSentence: string,
+  storyId: string,
+  reference: string,
+  storyGlosses?: readonly StoryGlossSeed[],
+];
