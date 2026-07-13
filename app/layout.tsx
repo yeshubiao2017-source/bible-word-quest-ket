@@ -8,8 +8,8 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-    title: "Bible Word Quest｜KET/PET 圣经单词闯关",
-    description: "面向儿童的 KET/PET 单词学习网站，用简化圣经情境练习词义、听力、拼读和完整拼词。",
+    title: "Bible Word Quest｜A2 Key 圣经单词闯关",
+    description: "面向儿童的 A2 Key 单词学习网站；第一版只练词义理解，用简化圣经情境配合中文选项闯关。",
 };
 
 export default function RootLayout({
