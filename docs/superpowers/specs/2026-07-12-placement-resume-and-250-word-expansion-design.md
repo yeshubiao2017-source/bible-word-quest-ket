@@ -122,7 +122,9 @@ stable ID 由 normalized headword、词性和必要的 sense/variant index 组�
 
 - 总计恰好 250 个不重复游戏词条。
 - 10 关，每关 25 个词。
-- 保留当前 50 个已验证词；新增 200 个必须来自官方 alphabetical list。
+- 当前 50 个试点词中，44 个可直接匹配官方 alphabetical list，`listen` 映射到官方条目 `listen (to)`；保留这 45 个可审计词。
+- `promise`、`protect`、`forgive`、`truth`、`calm` 未在 2025 官方 alphabetical list 中找到，本轮以 5 个同层官方词替换；它们不得继续计入“官方 250 词”。
+- 在上述 45 个词基础上新增 205 个官方词，最终 250 个游戏词全部具有唯一官方来源映射。
 - 按常用度、词形复杂度、抽象程度和儿童情境可表达性递增。
 - 同一 surface form 的不同 sense 只有在中文意义和情境可清楚区分时才分别收录。
 - PET/B1 词不计入 250 个 KET/A2 词。
