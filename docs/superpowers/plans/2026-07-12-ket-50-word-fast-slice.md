@@ -533,7 +533,7 @@ git commit -m "feat: 跑通10关词义闯关流程"
 - Modify: `README.md`
 - Modify: `docs/STATUS.md`
 
-- [ ] **Step 1: 运行完整自动检查**
+- [x] **Step 1: 运行完整自动检查**
 
 ```bash
 pixi run npm test
@@ -545,21 +545,21 @@ git diff --check
 
 Expected: 所有命令退出码为 0；测试输出无失败，lint 无 warning，build 完成。
 
-- [ ] **Step 2: 确认本地服务并进行桌面浏览器验收**
+- [x] **Step 2: 确认本地服务并进行桌面浏览器验收**
 
 打开 `http://localhost:3000/`，机械走完：创建儿童档案 → 完成 50 题 → 查看推荐关卡 → 进入普通练习 → 达到挑战条件 → 完成最终挑战 → 解锁下一关 → 刷新确认进度保留。
 
 如果完整人工答题耗时过长，只允许在开发环境通过已测试的本地存储 fixture 加速到各状态；仍需分别真实点击测评题、普通题和挑战题至少一次。
 
-- [ ] **Step 3: 验收 iPad 尺寸**
+- [x] **Step 3: 验收 iPad 尺寸**
 
 在约 `768 × 1024` 视口确认：10关路径可滚动、按钮可点击、题目页圣经情境位于上方、四个选项完整显示、无横向滚动。
 
-- [ ] **Step 4: 更新文档**
+- [x] **Step 4: 更新文档**
 
 `README.md` 明确写“当前快速切片为 50 个 pilot 词，不是 250 词或完整官方词库”；`docs/STATUS.md` 记录运行日期、测试数量、lint/typecheck/build 结果和浏览器验收路径。
 
-- [ ] **Step 5: 提交验收记录**
+- [x] **Step 5: 提交验收记录**
 
 ```bash
 git add README.md docs/STATUS.md

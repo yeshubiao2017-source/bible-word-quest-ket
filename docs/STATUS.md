@@ -390,3 +390,49 @@ git diff --check                        PASS
 ```
 
 存储读取异常与损坏存档提示的分流目前经过静态代码复核；真实 `localStorage` 异常注入和浏览器提示显示留到 Task 8 探针验收。
+
+## 2026-07-12｜50词10关快速切片
+
+已完成：
+
+- 50 个不重复 KET 候选 pilot 词，分为 10 关，每关 5 词。
+- 词义题由 3 个中文选项扩展为 4 个，圣经英文情境保持在选项上方。
+- 50 题分层测评、逐关计分、连续两层薄弱推荐算法。
+- 普通练习轮次、两次答对掌握、70%挑战门槛、30%挑战抽题和80%通过规则。
+- version 2 本地进度：测评结果、推荐关卡、皇冠和解锁状态；version 1 档案与单词进度可迁移。
+- 第一阶段首页只显示词义关卡；PET、听力、拼读、拼写和故事课程入口暂时隐藏。
+
+自动验证：
+
+```text
+pixi run npm test                      PASS（35/35）
+pixi run npm run lint                  PASS（0 errors、0 warnings）
+pixi run npm run typecheck             PASS
+pixi run npm run build                 PASS（Next.js 16.2.10，生产路由 /）
+pixi run npm audit --audit-level=high  PASS（0 vulnerabilities）
+git diff --check                       PASS
+```
+
+真实浏览器验收（生产服务 `http://localhost:3001/`）：
+
+```text
+创建儿童档案                         PASS
+完成 50 题并显示逐关成绩与推荐关卡   PASS（实测 9/50，推荐第 1 关）
+推荐关卡普通练习                     PASS（两轮各 5/5）
+70%掌握后开放最终挑战                PASS
+最终挑战题数                         PASS（ceil(5 × 30%) = 2）
+挑战 2/2 后获得皇冠并解锁第 2 关     PASS
+刷新后保留 5 个掌握词、1 皇冠和解锁  PASS
+```
+
+iPad `768 × 1024` 验收：
+
+```text
+关卡地图 10 个按钮                   PASS
+关卡地图无横向溢出                   PASS（scrollWidth 760 ≤ innerWidth 768）
+题目页无横向溢出                     PASS（scrollWidth 768 = innerWidth 768）
+圣经情境位于选项上方                 PASS（top 120 < 409.25）
+中文选项数量                         PASS（4）
+```
+
+边界：当前只完成 50 词快速切片，不是 250 词第一阶段完成版，也不宣称覆盖完整 Cambridge A2 Key 官方词表。
