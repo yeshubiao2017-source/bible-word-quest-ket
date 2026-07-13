@@ -15,7 +15,7 @@ export type LearningQuestionCardProps = Readonly<{
   correct: boolean | null;
   selectedAnswer: string;
   selectedTileIndexes: readonly number[];
-  onSelect(answer: string): void;
+  onAnswer(answer: string): void;
   onSelectTile(index: number): void;
   onUndoTile(): void;
   onClearTiles(): void;
@@ -49,7 +49,7 @@ export function LearningQuestionCard({
   correct,
   selectedAnswer,
   selectedTileIndexes,
-  onSelect,
+  onAnswer,
   onSelectTile,
   onUndoTile,
   onClearTiles,
@@ -89,14 +89,6 @@ export function LearningQuestionCard({
           {contextSentence}
         </blockquote>
         <p className="mt-2 text-sm text-slate-600">{question.reference}</p>
-        <button
-          type="button"
-          className={`${buttonClass} mt-4 w-full border-amber-400 bg-white text-amber-900`}
-          aria-label="朗读情境句"
-          onClick={() => onSpeak(question.sentence)}
-        >
-          🔊 朗读情境句
-        </button>
       </section>
 
       <section className="space-y-3" aria-label="题目提示">
@@ -173,7 +165,7 @@ export function LearningQuestionCard({
                 className={`${buttonClass} border-emerald-300 bg-white text-slate-900 aria-pressed:border-emerald-600 aria-pressed:bg-emerald-50`}
                 disabled={answered}
                 aria-pressed={selectedAnswer === choice}
-                onClick={() => onSelect(choice)}
+                onClick={() => onAnswer(choice)}
               >
                 {choice}
               </button>
@@ -181,14 +173,16 @@ export function LearningQuestionCard({
           </div>
         )}
 
-        <button
-          type="button"
-          className={`${buttonClass} w-full border-emerald-600 bg-emerald-500 text-white`}
-          disabled={answered || !hasAnswer}
-          onClick={onCheck}
-        >
-          检查答案
-        </button>
+        {isOrdering ? (
+          <button
+            type="button"
+            className={`${buttonClass} w-full border-emerald-600 bg-emerald-500 text-white`}
+            disabled={answered || !hasAnswer}
+            onClick={onCheck}
+          >
+            检查答案
+          </button>
+        ) : null}
       </section>
 
       {answered ? (

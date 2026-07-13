@@ -342,20 +342,22 @@ export function BibleQuiz() {
     setScreen(roundScreen(startWordRound(levelId, wordIds, challenge)));
   }
 
-  function handleSelect(answer: string) {
-    if (!answered) setSelectedAnswer(answer);
+  function handleAnswer(answer: string) {
+    if (answeredRef.current || answered) return;
+    setSelectedAnswer(answer);
+    submitAnswer(answer);
   }
 
-  function handleCheck() {
+  function submitAnswer(answer: string) {
     if (
       answeredRef.current ||
       answered ||
-      !selectedAnswer ||
+      !answer ||
       (screen.kind !== "placement" && screen.kind !== "round")
     ) {
       return;
     }
-    const isCorrect = isQuestionCorrect(screen.question, selectedAnswer);
+    const isCorrect = isQuestionCorrect(screen.question, answer);
     answeredRef.current = true;
 
     if (screen.kind === "round") {
@@ -385,6 +387,10 @@ export function BibleQuiz() {
 
     setCorrect(isCorrect);
     setAnswered(true);
+  }
+
+  function handleCheck() {
+    submitAnswer(selectedAnswer);
   }
 
   function handleContinue() {
@@ -495,7 +501,7 @@ export function BibleQuiz() {
         correct={correct}
         selectedAnswer={selectedAnswer}
         selectedTileIndexes={[]}
-        onSelect={handleSelect}
+        onAnswer={handleAnswer}
         onSelectTile={() => {}}
         onUndoTile={() => {}}
         onClearTiles={() => {}}
