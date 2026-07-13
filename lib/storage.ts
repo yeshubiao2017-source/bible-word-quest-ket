@@ -1,4 +1,5 @@
 import { classifyDiagnostic } from "./learning/learning";
+import { parsePlacementSession } from "./learning/placement";
 import {
   TRACKS,
   createInitialState,
@@ -200,7 +201,7 @@ function hasValidCrowns(value: unknown, unlockedThrough: unknown): boolean {
   );
 }
 
-function hasValidProfile(value: unknown, profileId: string): boolean {
+function hasValidProfileBase(value: unknown, profileId: string): boolean {
   return (
     hasValidLegacyProfile(value, profileId) &&
     isRecord(value) &&
@@ -240,7 +241,18 @@ function hasValidStateProfiles(
   );
 }
 
-function isLearningState(value: unknown): value is LearningState {
+function isVersionThreeBaseState(value: unknown): value is UnknownRecord {
+  if (
+    !isRecord(value) ||
+    !hasOwn(value, "version") ||
+    value.version !== 3
+  ) {
+    return false;
+  }
+  return hasValidStateProfiles(value, hasValidProfileBase);
+}
+
+function isVersionTwoState(value: unknown): value is UnknownRecord {
   if (
     !isRecord(value) ||
     !hasOwn(value, "version") ||
@@ -248,7 +260,7 @@ function isLearningState(value: unknown): value is LearningState {
   ) {
     return false;
   }
-  return hasValidStateProfiles(value, hasValidProfile);
+  return hasValidStateProfiles(value, hasValidProfileBase);
 }
 
 function isLegacyState(value: unknown): value is UnknownRecord {
@@ -262,6 +274,27 @@ function isLegacyState(value: unknown): value is UnknownRecord {
   return hasValidStateProfiles(value, hasValidLegacyProfile);
 }
 
+function migrateVersionTwoState(state: UnknownRecord): LearningState {
+  const versionTwoProfiles = state.profiles as UnknownRecord;
+  const profiles = Object.fromEntries(
+    Object.keys(versionTwoProfiles).map((profileId) => {
+      const profile = versionTwoProfiles[profileId] as UnknownRecord;
+      return [
+        profileId,
+        {
+          ...profile,
+          placementSession: null,
+        },
+      ];
+    }),
+  );
+  return {
+    ...state,
+    version: 3,
+    profiles,
+  } as unknown as LearningState;
+}
+
 function migrateLegacyState(state: UnknownRecord): LearningState {
   const legacyProfiles = state.profiles as UnknownRecord;
   const profiles = Object.fromEntries(
@@ -272,6 +305,7 @@ function migrateLegacyState(state: UnknownRecord): LearningState {
         {
           ...profile,
           placement: null,
+          placementSession: null,
           unlockedThrough: 1,
           crowns: [],
         },
@@ -279,10 +313,35 @@ function migrateLegacyState(state: UnknownRecord): LearningState {
     }),
   );
   return {
-    version: 2,
-    activeProfileId: state.activeProfileId as string | null,
+    ...state,
+    version: 3,
     profiles,
   } as unknown as LearningState;
+}
+
+function loadVersionThreeState(state: UnknownRecord): StoreLoadResult {
+  const storedProfiles = state.profiles as UnknownRecord;
+  let recovered = false;
+  const profiles = Object.fromEntries(
+    Object.keys(storedProfiles).map((profileId) => {
+      const profile = storedProfiles[profileId] as UnknownRecord;
+      const hasValidSession =
+        hasOwn(profile, "placementSession") &&
+        (profile.placementSession === null ||
+          parsePlacementSession(profile.placementSession) !== null);
+      if (hasValidSession) return [profileId, profile];
+      recovered = true;
+      return [profileId, { ...profile, placementSession: null }];
+    }),
+  );
+
+  if (!recovered) {
+    return { state: state as unknown as LearningState, recovered: false };
+  }
+  return {
+    state: { ...state, version: 3, profiles } as unknown as LearningState,
+    recovered: true,
+  };
 }
 
 export function createStore(
@@ -298,7 +357,10 @@ export function createStore(
       if (typeof raw !== "string") throw new Error("INVALID_STATE");
 
       const state: unknown = JSON.parse(raw);
-      if (isLearningState(state)) return { state, recovered: false };
+      if (isVersionThreeBaseState(state)) return loadVersionThreeState(state);
+      if (isVersionTwoState(state)) {
+        return { state: migrateVersionTwoState(state), recovered: false };
+      }
       if (isLegacyState(state)) {
         return { state: migrateLegacyState(state), recovered: false };
       }

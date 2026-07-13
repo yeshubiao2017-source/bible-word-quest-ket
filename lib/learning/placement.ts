@@ -19,13 +19,33 @@ function isCanonicalString(value: unknown): value is string {
   );
 }
 
-function isValidScores(value: unknown): value is readonly number[] {
+function hasOwnValidArrayEntries(
+  value: unknown,
+  expectedLength: number,
+  validator: (entry: unknown) => boolean,
+): value is readonly unknown[] {
+  if (!Array.isArray(value) || value.length !== expectedLength) return false;
+  for (let index = 0; index < expectedLength; index += 1) {
+    if (!Object.hasOwn(value, index) || !validator(value[index])) return false;
+  }
+  return true;
+}
+
+function isValidWordIds(value: unknown): value is readonly string[] {
   return (
-    Array.isArray(value) &&
-    value.length === 10 &&
-    value.every(
-      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 5,
-    )
+    hasOwnValidArrayEntries(value, 50, isCanonicalString) &&
+    new Set(value).size === 50
+  );
+}
+
+function isValidScores(value: unknown): value is readonly number[] {
+  return hasOwnValidArrayEntries(
+    value,
+    10,
+    (score) =>
+      Number.isSafeInteger(score) &&
+      (score as number) >= 0 &&
+      (score as number) <= 5,
   );
 }
 
@@ -41,24 +61,52 @@ function freezeSession(
   });
 }
 
+export function parsePlacementSession(value: unknown): PlacementSession | null {
+  try {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      return null;
+    }
+    const candidate = value as Record<string, unknown>;
+    if (
+      !Object.hasOwn(candidate, "wordIds") ||
+      !Object.hasOwn(candidate, "index") ||
+      !Object.hasOwn(candidate, "levelScores") ||
+      !isValidWordIds(candidate.wordIds) ||
+      !Number.isSafeInteger(candidate.index) ||
+      (candidate.index as number) < 0 ||
+      (candidate.index as number) >= 50 ||
+      !isValidScores(candidate.levelScores)
+    ) {
+      return null;
+    }
+    return freezeSession(
+      candidate.wordIds,
+      candidate.index as number,
+      candidate.levelScores,
+    );
+  } catch {
+    return null;
+  }
+}
+
+export function isPlacementSessionCompatible(
+  session: unknown,
+  expectedWordIds: readonly string[],
+): boolean {
+  const parsed = parsePlacementSession(session);
+  if (parsed === null) return false;
+  if (!isValidWordIds(expectedWordIds)) {
+    throw new Error("INVALID_PLACEMENT_WORD_IDS");
+  }
+  return parsed.wordIds.every(
+    (wordId, index) => wordId === expectedWordIds[index],
+  );
+}
+
 function validateSession(session: unknown): PlacementSession {
-  if (typeof session !== "object" || session === null) {
-    throw new Error("INVALID_PLACEMENT_SESSION");
-  }
-  const candidate = session as Partial<PlacementSession>;
-  if (
-    !Array.isArray(candidate.wordIds) ||
-    candidate.wordIds.length !== 50 ||
-    !candidate.wordIds.every(isCanonicalString) ||
-    new Set(candidate.wordIds).size !== 50 ||
-    !Number.isSafeInteger(candidate.index) ||
-    (candidate.index as number) < 0 ||
-    (candidate.index as number) >= 50 ||
-    !isValidScores(candidate.levelScores)
-  ) {
-    throw new Error("INVALID_PLACEMENT_SESSION");
-  }
-  return candidate as PlacementSession;
+  const parsed = parsePlacementSession(session);
+  if (parsed === null) throw new Error("INVALID_PLACEMENT_SESSION");
+  return parsed;
 }
 
 export function buildPlacementWordIds(
@@ -73,9 +121,7 @@ export function buildPlacementWordIds(
     if (
       !level ||
       level.id !== index + 1 ||
-      !Array.isArray(level.wordIds) ||
-      level.wordIds.length !== 5 ||
-      !level.wordIds.every(isCanonicalString)
+      !hasOwnValidArrayEntries(level.wordIds, 5, isCanonicalString)
     ) {
       throw new Error("INVALID_PLACEMENT_LEVELS");
     }
