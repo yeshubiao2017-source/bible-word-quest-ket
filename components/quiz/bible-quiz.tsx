@@ -15,22 +15,22 @@ import {
   passedChallenge,
 } from "../../lib/learning/levels";
 import {
-  advancePlacement,
-  buildPlacementWordIds,
   currentPlacementWordId,
-  isPlacementSessionCompatible,
-  startPlacement,
   type PlacementSession,
   type PlacementSummary,
 } from "../../lib/learning/placement";
+import {
+  continuePlacement,
+  landingDestination,
+  preparePlacement,
+  reconcilePlacementSessions,
+} from "../../lib/learning/placement-flow";
 import {
   addProfile,
   awardCrown,
   createInitialState,
   recordAnswer,
   selectProfile,
-  setPlacementSession,
-  setPlacementSummary,
   type ChildProfile,
   type LearningState,
 } from "../../lib/learning/progress";
@@ -95,8 +95,6 @@ const loadingShell = (
   </div>
 );
 
-const placementWordIds = buildPlacementWordIds(LEVELS);
-
 function activeProfile(state: LearningState): ChildProfile | null {
   const profileId = state.activeProfileId;
   if (!profileId || !Object.hasOwn(state.profiles, profileId)) return null;
@@ -130,24 +128,7 @@ function roundScreen(round: WordRound): RoundScreen {
 }
 
 function routeForState(state: LearningState): Screen {
-  const profile = activeProfile(state);
-  if (!profile) return { kind: "profiles" };
-  return { kind: "home" };
-}
-
-function clearIncompatiblePlacementSessions(
-  state: LearningState,
-): LearningState {
-  let next = state;
-  for (const profile of Object.values(state.profiles)) {
-    if (
-      profile.placementSession &&
-      !isPlacementSessionCompatible(profile.placementSession, placementWordIds)
-    ) {
-      next = setPlacementSession(next, profile.id, null);
-    }
-  }
-  return next;
+  return { kind: landingDestination(state) };
 }
 
 function newProfileId(): string {
@@ -244,7 +225,7 @@ export function BibleQuiz() {
         const store = createStore(storage);
         storeRef.current = store;
         const loaded = store.load();
-        next = clearIncompatiblePlacementSessions(loaded.state);
+        next = reconcilePlacementSessions(loaded.state, LEVELS);
         if (loaded.recovered) {
           addNotice(readFailed ? SAVE_ERROR_NOTICE : RECOVERY_NOTICE);
         }
@@ -318,23 +299,19 @@ export function BibleQuiz() {
       return;
     }
 
-    let session = currentProfile.placementSession;
-    if (
-      restart ||
-      !session ||
-      !isPlacementSessionCompatible(session, placementWordIds)
-    ) {
-      session = startPlacement(LEVELS);
-      try {
-        commit(setPlacementSession(current, currentProfile.id, session));
-      } catch (error) {
-        setActionError(friendlyError(error));
-        return;
-      }
+    try {
+      const prepared = preparePlacement(
+        current,
+        currentProfile.id,
+        LEVELS,
+        restart,
+      );
+      if (prepared.state !== current) commit(prepared.state);
+      resetAnswer();
+      setScreen(placementScreen(prepared.session));
+    } catch (error) {
+      setActionError(friendlyError(error));
     }
-
-    resetAnswer();
-    setScreen(placementScreen(session));
   }
 
   function handlePlacementBack() {
@@ -414,46 +391,27 @@ export function BibleQuiz() {
     if (!answered || correct === null) return;
 
     if (screen.kind === "placement") {
-      const advanced = advancePlacement(screen.session, correct);
-      if (!advanced.done) {
-        const current = stateRef.current;
-        const currentProfile = current ? activeProfile(current) : null;
-        if (!current || !currentProfile) {
-          setScreen({ kind: "profiles" });
-          return;
-        }
-        try {
-          commit(
-            setPlacementSession(
-              current,
-              currentProfile.id,
-              advanced.session,
-            ),
-          );
-        } catch (error) {
-          setActionError(friendlyError(error));
-          return;
-        }
-        resetAnswer();
-        setScreen(placementScreen(advanced.session));
-        return;
-      }
-      resetAnswer();
       const current = stateRef.current;
       const currentProfile = current ? activeProfile(current) : null;
       if (!current || !currentProfile) {
         setScreen({ kind: "profiles" });
         return;
       }
-      const summary: PlacementSummary = {
-        totalScore: advanced.levelScores.reduce((sum, score) => sum + score, 0),
-        levelScores: advanced.levelScores,
-        recommendedLevelId: advanced.recommendedLevelId,
-        completedAt: new Date().toISOString(),
-      };
       try {
-        commit(setPlacementSummary(current, currentProfile.id, summary));
-        setScreen({ kind: "placement-result", summary });
+        const advanced = continuePlacement(
+          current,
+          currentProfile.id,
+          screen.session,
+          correct,
+          new Date().toISOString(),
+        );
+        commit(advanced.state);
+        resetAnswer();
+        setScreen(
+          advanced.done
+            ? { kind: "placement-result", summary: advanced.summary }
+            : placementScreen(advanced.session),
+        );
       } catch (error) {
         setActionError(friendlyError(error));
       }

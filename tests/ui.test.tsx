@@ -393,6 +393,12 @@ test("profile and learning home expose controlled child and meaning-only levels"
 
 test("profile statuses and learning home distinguish fresh, draft, and completed placement", async () => {
   const { ProfileScreen, LearningHome } = await loadUi();
+  const { LEVELS } = await loadLevelUi();
+  const {
+    buildPlacementWordIds,
+    isPlacementSessionCompatible,
+    startPlacement,
+  } = await import("../lib/learning/placement");
   const summary = {
     totalScore: 37,
     levelScores: [5, 5, 5, 5, 4, 4, 3, 2, 2, 2],
@@ -400,10 +406,14 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
     completedAt: "2026-07-11T13:00:00Z",
   } as const;
   const draft = {
-    wordIds: Array.from({ length: 50 }, (_, index) => `a2-word-${index + 1}`),
+    ...startPlacement(LEVELS),
     index: 12,
     levelScores: [5, 4, 0, 0, 0, 0, 0, 0, 0, 0],
   } as const;
+  assert.equal(
+    isPlacementSessionCompatible(draft, buildPlacementWordIds(LEVELS)),
+    true,
+  );
   const fresh = profileFixture("fresh", "Fresh", "🌟");
   const completed = {
     ...profileFixture("done", "Done", "🐑"),
