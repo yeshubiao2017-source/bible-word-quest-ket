@@ -1,6 +1,6 @@
 # Bible Word Quest｜A2 Key 圣经单词闯关
 
-这是一个面向 6–8 岁儿童的本地英语单词学习网站。第一版只练词义理解：圣经故事提供孩子熟悉的简化英文情境，孩子从 4 个中文选项中选择目标词的含义。
+这是一个面向 6–8 岁儿童的英语单词学习网站。第一版只练词义理解：圣经故事提供孩子熟悉的简化英文情境，孩子从 4 个中文选项中选择目标词的含义。
 
 项目基于开源项目 [kiku-jw/bible-quiz-kids](https://github.com/kiku-jw/bible-quiz-kids) 改造，保留其 MIT `LICENSE` 和来源说明。
 
@@ -23,37 +23,21 @@
 
 项目统一使用 pixi 提供 Node.js 22 环境。
 
-请从当前 Git checkout/worktree 根目录启动。以下命令只用于测试 `codex/ket-50-word-fast-slice` 的 250 词开发分支，并启动临时本地开发服务：
+请从当前 Git checkout/worktree 根目录启动开发服务：
 
 ```bash
-cd "$(git rev-parse --show-toplevel)"
-if [ "$(git branch --show-current)" != "codex/ket-50-word-fast-slice" ]; then
-  printf '%s\n' "当前分支不是 codex/ket-50-word-fast-slice，已停止启动 250 词开发服务。"
-  exit 1
-fi
-pixi install
 pixi run npm ci
-pixi run npm run dev -- -p 3001
+pixi run npm run dev -- --port 3000
 ```
 
-该 guard 在 `git branch --show-current` 的输出不是 `codex/ket-50-word-fast-slice` 时会主动中止后续命令；在合并前，`feature/ket-bible-mvp` 仍是旧版，不能用于候选分支测试。
-
-只有在上述启动命令实际成功运行，并依次确认服务进程、HTTP 200、真实浏览器页面和最小交互后，才可以在本机打开或分享该临时地址：
-
-```text
-http://localhost:3001/
-```
-
-这不表示 `3001` 当前已经启动或可访问。只有将该开发分支合并到正式分支并重新启动服务后，才在 `http://localhost:3000/` 做正式真实浏览器验收。
-
-首页直接位于根地址，不再需要上游 GitHub Pages 使用的 `/bible-quiz-kids` 子路径。
-
-完成合并后的正式生产模式：
+生产构建与本机生产预览：
 
 ```bash
 pixi run npm run build
-pixi run npm start -- -p 3000
+pixi run npm run start -- --port 3000
 ```
+
+构建会生成 Sites 所需的 Cloudflare Worker 入口 `dist/server/index.js` 和托管元数据。发布到新的 Sites 域名后，浏览器会把它视作新的本机存档位置；`localhost` 的进度不会自动迁移。
 
 ## 测试与质量门
 
@@ -82,7 +66,7 @@ pixi run npm run test:ui
 
 - 档案、测评和学习进度只保存在当前浏览器的 `localStorage`（键名为 `bible-vocabulary-state`）。
 - 不需要账号，不上传儿童姓名或学习记录，不连接云数据库。
-- 清除浏览器网站数据会同时清除本机学习进度；不同浏览器、不同电脑或不同地址（例如 `3000` 与 `3001`）不会共享档案。
+- 清除浏览器网站数据会同时清除本机学习进度；不同浏览器、不同电脑或不同地址（包括 `localhost` 与 Sites 域名）不会共享档案。
 - 损坏存档会安全恢复为初始状态，并在页面显示提示。
 
 ## 内容与版权边界
@@ -94,12 +78,14 @@ pixi run npm run test:ui
 
 ## 项目结构
 
-- `app/`：Next.js 页面入口与中文元数据。
+- `app/`：Next.js/Vinext 页面入口与中文元数据。
 - `components/quiz/`：档案、10关路径、测评结果、题目卡和客户端状态容器。
 - `lib/content/`：250词词库、10关映射、圣经情境与内容校验。
 - `lib/learning/`：50题测评、推荐算法、掌握度、挑战规则和页面会话逻辑。
 - `lib/storage.ts`：版本化本地存储与损坏恢复。
 - `lib/speech.ts`：英式优先 Web Speech 封装。
+- `worker/`：Sites 使用的 Cloudflare Worker 入口；不保存儿童数据。
+- `.openai/hosting.json`：Sites 项目 ID 与逻辑资源声明；不包含密钥。
 - `tests/`：内容、领域、平台、会话、UI 和本地根路径测试。
 - `docs/STATUS.md`：实施进度、RED/GREEN 与浏览器验收记录。
 

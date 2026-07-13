@@ -2,6 +2,13 @@
 
 更新时间：2026-07-13
 
+## 2026-07-13｜Sites 私有测试发布候选已完成本地构建验收
+
+- 候选分支 `codex/sites-private-test` 已将运行时从普通 Next server 构建适配为 vinext/Cloudflare Worker 构建；学习题、题库、儿童档案和 `localStorage` key `bible-vocabulary-state` 均未改变，未加入账号、D1/R2 或服务器端进度。
+- 新增 `.openai/hosting.json`、`vite.config.ts`、`config/sites-vite-plugin.ts` 与 `worker/index.ts`；`pixi run npm run build` 已生成 `dist/server/index.js` 和 `dist/.openai/hosting.json`。
+- 本地生产运行时 `http://localhost:3004/` 已完成真实浏览器验证：创建临时档案“站点验证”，第 1 题 `boat` 选择“船”即显示正确反馈；点击“继续”并刷新后首页显示“继续测评 · 已完成 1 / 50 题”，控制台无 error/warn。
+- 新 Sites 域名与 `localhost` 是不同 origin，因此首次上线不会继承本机已有进度；同一线上域名内的学习进度仍只保存在该浏览器本机。私有 Sites 项目已创建，尚待提交、保存版本并完成线上复验。
+
 ## 2026-07-13｜250词版本已本地合并，正式地址完成最小浏览器验收
 
 - 已完成 250 个游戏词、10 关 × 每关 25 词，以及每关固定 5 个代表词组成的 50 题测评；所有游戏词均有 Cambridge A2 Key 2025 官方词表 stable ID 映射。

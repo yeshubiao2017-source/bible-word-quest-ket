@@ -1,13 +1,27 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("the local MVP is served from the root path with next start support", async () => {
-  const imported = await import("../next.config.js");
-  const config = imported.default as Record<string, unknown>;
+test("Sites deployment build has a Worker entry and hosting metadata", async () => {
+  await assert.doesNotReject(access(".openai/hosting.json"));
 
-  assert.equal(config.basePath, undefined);
-  assert.equal(config.output, undefined);
+  const [packageText, hostingText, viteConfig, worker] = await Promise.all([
+    readFile("package.json", "utf8"),
+    readFile(".openai/hosting.json", "utf8"),
+    readFile("vite.config.ts", "utf8"),
+    readFile("worker/index.ts", "utf8"),
+  ]);
+  const packageJson = JSON.parse(packageText) as {
+    scripts?: Record<string, unknown>;
+  };
+  const hosting = JSON.parse(hostingText) as Record<string, unknown>;
+
+  assert.equal(packageJson.scripts?.build, "vinext build");
+  assert.equal(hosting.d1, null);
+  assert.equal(hosting.r2, null);
+  assert.match(viteConfig, /vinext\(\)/);
+  assert.match(viteConfig, /sites\(\)/);
+  assert.match(worker, /vinext\/server\/app-router-entry/);
 });
 
 test("GitHub automation validates the server build instead of uploading a removed out directory", async () => {

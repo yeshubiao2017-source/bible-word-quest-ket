@@ -12,10 +12,12 @@
 
 ## 目录职责
 
-- `app/`：Next.js 页面入口与全局布局。
+- `app/`：Next.js/Vinext 页面入口与全局布局。
 - `components/quiz/`：故事、题目、反馈和完成页面。
 - `lib/`：学习内容、档案、测评、进度、存储和朗读等纯逻辑。
 - `public/`：插图与音频；新增单个文件不得超过 50MB。
+- `worker/`：Cloudflare Worker 入口；不得加入儿童数据、账号或服务器端进度。
+- `.openai/hosting.json`：Sites 项目元数据；只允许 `project_id`、逻辑 D1/R2 binding，禁止写入 token。
 - `docs/`：计划、决策和验证记录，默认使用中文。
 
 ## 环境与命令
@@ -27,6 +29,8 @@ pixi run npm ci
 pixi run npm run lint
 pixi run npm run build
 ```
+
+`npm run build` 使用 vinext 生成 Sites 可部署的 `dist/server/index.js`；本机预览使用 `pixi run npm run start -- --port <port>`。
 
 新增测试后统一通过 `pixi run npm test` 运行。不要使用 conda 或 pip。
 
