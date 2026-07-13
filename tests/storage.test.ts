@@ -261,7 +261,7 @@ test("valid version three placement session round-trips as an isolated snapshot"
   const { createStore } = await loadStorage();
   const base = completeVersionThreeState();
   const wordIds = placementWordIds();
-  const levelScores = [5, 4, 3, 2, 1, 0, 5, 4, 3, 2];
+  const levelScores = [5, 4, 3, 2, 1, 0, 0, 0, 0, 0];
   const placementSession = { wordIds, index: 27, levelScores };
   const state = {
     ...base,
@@ -281,7 +281,7 @@ test("valid version three placement session round-trips as an isolated snapshot"
   assert.deepEqual(firstLoad.state.profiles.ester.placementSession, {
     wordIds: placementWordIds(),
     index: 27,
-    levelScores: [5, 4, 3, 2, 1, 0, 5, 4, 3, 2],
+    levelScores: [5, 4, 3, 2, 1, 0, 0, 0, 0, 0],
   });
 
   placementSession.index = 49;
@@ -303,7 +303,7 @@ test("invalid version three placement sessions are cleared profile by profile", 
   const validSession = {
     wordIds,
     index: 12,
-    levelScores: [5, 4, 3, 2, 1, 0, 5, 4, 3, 2],
+    levelScores: [5, 4, 2, 0, 0, 0, 0, 0, 0, 0],
   };
   const duplicateWordIds = [...wordIds];
   duplicateWordIds[49] = duplicateWordIds[0]!;
@@ -312,8 +312,12 @@ test("invalid version three placement sessions are cleared profile by profile", 
     ["forty-nine word ids", { ...validSession, wordIds: wordIds.slice(0, 49) }],
     ["duplicate word ids", { ...validSession, wordIds: duplicateWordIds }],
     [
+      "score above answered count",
+      { ...validSession, index: 6, levelScores: [5, 2, 0, 0, 0, 0, 0, 0, 0, 0] },
+    ],
+    [
       "score above five",
-      { ...validSession, levelScores: [6, 4, 3, 2, 1, 0, 5, 4, 3, 2] },
+      { ...validSession, levelScores: [6, 4, 2, 0, 0, 0, 0, 0, 0, 0] },
     ],
     ["missing placement session", undefined],
   ];

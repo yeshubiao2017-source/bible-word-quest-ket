@@ -18,7 +18,7 @@ function placementSessionFixture(prefix = "word") {
       (_, index) => `${prefix}-${index + 1}`,
     ),
     index: 17,
-    levelScores: [5, 4, 3, 2, 1, 0, 5, 4, 3, 2],
+    levelScores: [5, 4, 3, 2, 0, 0, 0, 0, 0, 0],
   };
 }
 
@@ -102,6 +102,35 @@ test("placement session parser returns an isolated frozen copy", async () => {
   assert.equal(parsePlacementSession(null), null);
 });
 
+test("placement session parser reads each field once", async () => {
+  const { parsePlacementSession } = await loadPlacement();
+  const snapshot = placementSessionFixture();
+  const reads = { wordIds: 0, index: 0, levelScores: 0 };
+  const session = Object.defineProperties({}, {
+    wordIds: {
+      get() {
+        reads.wordIds += 1;
+        return reads.wordIds === 1 ? snapshot.wordIds : [];
+      },
+    },
+    index: {
+      get() {
+        reads.index += 1;
+        return reads.index === 1 ? snapshot.index : 50;
+      },
+    },
+    levelScores: {
+      get() {
+        reads.levelScores += 1;
+        return reads.levelScores === 1 ? snapshot.levelScores : [6];
+      },
+    },
+  });
+
+  assert.deepEqual(parsePlacementSession(session), snapshot);
+  assert.deepEqual(reads, { wordIds: 1, index: 1, levelScores: 1 });
+});
+
 test("placement session parser rejects malformed and inherited fields", async () => {
   const { parsePlacementSession } = await loadPlacement();
   const valid = placementSessionFixture();
@@ -146,6 +175,9 @@ test("placement session parser rejects malformed and inherited fields", async ()
     ["negative score", { ...valid, levelScores: [-1, ...valid.levelScores.slice(1)] }],
     ["score above five", { ...valid, levelScores: [6, ...valid.levelScores.slice(1)] }],
     ["fractional score", { ...valid, levelScores: [0.5, ...valid.levelScores.slice(1)] }],
+    ["score before any answer", { ...valid, index: 0, levelScores: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] }],
+    ["score in unopened level", { ...valid, index: 5, levelScores: [5, 1, 0, 0, 0, 0, 0, 0, 0, 0] }],
+    ["score above answered count", { ...valid, index: 7, levelScores: [5, 3, 0, 0, 0, 0, 0, 0, 0, 0] }],
   ];
 
   for (const [name, value] of malformed) {

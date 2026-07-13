@@ -49,6 +49,19 @@ function isValidScores(value: unknown): value is readonly number[] {
   );
 }
 
+function hasPossibleScoreProgress(
+  index: number,
+  levelScores: readonly number[],
+): boolean {
+  return levelScores.every((score, levelIndex) => {
+    const completedInLevel = Math.min(
+      5,
+      Math.max(0, index - levelIndex * 5),
+    );
+    return score <= completedInLevel;
+  });
+}
+
 function freezeSession(
   wordIds: readonly string[],
   index: number,
@@ -70,20 +83,24 @@ export function parsePlacementSession(value: unknown): PlacementSession | null {
     if (
       !Object.hasOwn(candidate, "wordIds") ||
       !Object.hasOwn(candidate, "index") ||
-      !Object.hasOwn(candidate, "levelScores") ||
-      !isValidWordIds(candidate.wordIds) ||
-      !Number.isSafeInteger(candidate.index) ||
-      (candidate.index as number) < 0 ||
-      (candidate.index as number) >= 50 ||
-      !isValidScores(candidate.levelScores)
+      !Object.hasOwn(candidate, "levelScores")
     ) {
       return null;
     }
-    return freezeSession(
-      candidate.wordIds,
-      candidate.index as number,
-      candidate.levelScores,
-    );
+    const wordIds = candidate.wordIds;
+    const index = candidate.index;
+    const levelScores = candidate.levelScores;
+    if (
+      !isValidWordIds(wordIds) ||
+      !Number.isSafeInteger(index) ||
+      (index as number) < 0 ||
+      (index as number) >= 50 ||
+      !isValidScores(levelScores) ||
+      !hasPossibleScoreProgress(index as number, levelScores)
+    ) {
+      return null;
+    }
+    return freezeSession(wordIds, index as number, levelScores);
   } catch {
     return null;
   }
