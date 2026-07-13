@@ -27,6 +27,17 @@ const loadUi = async () => {
   };
 };
 
+const loadLevelUi = async () => {
+  const [contentLevels, levelRules, levelPath, placementResult] =
+    await Promise.all([
+      import("../lib/content/levels"),
+      import("../lib/learning/levels"),
+      import("../components/quiz/level-path"),
+      import("../components/quiz/placement-result"),
+    ]);
+  return { ...contentLevels, ...levelRules, ...levelPath, ...placementResult };
+};
+
 function elements(node: ReactNode): ReactElement<ElementProps>[] {
   const found: ReactElement<ElementProps>[] = [];
   Children.forEach(node, (child) => {
@@ -198,7 +209,74 @@ test("question card keeps Bible context first and reveals answers only after che
   assert.equal(contextSpoken, ordering.targetWord);
 });
 
-test("profile and learning home expose controlled child and activity choices", async () => {
+test("placement result and level path expose recommendation and four level states", async () => {
+  const { LEVELS, LevelPath, PlacementResult } = await loadLevelUi();
+  const summary = {
+    totalScore: 42,
+    levelScores: [5, 5, 5, 5, 5, 5, 3, 3, 3, 3],
+    recommendedLevelId: 7,
+    completedAt: "2026-07-11T12:00:00Z",
+  } as const;
+  const resultHtml = renderToStaticMarkup(
+    <PlacementResult
+      summary={summary}
+      onEnterRecommended={() => {}}
+      onRetake={() => {}}
+    />,
+  );
+  assert.match(resultHtml, /42 \/ 50/);
+  assert.match(resultHtml, /推荐从第 7 关开始/);
+  assert.equal((resultHtml.match(/\/ 5<\/span>/g) ?? []).length, 10);
+
+  const base = profileFixture("mary", "Mary", "🌟");
+  const masteredWordProgress = {
+    meaning: { mastery: 2, attempts: 2, nextReviewAt: "2026-07-20" },
+    listening: { mastery: 0, attempts: 0, nextReviewAt: null },
+    phonics: { mastery: 0, attempts: 0, nextReviewAt: null },
+    spelling: { mastery: 0, attempts: 0, nextReviewAt: null },
+  } as const;
+  const profile = {
+    ...base,
+    placement: summary,
+    unlockedThrough: 3,
+    crowns: [1],
+    progress: Object.fromEntries(
+      LEVELS[1].wordIds.map((wordId: string) => [wordId, masteredWordProgress]),
+    ),
+  } as const;
+  const opened: number[] = [];
+  const challenged: number[] = [];
+  const pathTree = LevelPath({
+    levels: LEVELS,
+    profile,
+    onOpenLevel: (levelId: number) => opened.push(levelId),
+    onStartChallenge: (levelId: number) => challenged.push(levelId),
+  });
+  const pathHtml = renderToStaticMarkup(pathTree);
+  assert.equal((pathHtml.match(/data-level-id=/g) ?? []).length, 10);
+  assert.match(pathHtml, /data-level-status="crown"/);
+  assert.match(pathHtml, /data-level-status="challenge"/);
+  assert.match(pathHtml, /data-level-status="learning"/);
+  assert.match(pathHtml, /data-level-status="locked"/);
+
+  const levelButtons = elements(pathTree).filter(
+    (element) => typeof element.props["data-level-id"] === "number",
+  );
+  const crownButton = levelButtons.find(
+    (button) => button.props["data-level-status"] === "crown",
+  );
+  const challengeButton = levelButtons.find(
+    (button) => button.props["data-level-status"] === "challenge",
+  );
+  assert.ok(crownButton);
+  assert.ok(challengeButton);
+  (crownButton.props.onClick as () => void)();
+  (challengeButton.props.onClick as () => void)();
+  assert.deepEqual(opened, [1]);
+  assert.deepEqual(challenged, [2]);
+});
+
+test("profile and learning home expose controlled child and meaning-only levels", async () => {
   const { ProfileScreen, LearningHome } = await loadUi();
   const mary = profileFixture("mary", "Mary", "🌟");
   const profiles = [mary];
@@ -245,36 +323,21 @@ test("profile and learning home expose controlled child and activity choices", a
   assert.match(maxHtml, /最多创建 3 个/);
   assert.doesNotMatch(maxHtml, /创建新档案/);
 
-  const seenModes: string[] = [];
   const homeTree = LearningHome({
     profile: mary,
-    onStartPractice: (mode: string) => seenModes.push(mode),
-    onOpenStory() {},
+    onOpenLevel() {},
+    onStartChallenge() {},
+    onRetakePlacement() {},
     onSwitchProfile() {},
   });
   const homeHtml = renderToStaticMarkup(homeTree);
   assert.doesNotMatch(homeHtml, /<main(?:\s|>)/);
-  const labels = ["词义练习", "听音辨词", "拼读填空", "完整拼词", "圣经故事听力"];
-  let previous = -1;
-  for (const label of labels) {
-    const index = homeHtml.indexOf(label);
-    assert.ok(index > previous, `${label} should follow the previous activity`);
-    previous = index;
-  }
   assert.match(homeHtml, /Mary/);
-  assert.match(homeHtml, /词义测评/);
-  assert.match(homeHtml, /拼读测评/);
-  assert.match(homeHtml, /标准/);
+  assert.match(homeHtml, /KET 单词冒险/);
+  assert.match(homeHtml, /重新测评/);
+  assert.doesNotMatch(homeHtml, /听音辨词|拼读填空|完整拼词|圣经故事听力/);
+  assert.equal((homeHtml.match(/data-level-id=/g) ?? []).length, 10);
   assert.match(homeHtml, /min-h-12/);
-  const practiceButtons = elements(homeTree).filter((element) =>
-    ["meaning", "listening", "phonics", "spelling"].includes(
-      String(element.props["data-practice-mode"]),
-    ),
-  );
-  for (const button of practiceButtons) {
-    (button.props.onClick as () => void)();
-  }
-  assert.deepEqual(seenModes, ["meaning", "listening", "phonics", "spelling"]);
 });
 
 test("story listening screen renders only the approved English passage", async () => {

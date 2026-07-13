@@ -427,19 +427,20 @@ git commit -m "feat: 保存测评关卡与皇冠进度"
 - Create: `components/quiz/placement-result.tsx`
 - Create: `components/quiz/level-path.tsx`
 - Modify: `components/quiz/learning-home.tsx`
+- Modify: `components/quiz/bible-quiz.tsx`
 - Modify: `tests/ui.test.tsx`
 
-- [ ] **Step 1: 写失败的组件测试**
+- [x] **Step 1: 写失败的组件测试**
 
 使用 `renderToStaticMarkup()` 验证：结果页显示 `42 / 50`、10 层成绩和“推荐从第 7 关开始”；关卡路径显示 10 个关卡按钮及 `locked`、`learning`、`challenge`、`crown` 状态；首页不再显示听力、拼读、拼写和故事入口。
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
 Run: `pixi run npm run test:ui`
 
 Expected: FAIL，新组件不存在且旧首页仍显示四种活动。
 
-- [ ] **Step 3: 实现 `PlacementResult`**
+- [x] **Step 3: 实现 `PlacementResult`**
 
 Props 固定为：
 
@@ -453,7 +454,7 @@ export type PlacementResultProps = Readonly<{
 
 页面显示总分、各关 `x / 5`、推荐关卡和一个主按钮“进入第 N 关”。
 
-- [ ] **Step 4: 实现 `LevelPath` 和精简首页**
+- [x] **Step 4: 实现 `LevelPath` 和精简首页**
 
 ```ts
 export type LevelStatus = "locked" | "learning" | "challenge" | "crown";
@@ -467,14 +468,14 @@ export type LevelPathProps = Readonly<{
 
 `LearningHome` 只保留儿童信息、总掌握数、“重新测评”、`LevelPath` 和“切换学习档案”。锁定关卡按钮必须 disabled；圣经情境仍只在题目页出现。
 
-- [ ] **Step 5: 运行测试并提交**
+- [x] **Step 5: 运行测试并提交**
 
 Run: `pixi run npm run test:ui`
 
 Expected: PASS。
 
 ```bash
-git add components/quiz/placement-result.tsx components/quiz/level-path.tsx components/quiz/learning-home.tsx tests/ui.test.tsx
+git add components/quiz/placement-result.tsx components/quiz/level-path.tsx components/quiz/learning-home.tsx components/quiz/bible-quiz.tsx tests/ui.test.tsx
 git commit -m "feat: 展示测评结果与10关路径"
 ```
 

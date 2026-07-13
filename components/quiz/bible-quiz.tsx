@@ -521,11 +521,9 @@ export function BibleQuiz() {
     content = (
       <LearningHome
         profile={profile}
-        onStartPractice={handleStartPractice}
-        onOpenStory={() => {
-          resetAnswer();
-          setScreen({ kind: "story" });
-        }}
+        onOpenLevel={() => handleStartPractice("meaning")}
+        onStartChallenge={() => handleStartPractice("meaning")}
+        onRetakePlacement={() => setScreen({ kind: "home" })}
         onSwitchProfile={() => {
           resetAnswer();
           setScreen({ kind: "profiles" });
