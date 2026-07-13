@@ -40,7 +40,7 @@
 - Modify: `tests/content.test.ts`
 - Modify: `tests/learning.test.ts`
 
-- [ ] **Step 1: 写失败的内容测试**
+- [x] **Step 1: 写失败的内容测试**
 
 在 `tests/content.test.ts` 增加以下断言：
 
@@ -62,13 +62,13 @@ test("pilot catalog has ten levels, fifty unique words, and four choices", async
 });
 ```
 
-- [ ] **Step 2: 运行内容测试，确认因新结构不存在而失败**
+- [x] **Step 2: 运行内容测试，确认因新结构不存在而失败**
 
 Run: `pixi run npm run test:content`
 
 Expected: FAIL，提示 `LEVELS`、`validateLevels` 不存在或词数/选项数不符合要求。
 
-- [ ] **Step 3: 扩展词条类型和 helper**
+- [x] **Step 3: 扩展词条类型和 helper**
 
 把 `WordEntry.choicesZh` 改为四元组，给词条增加 `levelId: number`，把 `phonics` 改为 `PhonicsExercise | null`；把 `EntryInput.distractorsZh` 改为三元组并允许 `phonics` 省略。`entry()` 必须按下面方式冻结四选项：
 
@@ -98,7 +98,7 @@ return Object.freeze({
 
 `frozenPhonics` 在没有输入时为 `null`。已有词可以保留 phonics 数据；新增词不为当前不开放的拼读功能补写占位内容。`makePhonicsQuestion()` 遇到 `phonics === null` 时抛出 `PHONICS_NOT_AVAILABLE:<wordId>`，并在 `tests/learning.test.ts` 覆盖这个错误。旧 3 个 B1 演示词从原位置移除，其中进入 pilot 的词按本阶段候选词处理，正式 KET 覆盖状态要等后续官方主词库审计。
 
-- [ ] **Step 4: 建立10关映射并补齐50词**
+- [x] **Step 4: 建立10关映射并补齐50词**
 
 在 `lib/content/levels.ts` 定义：
 
@@ -185,7 +185,7 @@ const PILOT_MEANINGS = [
 
 实现时逐字段按表录入，不得改变目标词、中文核心释义、故事事件或 reference。每个情境必须包含目标词，并采用 `Book chapter:verse · simplified` 格式。新增词使用 `phonics: null`，第一阶段首页不暴露拼读练习。
 
-- [ ] **Step 5: 加入关卡校验**
+- [x] **Step 5: 加入关卡校验**
 
 在 `lib/content/validate.ts` 导出：
 
@@ -198,7 +198,7 @@ export function validateLevels(
 
 校验：关卡数组恰好 10 项、`id` 为连续 1–10、每关 5 个唯一词、跨关不重复、所有引用存在、每个词的 `levelId` 与关卡一致、50 个词全部被引用。把 `choicesZh` 长度校验从 3 改为 4；`phonics` 为 `null` 或现有完整合法对象。
 
-- [ ] **Step 6: 运行内容测试并提交**
+- [x] **Step 6: 运行内容测试并提交**
 
 Run: `pixi run npm run test:content`
 

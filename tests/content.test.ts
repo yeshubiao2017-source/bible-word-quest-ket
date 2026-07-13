@@ -1,61 +1,50 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const EXPECTED_WORDS = [
-  "boat",
-  "lake",
-  "sleep",
-  "afraid",
-  "bread",
-  "fish",
-  "hungry",
-  "share",
-  "sheep",
-  "lost",
-  "find",
-  "home",
-  "calm",
-  "promise",
-  "protect",
-] as const;
-
 const loadModules = async () => {
   const content = await import("../lib/content/words");
+  const levels = await import("../lib/content/levels");
   const validators = await import("../lib/content/validate");
-  return { ...content, ...validators };
+  return { ...content, ...levels, ...validators };
 };
 
-test("catalog contains the approved 12 A2 and 3 B1 entries", async () => {
-  const { WORDS, validateCatalog } = await loadModules();
+test("pilot catalog has ten levels, fifty unique words, and four choices", async () => {
+  const { LEVELS, WORDS, validateCatalog, validateLevels } =
+    await loadModules();
 
   assert.deepEqual(validateCatalog(WORDS), []);
-  assert.equal(WORDS.length, 15);
-  assert.equal(WORDS.filter(({ level }) => level === "a2").length, 12);
+  assert.deepEqual(validateLevels(LEVELS, WORDS), []);
+  assert.equal(LEVELS.length, 10);
+  assert.equal(WORDS.length, 50);
+  assert.equal(new Set(WORDS.map((word) => word.id)).size, 50);
   assert.deepEqual(
-    WORDS.filter(({ level }) => level === "b1").map(({ word }) => word),
-    ["calm", "promise", "protect"],
-  );
-  assert.deepEqual(
-    WORDS.map(({ word }) => word),
-    EXPECTED_WORDS,
-  );
-  assert.deepEqual(
-    WORDS.map(({ id }) => id),
-    EXPECTED_WORDS.map((word, index) =>
-      `${index < 12 ? "a2" : "b1"}-${word}`,
-    ),
+    LEVELS.map((level) => level.wordIds.length),
+    Array(10).fill(5),
   );
 
   assert.ok(Object.isFrozen(WORDS));
+  assert.ok(Object.isFrozen(LEVELS));
   for (const word of WORDS) {
+    assert.equal(word.choicesZh.length, 4);
+    assert.equal(new Set(word.choicesZh).size, 4);
+    assert.equal(
+      word.choicesZh.filter((choice) => choice === word.meaningZh).length,
+      1,
+    );
+    assert.match(
+      word.contextSentence.toLowerCase(),
+      new RegExp(`\\b${word.word.toLowerCase()}\\b`),
+    );
     assert.ok(Object.isFrozen(word));
     assert.ok(Object.isFrozen(word.choicesZh));
     assert.ok(Object.isFrozen(word.storyGlosses));
     assert.ok(word.storyGlosses.every((gloss) => Object.isFrozen(gloss)));
     assert.ok(Object.isFrozen(word.acceptedSpellings));
-    assert.ok(Object.isFrozen(word.phonics));
-    assert.ok(Object.isFrozen(word.phonics.options));
-    assert.ok(Object.isFrozen(word.phonics.soundBlocks));
+    if (word.phonics !== null) {
+      assert.ok(Object.isFrozen(word.phonics));
+      assert.ok(Object.isFrozen(word.phonics.options));
+      assert.ok(Object.isFrozen(word.phonics.soundBlocks));
+    }
   }
 });
 
@@ -64,6 +53,7 @@ test("boat exposes the approved vowel-choice exercise", async () => {
   const boat = WORDS.find(({ id }) => id === "a2-boat");
 
   assert.ok(boat);
+  assert.ok(boat.phonics);
   assert.equal(boat.meaningZh, "船");
   assert.equal(
     boat.contextSentence,
@@ -93,7 +83,7 @@ test("supporting listening passage reuses taught words", async () => {
     "a2-lake",
     "a2-sleep",
     "a2-afraid",
-    "b1-calm",
+    "a2-calm",
   ]);
 
   for (const id of LISTENING_PASSAGE.targetWordIds) {
@@ -187,18 +177,23 @@ test("validators report malformed data without throwing", async () => {
       expected: "catalog[0].level must match difficulty",
     },
     {
+      name: "bad level id",
+      input: catalogWith({ levelId: 11 }),
+      expected: "catalog[0].levelId must be an integer from 1 to 10",
+    },
+    {
       name: "wrong choice count",
       input: catalogWith({ choicesZh: ["船", "房子"] }),
-      expected: "catalog[0].choicesZh must contain exactly 3 Chinese choices",
+      expected: "catalog[0].choicesZh must contain exactly 4 Chinese choices",
     },
     {
       name: "non-Chinese choice",
-      input: catalogWith({ choicesZh: ["船", "house", "山"] }),
-      expected: "catalog[0].choicesZh must contain exactly 3 Chinese choices",
+      input: catalogWith({ choicesZh: ["船", "house", "山", "湖"] }),
+      expected: "catalog[0].choicesZh must contain exactly 4 Chinese choices",
     },
     {
       name: "meaning absent from choices",
-      input: catalogWith({ choicesZh: ["房子", "山", "海"] }),
+      input: catalogWith({ choicesZh: ["房子", "山", "海", "湖"] }),
       expected: "catalog[0].choicesZh must contain meaningZh exactly once",
     },
     {
@@ -217,8 +212,8 @@ test("validators report malformed data without throwing", async () => {
       expected: "catalog[0].acceptedSpellings must include word",
     },
     {
-      name: "phonics is null",
-      input: catalogWith({ phonics: null }),
+      name: "phonics is a string",
+      input: catalogWith({ phonics: "boat" }),
       expected: "catalog[0].phonics must be an object",
     },
     {
@@ -421,12 +416,13 @@ test("validators report malformed data without throwing", async () => {
   expectCatalogError(
     "sparse choices",
     catalogWith({
-      choicesZh: sparseArray(3, [
+      choicesZh: sparseArray(4, [
         [0, "船"],
         [2, "山"],
+        [3, "湖"],
       ]),
     }),
-    "catalog[0].choicesZh must contain exactly 3 Chinese choices",
+    "catalog[0].choicesZh must contain exactly 4 Chinese choices",
   );
   expectCatalogError(
     "sparse spellings",
@@ -471,8 +467,8 @@ test("validators report malformed data without throwing", async () => {
 
   expectCatalogError(
     "duplicate choices",
-    catalogWith({ choicesZh: ["船", "房子", "房子"] }),
-    "catalog[0].choicesZh must contain 3 unique choices",
+    catalogWith({ choicesZh: ["船", "房子", "房子", "湖"] }),
+    "catalog[0].choicesZh must contain 4 unique choices",
   );
 
   const throwingEntry = freshBoat();
@@ -592,7 +588,9 @@ test("validators report malformed data without throwing", async () => {
     );
   }
 
-  const calmEntry = structuredClone(WORDS[12]);
+  const calmWord = WORDS.find((word) => word.id === "a2-calm");
+  assert.ok(calmWord);
+  const calmEntry = structuredClone(calmWord);
   expectCatalogError(
     "catalog requires whole-word match",
     [{ ...calmEntry, contextSentence: "The lake became calmer." }],
@@ -603,7 +601,7 @@ test("validators report malformed data without throwing", async () => {
     {
       ...validPassage,
       text: "The lake became calmer.",
-      targetWordIds: ["b1-calm"],
+      targetWordIds: ["a2-calm"],
     },
     WORDS,
     'passage.text must contain target word "calm"',

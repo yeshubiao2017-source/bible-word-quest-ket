@@ -73,6 +73,7 @@ test("question builders preserve catalog data and expose all answer modes", asyn
   } = await loadLearning();
   const boat = WORDS.find((word) => word.id === "a2-boat");
   assert.ok(boat);
+  assert.ok(boat.phonics);
   const originalMeaningChoices = [...boat.choicesZh];
   const originalPhonicsChoices = [...boat.phonics.options];
   const originalSoundBlocks = [...boat.phonics.soundBlocks];
@@ -105,7 +106,7 @@ test("question builders preserve catalog data and expose all answer modes", asyn
     sentence: boat.contextSentence,
     reference: boat.reference,
     glosses: boat.storyGlosses,
-    choices: ["船", "山", "房子"],
+    choices: ["船", "面包", "湖", "家"],
     correctAnswer: "船",
   });
   assert.deepEqual(boat.choicesZh, originalMeaningChoices);
@@ -159,6 +160,19 @@ test("question builders preserve catalog data and expose all answer modes", asyn
   assert.throws(
     () => makePhonicsQuestion(noDistractorBoat, "ordering", fixedRng),
     hasMessage("PHONICS_DISTRACTOR_REQUIRED:a2-boat"),
+  );
+});
+
+test("meaning-only pilot words reject unavailable phonics exercises", async () => {
+  const { WORDS, makeMeaningQuestion, makePhonicsQuestion } =
+    await loadLearning();
+  const family = WORDS.find((word) => word.id === "a2-family");
+  assert.ok(family);
+  assert.equal(family.phonics, null);
+  assert.equal(makeMeaningQuestion(family, fixedRng).correctAnswer, "家庭");
+  assert.throws(
+    () => makePhonicsQuestion(family, "scaffold", fixedRng),
+    hasMessage("PHONICS_NOT_AVAILABLE:a2-family"),
   );
 });
 
@@ -265,11 +279,11 @@ test("adaptive selection respects reachability, due order, and safe fallbacks", 
   assert.notEqual(listeningSupportWord.level, "b1");
   assert.equal(
     selectNextWord(WORDS, mixedProfile, "phonics", "2026-07-11").level,
-    "b1",
+    "a2",
   );
   assert.equal(
     selectNextWord(WORDS, mixedProfile, "spelling", "2026-07-11").level,
-    "b1",
+    "a2",
   );
 
   const challengeProfile = {
@@ -287,7 +301,7 @@ test("adaptive selection respects reachability, due order, and safe fallbacks", 
     "meaning",
     "2026-07-11",
   );
-  assert.equal(challengeWord.level, "b1");
+  assert.equal(challengeWord.level, "a2");
 
   const dueFirstProfile = {
     diagnostics: { meaning: { supportLevel: "support" } },
