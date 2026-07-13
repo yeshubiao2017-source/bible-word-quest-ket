@@ -285,7 +285,7 @@ git commit -m "feat: 实现50题分层测评"
 - Create: `lib/learning/levels.ts`
 - Create: `tests/levels.test.ts`
 
-- [ ] **Step 1: 写失败的关卡逻辑测试**
+- [x] **Step 1: 写失败的关卡逻辑测试**
 
 覆盖：pilot 每轮 5 个不重复词、优先错词/未掌握词、70% 掌握率开放挑战、挑战数为 30% 向上取整、80% 向上取整通过、失败不清空进度。
 
@@ -300,13 +300,13 @@ assert.equal(passedChallenge(6, 8), false);
 assert.equal(canOpenChallenge({ seen: 5, mastered: 4, total: 5 }), true);
 ```
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
 Run: `pixi run npm exec -- tsx --test tests/levels.test.ts`
 
 Expected: FAIL，模块尚不存在。
 
-- [ ] **Step 3: 实现纯函数**
+- [x] **Step 3: 实现纯函数**
 
 导出：
 
@@ -331,7 +331,7 @@ export function buildChallengeWordIds(
 
 `buildPracticeWordIds()` 先按 meaning mastery、是否到期和 attempts 排序，再在相同优先级内随机；同一轮不得重复。`buildChallengeWordIds()` 先取 `ceil(题数/2)` 个薄弱词，其余从其他词中抽取。
 
-- [ ] **Step 4: 运行测试并提交**
+- [x] **Step 4: 运行测试并提交**
 
 Run: `pixi run npm exec -- tsx --test tests/levels.test.ts`
 
