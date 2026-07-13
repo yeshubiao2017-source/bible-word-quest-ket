@@ -20,6 +20,9 @@ function profileWithMeaningProgress(
     avatar: "sun",
     createdAt: "2026-07-11T12:00:00Z",
     diagnostics: { meaning: null, phonics: null },
+    placement: null,
+    unlockedThrough: 1,
+    crowns: [],
     progress: Object.fromEntries(
       Object.entries(progress).map(([wordId, meaning]) => [
         wordId,

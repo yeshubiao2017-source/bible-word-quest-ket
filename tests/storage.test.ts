@@ -28,7 +28,7 @@ function memoryStorage(seed: Readonly<Record<string, string>> = {}) {
   };
 }
 
-function completePersistedState() {
+function legacyPersistedState() {
   return {
     version: 1,
     activeProfileId: "ester",
@@ -58,6 +58,45 @@ function completePersistedState() {
     },
   };
 }
+
+function completePersistedState() {
+  const legacy = legacyPersistedState();
+  return {
+    ...legacy,
+    version: 2,
+    profiles: {
+      ester: {
+        ...legacy.profiles.ester,
+        placement: {
+          totalScore: 31,
+          levelScores: [5, 5, 4, 4, 3, 3, 2, 2, 2, 1],
+          recommendedLevelId: 5,
+          completedAt: NOW,
+        },
+        unlockedThrough: 6,
+        crowns: [5],
+      },
+    },
+  };
+}
+
+test("version one state migrates without losing profiles or word progress", async () => {
+  const { createStore } = await loadStorage();
+  const legacy = legacyPersistedState();
+  const store = createStore(
+    memoryStorage({ [DEFAULT_KEY]: JSON.stringify(legacy) }),
+  );
+
+  const loaded = store.load();
+  assert.equal(loaded.recovered, false);
+  assert.equal(loaded.state.version, 2);
+  assert.equal(loaded.state.activeProfileId, "ester");
+  assert.deepEqual(loaded.state.profiles.ester.diagnostics, legacy.profiles.ester.diagnostics);
+  assert.deepEqual(loaded.state.profiles.ester.progress, legacy.profiles.ester.progress);
+  assert.equal(loaded.state.profiles.ester.placement, null);
+  assert.equal(loaded.state.profiles.ester.unlockedThrough, 1);
+  assert.deepEqual(loaded.state.profiles.ester.crowns, []);
+});
 
 test("store round-trips complete versioned state", async () => {
   const {
@@ -169,7 +208,7 @@ test("malformed state recovers without crashing", async () => {
     ["number", 1],
     ["string", "state"],
     ["boolean", true],
-    ["wrong version", { ...valid, version: 2 }],
+    ["wrong version", { ...valid, version: 3 }],
     ["missing version", { activeProfileId: null, profiles: {} }],
     ["null profiles", { ...valid, profiles: null }],
     ["array profiles", { ...valid, profiles: [] }],

@@ -1,4 +1,5 @@
 import { classifyDiagnostic } from "./learning";
+import type { PlacementSummary } from "./placement";
 
 export const TRACKS = Object.freeze([
   "meaning",
@@ -37,11 +38,14 @@ export type ChildProfile = Readonly<{
   avatar: string;
   createdAt: string;
   diagnostics: Diagnostics;
+  placement: PlacementSummary | null;
+  unlockedThrough: number;
+  crowns: readonly number[];
   progress: Readonly<Record<string, WordProgress>>;
 }>;
 
 export type LearningState = Readonly<{
-  version: 1;
+  version: 2;
   activeProfileId: string | null;
   profiles: Readonly<Record<string, ChildProfile>>;
 }>;
@@ -63,7 +67,7 @@ export type AnswerInput = Readonly<{
 const REVIEW_DAYS = Object.freeze([1, 3, 7] as const);
 
 export function createInitialState(): LearningState {
-  return { version: 1, activeProfileId: null, profiles: {} };
+  return { version: 2, activeProfileId: null, profiles: {} };
 }
 
 function blankTrack(): TrackProgress {
@@ -116,9 +120,12 @@ export function addProfile(
     id: normalizedId,
     name: normalizedName,
     avatar: normalizedAvatar,
-    createdAt: now,
-    diagnostics: { meaning: null, phonics: null },
-    progress: {},
+        createdAt: now,
+        diagnostics: { meaning: null, phonics: null },
+        placement: null,
+        unlockedThrough: 1,
+        crowns: [],
+        progress: {},
   };
 
   return {
@@ -291,6 +298,84 @@ export function recordAnswer(
             },
           },
         },
+      },
+    },
+  };
+}
+
+function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
+  const levelScores = summary?.levelScores;
+  if (
+    typeof summary !== "object" ||
+    summary === null ||
+    !Array.isArray(levelScores) ||
+    levelScores.length !== 10 ||
+    !levelScores.every(
+      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 5,
+    ) ||
+    !Number.isSafeInteger(summary.totalScore) ||
+    summary.totalScore !== levelScores.reduce((sum, score) => sum + score, 0) ||
+    !Number.isSafeInteger(summary.recommendedLevelId) ||
+    summary.recommendedLevelId < 1 ||
+    summary.recommendedLevelId > 10 ||
+    !isStrictIsoTimestamp(summary.completedAt)
+  ) {
+    throw new Error("INVALID_PLACEMENT_SUMMARY");
+  }
+  return {
+    totalScore: summary.totalScore,
+    levelScores: [...levelScores],
+    recommendedLevelId: summary.recommendedLevelId,
+    completedAt: summary.completedAt,
+  };
+}
+
+export function setPlacementSummary(
+  state: LearningState,
+  profileId: string,
+  summary: PlacementSummary,
+): LearningState {
+  const profile = requireProfile(state, profileId);
+  const copied = copyPlacementSummary(summary);
+  return {
+    ...state,
+    profiles: {
+      ...state.profiles,
+      [profileId]: {
+        ...profile,
+        placement: copied,
+        unlockedThrough: Math.max(
+          profile.unlockedThrough,
+          copied.recommendedLevelId,
+        ),
+      },
+    },
+  };
+}
+
+export function awardCrown(
+  state: LearningState,
+  profileId: string,
+  levelId: number,
+): LearningState {
+  if (!Number.isSafeInteger(levelId) || levelId < 1 || levelId > 10) {
+    throw new Error(`INVALID_LEVEL_ID:${levelId}`);
+  }
+  const profile = requireProfile(state, profileId);
+  const crowns = profile.crowns.includes(levelId)
+    ? [...profile.crowns]
+    : [...profile.crowns, levelId].sort((left, right) => left - right);
+  return {
+    ...state,
+    profiles: {
+      ...state.profiles,
+      [profileId]: {
+        ...profile,
+        crowns,
+        unlockedThrough: Math.max(
+          profile.unlockedThrough,
+          Math.min(10, levelId + 1),
+        ),
       },
     },
   };

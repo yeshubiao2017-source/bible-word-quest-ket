@@ -52,6 +52,9 @@ function profileFixture(
       meaning: { score: 4, supportLevel },
       phonics: { score: 3, supportLevel },
     },
+    placement: null,
+    unlockedThrough: 1,
+    crowns: [],
     progress: {},
   } as const;
 }

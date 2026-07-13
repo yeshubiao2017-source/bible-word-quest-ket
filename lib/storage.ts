@@ -135,7 +135,7 @@ function hasValidProgress(value: unknown): boolean {
   );
 }
 
-function hasValidProfile(value: unknown, profileId: string): boolean {
+function hasValidLegacyProfile(value: unknown, profileId: string): boolean {
   if (
     !isRecord(value) ||
     !hasOwn(value, "id") ||
@@ -159,18 +159,67 @@ function hasValidProfile(value: unknown, profileId: string): boolean {
   );
 }
 
-function isLearningState(value: unknown): value is LearningState {
+function hasValidPlacement(value: unknown): boolean {
+  if (value === null) return true;
   if (
     !isRecord(value) ||
-    !hasOwn(value, "version") ||
-    value.version !== 1 ||
-    !hasOwn(value, "activeProfileId") ||
-    !hasOwn(value, "profiles") ||
-    !isRecord(value.profiles)
+    !hasOwn(value, "totalScore") ||
+    !hasOwn(value, "levelScores") ||
+    !hasOwn(value, "recommendedLevelId") ||
+    !hasOwn(value, "completedAt") ||
+    !Array.isArray(value.levelScores) ||
+    value.levelScores.length !== 10 ||
+    !value.levelScores.every(
+      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 5,
+    ) ||
+    !Number.isSafeInteger(value.totalScore) ||
+    value.totalScore !==
+      value.levelScores.reduce<number>((sum, score) => sum + Number(score), 0) ||
+    !Number.isSafeInteger(value.recommendedLevelId) ||
+    (value.recommendedLevelId as number) < 1 ||
+    (value.recommendedLevelId as number) > 10 ||
+    !isStrictIsoTimestamp(value.completedAt)
   ) {
     return false;
   }
+  return true;
+}
 
+function hasValidCrowns(value: unknown, unlockedThrough: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (levelId) =>
+        Number.isSafeInteger(levelId) &&
+        levelId >= 1 &&
+        levelId <= 10 &&
+        Number.isSafeInteger(unlockedThrough) &&
+        levelId <= (unlockedThrough as number),
+    ) &&
+    new Set(value).size === value.length
+  );
+}
+
+function hasValidProfile(value: unknown, profileId: string): boolean {
+  return (
+    hasValidLegacyProfile(value, profileId) &&
+    isRecord(value) &&
+    hasOwn(value, "placement") &&
+    hasOwn(value, "unlockedThrough") &&
+    hasOwn(value, "crowns") &&
+    hasValidPlacement(value.placement) &&
+    Number.isSafeInteger(value.unlockedThrough) &&
+    (value.unlockedThrough as number) >= 1 &&
+    (value.unlockedThrough as number) <= 10 &&
+    hasValidCrowns(value.crowns, value.unlockedThrough)
+  );
+}
+
+function hasValidStateProfiles(
+  value: UnknownRecord,
+  profileValidator: (profile: unknown, profileId: string) => boolean,
+): boolean {
+  if (!hasOwn(value, "profiles") || !isRecord(value.profiles)) return false;
   const profiles = value.profiles;
   const profileIds = Object.keys(profiles);
   if (
@@ -178,17 +227,62 @@ function isLearningState(value: unknown): value is LearningState {
     !profileIds.every(
       (profileId) =>
         isCanonicalNonemptyString(profileId) &&
-        hasValidProfile(profiles[profileId], profileId),
+        profileValidator(profiles[profileId], profileId),
     )
   ) {
     return false;
   }
-
   return (
-    value.activeProfileId === null ||
-    (isCanonicalNonemptyString(value.activeProfileId) &&
-      hasOwn(profiles, value.activeProfileId))
+    hasOwn(value, "activeProfileId") &&
+    (value.activeProfileId === null ||
+      (isCanonicalNonemptyString(value.activeProfileId) &&
+        hasOwn(profiles, value.activeProfileId)))
   );
+}
+
+function isLearningState(value: unknown): value is LearningState {
+  if (
+    !isRecord(value) ||
+    !hasOwn(value, "version") ||
+    value.version !== 2
+  ) {
+    return false;
+  }
+  return hasValidStateProfiles(value, hasValidProfile);
+}
+
+function isLegacyState(value: unknown): value is UnknownRecord {
+  if (
+    !isRecord(value) ||
+    !hasOwn(value, "version") ||
+    value.version !== 1
+  ) {
+    return false;
+  }
+  return hasValidStateProfiles(value, hasValidLegacyProfile);
+}
+
+function migrateLegacyState(state: UnknownRecord): LearningState {
+  const legacyProfiles = state.profiles as UnknownRecord;
+  const profiles = Object.fromEntries(
+    Object.keys(legacyProfiles).map((profileId) => {
+      const profile = legacyProfiles[profileId] as UnknownRecord;
+      return [
+        profileId,
+        {
+          ...profile,
+          placement: null,
+          unlockedThrough: 1,
+          crowns: [],
+        },
+      ];
+    }),
+  );
+  return {
+    version: 2,
+    activeProfileId: state.activeProfileId as string | null,
+    profiles,
+  } as unknown as LearningState;
 }
 
 export function createStore(
@@ -204,8 +298,11 @@ export function createStore(
       if (typeof raw !== "string") throw new Error("INVALID_STATE");
 
       const state: unknown = JSON.parse(raw);
-      if (!isLearningState(state)) throw new Error("INVALID_STATE");
-      return { state, recovered: false };
+      if (isLearningState(state)) return { state, recovered: false };
+      if (isLegacyState(state)) {
+        return { state: migrateLegacyState(state), recovered: false };
+      }
+      throw new Error("INVALID_STATE");
     } catch {
       return { state: createInitialState(), recovered: true };
     }

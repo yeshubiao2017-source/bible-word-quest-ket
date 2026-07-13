@@ -350,7 +350,7 @@ git commit -m "feat: 实现关卡练习与最终挑战规则"
 - Modify: `tests/progress.test.ts`
 - Modify: `tests/storage.test.ts`
 
-- [ ] **Step 1: 写失败的进度与迁移测试**
+- [x] **Step 1: 写失败的进度与迁移测试**
 
 新档案必须为：
 
@@ -370,13 +370,13 @@ git commit -m "feat: 实现关卡练习与最终挑战规则"
 
 测试 `setPlacementSummary()` 将推荐关卡及以下解锁；`awardCrown()` 去重皇冠并只解锁下一关；version 1 读取后迁移为 version 2、保留所有儿童基本资料和单词进度，但要求重新完成新测评。
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
 Run: `pixi run npm run test:domain && pixi run npm run test:platform`
 
 Expected: FAIL，version 2 字段和迁移函数不存在。
 
-- [ ] **Step 3: 更新进度模型**
+- [x] **Step 3: 更新进度模型**
 
 把 `LearningState.version` 改为 `2`。为减少无关重构，保留旧 `diagnostics` 字段供现有内部模块兼容，但新的页面路由不再调用双测评。给 `ChildProfile` 增加：
 
@@ -406,11 +406,11 @@ export function awardCrown(
 
 `setPlacementSummary()` 使用 `Math.max(profile.unlockedThrough, summary.recommendedLevelId)`，重新测评不得锁回已经开放的关卡。`awardCrown()` 将 `levelId` 去重加入 `crowns`，并把 `unlockedThrough` 提升到 `Math.max(当前值, Math.min(10, levelId + 1))`。
 
-- [ ] **Step 4: 实现存储迁移和严格校验**
+- [x] **Step 4: 实现存储迁移和严格校验**
 
 `createStore().load()` 接受合法 version 2；遇到合法 version 1 时调用 `migrateV1()`，返回 `{ state: migratedState, recovered: false }`。迁移后的每个档案使用 `placement: null`、`unlockedThrough: 1`、`crowns: []`，并保留旧 `diagnostics` 和 `progress`。畸形 version 1/2 仍回退到空 version 2 状态并返回 `recovered: true`。
 
-- [ ] **Step 5: 运行测试并提交**
+- [x] **Step 5: 运行测试并提交**
 
 Run: `pixi run npm run test:domain && pixi run npm run test:platform`
 

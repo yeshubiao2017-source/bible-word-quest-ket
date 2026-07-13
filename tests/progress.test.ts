@@ -54,7 +54,7 @@ test("profiles are separate, normalized, immutable, and limited to three", async
   }
 
   assert.deepEqual(initialState, {
-    version: 1,
+    version: 2,
     activeProfileId: null,
     profiles: {},
   });
@@ -66,6 +66,9 @@ test("profiles are separate, normalized, immutable, and limited to three", async
     avatar: "sun",
     createdAt: OFFSET_NOW,
     diagnostics: { meaning: null, phonics: null },
+    placement: null,
+    unlockedThrough: 1,
+    crowns: [],
     progress: {},
   });
   assert.equal(Object.hasOwn(state.profiles, "  a  "), false);
@@ -532,4 +535,54 @@ test("diagnostic results remain copied and independent by profile and track", as
     );
   }
   assert.strictEqual(state, beforeRejectedResults);
+});
+
+test("placement unlocks a starting level and crowns unlock the next level", async () => {
+  const {
+    addProfile,
+    awardCrown,
+    createInitialState,
+    setPlacementSummary,
+  } = await loadProgress();
+  let state = addProfile(
+    createInitialState(),
+    { id: "ester", name: "Ester", avatar: "sun" },
+    NOW,
+  );
+  assert.equal(state.version, 2);
+  assert.deepEqual(state.profiles.ester.placement, null);
+  assert.equal(state.profiles.ester.unlockedThrough, 1);
+  assert.deepEqual(state.profiles.ester.crowns, []);
+
+  const summary = {
+    totalScore: 31,
+    levelScores: [5, 5, 4, 4, 3, 3, 2, 2, 2, 1],
+    recommendedLevelId: 5,
+    completedAt: NOW,
+  } as const;
+  state = setPlacementSummary(state, "ester", summary);
+  assert.deepEqual(state.profiles.ester.placement, summary);
+  assert.notStrictEqual(state.profiles.ester.placement, summary);
+  assert.equal(state.profiles.ester.unlockedThrough, 5);
+
+  state = awardCrown(state, "ester", 5);
+  assert.deepEqual(state.profiles.ester.crowns, [5]);
+  assert.equal(state.profiles.ester.unlockedThrough, 6);
+  const duplicate = awardCrown(state, "ester", 5);
+  assert.deepEqual(duplicate.profiles.ester.crowns, [5]);
+  assert.equal(duplicate.profiles.ester.unlockedThrough, 6);
+
+  const lowerRetest = setPlacementSummary(duplicate, "ester", {
+    ...summary,
+    totalScore: 10,
+    levelScores: [5, 3, 2, 0, 0, 0, 0, 0, 0, 0],
+    recommendedLevelId: 2,
+  });
+  assert.equal(lowerRetest.profiles.ester.unlockedThrough, 6);
+  assert.deepEqual(lowerRetest.profiles.ester.crowns, [5]);
+
+  assert.throws(
+    () => awardCrown(state, "ester", 11),
+    hasMessage("INVALID_LEVEL_ID:11"),
+  );
 });
