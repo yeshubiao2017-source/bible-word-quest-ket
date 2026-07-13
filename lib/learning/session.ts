@@ -219,3 +219,109 @@ export function maskTargetWord(
   return sentence.replace(wholeWord, (_match, prefix: string) =>
     `${prefix}____`);
 }
+
+export type WordRound = Readonly<{
+  levelId: number;
+  wordIds: readonly string[];
+  index: number;
+  score: number;
+  challenge: boolean;
+}>;
+
+function validateWordRound(round: unknown): WordRound {
+  if (typeof round !== "object" || round === null) {
+    throw new Error("INVALID_WORD_ROUND");
+  }
+  const candidate = round as Partial<WordRound>;
+  if (
+    !Number.isSafeInteger(candidate.levelId) ||
+    (candidate.levelId as number) < 1 ||
+    (candidate.levelId as number) > 10 ||
+    !Array.isArray(candidate.wordIds) ||
+    candidate.wordIds.length < 1 ||
+    candidate.wordIds.some(
+      (wordId) =>
+        typeof wordId !== "string" ||
+        wordId.length === 0 ||
+        wordId !== wordId.trim(),
+    ) ||
+    new Set(candidate.wordIds).size !== candidate.wordIds.length ||
+    !Number.isSafeInteger(candidate.index) ||
+    (candidate.index as number) < 0 ||
+    (candidate.index as number) >= candidate.wordIds.length ||
+    !Number.isSafeInteger(candidate.score) ||
+    (candidate.score as number) < 0 ||
+    (candidate.score as number) > (candidate.index as number) ||
+    typeof candidate.challenge !== "boolean"
+  ) {
+    throw new Error("INVALID_WORD_ROUND");
+  }
+  return candidate as WordRound;
+}
+
+function freezeWordRound(
+  levelId: number,
+  wordIds: readonly string[],
+  index: number,
+  score: number,
+  challenge: boolean,
+): WordRound {
+  return Object.freeze({
+    levelId,
+    wordIds: Object.freeze([...wordIds]),
+    index,
+    score,
+    challenge,
+  });
+}
+
+export function startWordRound(
+  levelId: number,
+  wordIds: readonly string[],
+  challenge: boolean,
+): WordRound {
+  return freezeWordRound(levelId, wordIds, 0, 0, challenge);
+}
+
+export function currentRoundWordId(round: WordRound): string {
+  const validated = validateWordRound(round);
+  return validated.wordIds[validated.index]!;
+}
+
+export function advanceWordRound(
+  round: WordRound,
+  correct: boolean,
+):
+  | Readonly<{ done: false; round: WordRound }>
+  | Readonly<{
+      done: true;
+      levelId: number;
+      score: number;
+      total: number;
+      challenge: boolean;
+    }> {
+  const validated = validateWordRound(round);
+  if (typeof correct !== "boolean") {
+    throw new Error("INVALID_WORD_ROUND_ANSWER");
+  }
+  const score = validated.score + (correct ? 1 : 0);
+  if (validated.index === validated.wordIds.length - 1) {
+    return Object.freeze({
+      done: true as const,
+      levelId: validated.levelId,
+      score,
+      total: validated.wordIds.length,
+      challenge: validated.challenge,
+    });
+  }
+  return Object.freeze({
+    done: false as const,
+    round: freezeWordRound(
+      validated.levelId,
+      validated.wordIds,
+      validated.index + 1,
+      score,
+      validated.challenge,
+    ),
+  });
+}

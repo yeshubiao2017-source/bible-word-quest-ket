@@ -486,17 +486,17 @@ git commit -m "feat: 展示测评结果与10关路径"
 - Modify: `tests/session.test.ts`
 - Modify: `tests/ui.test.tsx`
 
-- [ ] **Step 1: 写失败的会话与页面测试**
+- [x] **Step 1: 写失败的会话与页面测试**
 
 新增纯会话测试，证明 50 次 `advancePlacement()` 后得到结果、进入推荐关卡；普通轮次完成后回到首页；挑战通过调用 `awardCrown()`，失败不授予皇冠并保留复习记录。UI 测试确认题目页始终先显示圣经情境再显示四个中文选项。
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
 Run: `pixi run npm run test:session && pixi run npm run test:ui`
 
 Expected: FAIL，`BibleQuiz` 仍使用旧双测评和无限单题练习流程。
 
-- [ ] **Step 3: 替换页面状态机**
+- [x] **Step 3: 替换页面状态机**
 
 `Screen` 改为以下可辨识联合：
 
@@ -512,11 +512,11 @@ type Screen =
 
 新档案或 `placement === null` 时进入测评。完成测评后用当前时间补齐 `PlacementSummary.completedAt`，先保存 `setPlacementSummary()`，再显示结果；“进入推荐关卡”创建普通 round。每道题继续复用 `makeMeaningQuestion()` 和 `LearningQuestionCard`。普通轮次和挑战轮次都逐题调用 `recordAnswer(... track: "meaning")`；挑战通过后调用 `awardCrown()`，挑战失败不授予皇冠、不清空任何进度，答错词会因 `recordAnswer()` 立即进入复习队列。
 
-- [ ] **Step 4: 隐藏第一阶段不使用的交互**
+- [x] **Step 4: 隐藏第一阶段不使用的交互**
 
 `BibleQuiz` 只向 `LearningQuestionCard` 传入 meaning question，因此不会渲染 phonics tiles。不要删除或修改旧 speech、story 和 phonics 组件；它们只是暂时没有首页入口，避免本切片无关重构。
 
-- [ ] **Step 5: 运行局部测试并提交**
+- [x] **Step 5: 运行局部测试并提交**
 
 Run: `pixi run npm run test:session && pixi run npm run test:ui`
 
