@@ -1,5 +1,5 @@
 import { classifyDiagnostic } from "./learning";
-import type { PlacementSummary } from "./placement";
+import type { PlacementSession, PlacementSummary } from "./placement";
 
 export const TRACKS = Object.freeze([
   "meaning",
@@ -39,13 +39,14 @@ export type ChildProfile = Readonly<{
   createdAt: string;
   diagnostics: Diagnostics;
   placement: PlacementSummary | null;
+  placementSession: PlacementSession | null;
   unlockedThrough: number;
   crowns: readonly number[];
   progress: Readonly<Record<string, WordProgress>>;
 }>;
 
 export type LearningState = Readonly<{
-  version: 2;
+  version: 3;
   activeProfileId: string | null;
   profiles: Readonly<Record<string, ChildProfile>>;
 }>;
@@ -67,7 +68,7 @@ export type AnswerInput = Readonly<{
 const REVIEW_DAYS = Object.freeze([1, 3, 7] as const);
 
 export function createInitialState(): LearningState {
-  return { version: 2, activeProfileId: null, profiles: {} };
+  return { version: 3, activeProfileId: null, profiles: {} };
 }
 
 function blankTrack(): TrackProgress {
@@ -123,6 +124,7 @@ export function addProfile(
         createdAt: now,
         diagnostics: { meaning: null, phonics: null },
         placement: null,
+        placementSession: null,
         unlockedThrough: 1,
         crowns: [],
         progress: {},
@@ -330,6 +332,33 @@ function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
   };
 }
 
+function copyPlacementSession(session: PlacementSession): PlacementSession {
+  return Object.freeze({
+    wordIds: Object.freeze([...session.wordIds]),
+    index: session.index,
+    levelScores: Object.freeze([...session.levelScores]),
+  });
+}
+
+export function setPlacementSession(
+  state: LearningState,
+  profileId: string,
+  session: PlacementSession | null,
+): LearningState {
+  const profile = requireProfile(state, profileId);
+  const copied = session === null ? null : copyPlacementSession(session);
+  return {
+    ...state,
+    profiles: {
+      ...state.profiles,
+      [profileId]: {
+        ...profile,
+        placementSession: copied,
+      },
+    },
+  };
+}
+
 export function setPlacementSummary(
   state: LearningState,
   profileId: string,
@@ -344,6 +373,7 @@ export function setPlacementSummary(
       [profileId]: {
         ...profile,
         placement: copied,
+        placementSession: null,
         unlockedThrough: Math.max(
           profile.unlockedThrough,
           copied.recommendedLevelId,

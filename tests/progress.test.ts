@@ -54,7 +54,7 @@ test("profiles are separate, normalized, immutable, and limited to three", async
   }
 
   assert.deepEqual(initialState, {
-    version: 2,
+    version: 3,
     activeProfileId: null,
     profiles: {},
   });
@@ -67,6 +67,7 @@ test("profiles are separate, normalized, immutable, and limited to three", async
     createdAt: OFFSET_NOW,
     diagnostics: { meaning: null, phonics: null },
     placement: null,
+    placementSession: null,
     unlockedThrough: 1,
     crowns: [],
     progress: {},
@@ -537,6 +538,119 @@ test("diagnostic results remain copied and independent by profile and track", as
   assert.strictEqual(state, beforeRejectedResults);
 });
 
+test("placement drafts are copied, frozen, and isolated by profile", async () => {
+  const {
+    addProfile,
+    awardCrown,
+    createInitialState,
+    recordAnswer,
+    setPlacementSession,
+    setPlacementSummary,
+  } = await loadProgress();
+  let state = addProfile(
+    createInitialState(),
+    { id: "a", name: "Ester", avatar: "sun" },
+    NOW,
+  );
+  state = addProfile(
+    state,
+    { id: "b", name: "Child 2", avatar: "wave" },
+    NOW,
+  );
+  const previousPlacement = {
+    totalScore: 31,
+    levelScores: [5, 5, 4, 4, 3, 3, 2, 2, 2, 1],
+    recommendedLevelId: 5,
+    completedAt: NOW,
+  } as const;
+  state = setPlacementSummary(state, "a", previousPlacement);
+  state = awardCrown(state, "a", 5);
+  state = recordAnswer(state, {
+    profileId: "a",
+    wordId: "a2-boat",
+    track: "meaning",
+    correct: true,
+    answeredAt: NOW,
+  });
+
+  const wordIds = Array.from({ length: 50 }, (_, index) => `word-${index + 1}`);
+  const levelScores = [5, 4, 3, 2, 1, 0, 0, 0, 0, 0];
+  const draft = { wordIds, index: 15, levelScores };
+  const beforeDraft = state;
+  const otherProfileBeforeDraft = state.profiles.b;
+
+  state = setPlacementSession(state, "a", draft);
+
+  const savedDraft = state.profiles.a.placementSession;
+  assert.equal(beforeDraft.profiles.a.placementSession, null);
+  assert.notStrictEqual(state, beforeDraft);
+  assert.notStrictEqual(state.profiles.a, beforeDraft.profiles.a);
+  assert.strictEqual(state.profiles.b, otherProfileBeforeDraft);
+  assert.equal(state.profiles.b.placementSession, null);
+  assert.notEqual(savedDraft, null);
+  assert.notStrictEqual(savedDraft, draft);
+  assert.notStrictEqual(savedDraft?.wordIds, wordIds);
+  assert.notStrictEqual(savedDraft?.levelScores, levelScores);
+  assert.equal(Object.isFrozen(savedDraft), true);
+  assert.equal(Object.isFrozen(savedDraft?.wordIds), true);
+  assert.equal(Object.isFrozen(savedDraft?.levelScores), true);
+
+  wordIds[0] = "changed-word";
+  levelScores[0] = 0;
+  draft.index = 49;
+  assert.equal(savedDraft?.wordIds[0], "word-1");
+  assert.equal(savedDraft?.levelScores[0], 5);
+  assert.equal(savedDraft?.index, 15);
+  assert.deepEqual(state.profiles.a.placement, previousPlacement);
+  assert.deepEqual(state.profiles.a.crowns, [5]);
+  assert.equal(state.profiles.a.progress["a2-boat"].meaning.mastery, 1);
+
+  const secondDraft = {
+    wordIds: Array.from({ length: 50 }, (_, index) => `second-${index + 1}`),
+    index: 4,
+    levelScores: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  };
+  const firstProfileBeforeSecondDraft = state.profiles.a;
+  state = setPlacementSession(state, "b", secondDraft);
+  assert.strictEqual(state.profiles.a, firstProfileBeforeSecondDraft);
+  assert.notStrictEqual(
+    state.profiles.a.placementSession,
+    state.profiles.b.placementSession,
+  );
+
+  const beforeCompletedPlacement = state;
+  const completedPlacement = {
+    totalScore: 10,
+    levelScores: [5, 3, 2, 0, 0, 0, 0, 0, 0, 0],
+    recommendedLevelId: 2,
+    completedAt: "2026-07-12T12:00:00.000Z",
+  } as const;
+  state = setPlacementSummary(state, "a", completedPlacement);
+  assert.notStrictEqual(state, beforeCompletedPlacement);
+  assert.equal(state.profiles.a.placementSession, null);
+  assert.notEqual(beforeCompletedPlacement.profiles.a.placementSession, null);
+  assert.strictEqual(
+    state.profiles.b.placementSession,
+    beforeCompletedPlacement.profiles.b.placementSession,
+  );
+  assert.deepEqual(state.profiles.a.placement, completedPlacement);
+  assert.deepEqual(state.profiles.a.crowns, [5]);
+  assert.equal(state.profiles.a.progress["a2-boat"].meaning.mastery, 1);
+
+  const beforeClearingSecondDraft = state;
+  state = setPlacementSession(state, "b", null);
+  assert.equal(state.profiles.b.placementSession, null);
+  assert.notEqual(beforeClearingSecondDraft.profiles.b.placementSession, null);
+  assert.deepEqual(state.profiles.a.placement, completedPlacement);
+
+  const beforeMissingProfile = state;
+  assert.throws(
+    () => setPlacementSession(state, "missing", draft),
+    hasMessage("PROFILE_NOT_FOUND:missing"),
+  );
+  assert.strictEqual(state, beforeMissingProfile);
+});
+
 test("placement unlocks a starting level and crowns unlock the next level", async () => {
   const {
     addProfile,
@@ -549,8 +663,9 @@ test("placement unlocks a starting level and crowns unlock the next level", asyn
     { id: "ester", name: "Ester", avatar: "sun" },
     NOW,
   );
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.deepEqual(state.profiles.ester.placement, null);
+  assert.deepEqual(state.profiles.ester.placementSession, null);
   assert.equal(state.profiles.ester.unlockedThrough, 1);
   assert.deepEqual(state.profiles.ester.crowns, []);
 
