@@ -13,3 +13,5 @@ extra-index-urls = ["https://mirrors.aliyun.com/pypi/simple/", "https://pypi.org
 
 [dependencies]
 nodejs = "22.*"
+python = "3.12.*"
+pdfplumber = ">=0.11.10,<0.12"

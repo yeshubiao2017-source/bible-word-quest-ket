@@ -1,0 +1,356 @@
+{
+  "source": {
+    "id": "cambridge-a2-key-vocabulary-2025-08",
+    "officialPreparationPage": "https://www.cambridgeenglish.org/exams-and-tests/qualifications/key/preparation/",
+    "pdfUrl": "https://www.cambridgeenglish.org/Images/506886-a2-key-2020-vocabulary-list.pdf",
+    "title": "A2 Key and A2 Key for Schools Vocabulary List",
+    "version": "August 2025",
+    "copyright": "© UCLES 2025",
+    "pageCount": 32,
+    "sha256": "2abe174d067cd17ffa061cfc4bbbc0e5a55185ac696a5ef8ba49372c753a3ad6",
+    "downloadedAt": "2026-07-12",
+    "redistributionNotice": "该 PDF 可从官方网页公开下载，但公开下载不等于允许再分发；仓库不提交 PDF 或完整抽取词表。"
+  },
+  "alphabetical": {
+    "pages": {
+      "first": 4,
+      "last": 23
+    },
+    "entryRows": 1727,
+    "normalizedHeadwordStrings": 1722,
+    "stableIds": 1727,
+    "duplicateHeadwords": [
+      {
+        "headwordNormalized": "coat",
+        "count": 2,
+        "stableIds": [
+          "coat::n::01",
+          "coat::n::02"
+        ]
+      },
+      {
+        "headwordNormalized": "it",
+        "count": 2,
+        "stableIds": [
+          "it::pron",
+          "it::n"
+        ]
+      },
+      {
+        "headwordNormalized": "may",
+        "count": 2,
+        "stableIds": [
+          "may::n",
+          "may::modal-v"
+        ]
+      },
+      {
+        "headwordNormalized": "miss",
+        "count": 2,
+        "stableIds": [
+          "miss::n",
+          "miss::v"
+        ]
+      },
+      {
+        "headwordNormalized": "visit",
+        "count": 2,
+        "stableIds": [
+          "visit::v",
+          "visit::n"
+        ]
+      }
+    ]
+  },
+  "additions2025": {
+    "greenRectangles": 38,
+    "entry": 37,
+    "pos": 1,
+    "posDetails": [
+      {
+        "stableId": "message::n+v",
+        "headwordDisplay": "message",
+        "posRaw": "n, v",
+        "sourcePage": 14
+      }
+    ]
+  },
+  "topics": {
+    "pages": {
+      "first": 25,
+      "last": 32
+    },
+    "topicTitles": 25,
+    "topicItems": 1141,
+    "matched": 1107,
+    "unmatched": 16,
+    "ambiguous": 2,
+    "multiMapped": 16,
+    "exceptions": {
+      "unmatched": [
+        {
+          "topic": "Appliances",
+          "sourcePage": 25,
+          "topicItem": "lights",
+          "stableIds": []
+        },
+        {
+          "topic": "Clothes and Accessories",
+          "sourcePage": 25,
+          "topicItem": "rucksack",
+          "stableIds": []
+        },
+        {
+          "topic": "Clothes and Accessories",
+          "sourcePage": 25,
+          "topicItem": "shoes",
+          "stableIds": []
+        },
+        {
+          "topic": "Clothes and Accessories",
+          "sourcePage": 25,
+          "topicItem": "trainers",
+          "stableIds": []
+        },
+        {
+          "topic": "Food and Drink",
+          "sourcePage": 27,
+          "topicItem": "cut (n)",
+          "stableIds": []
+        },
+        {
+          "topic": "Food and Drink",
+          "sourcePage": 27,
+          "topicItem": "piece of cake",
+          "stableIds": []
+        },
+        {
+          "topic": "Hobbies and Leisure",
+          "sourcePage": 28,
+          "topicItem": "go shopping",
+          "stableIds": []
+        },
+        {
+          "topic": "Hobbies and Leisure",
+          "sourcePage": 28,
+          "topicItem": "holidays",
+          "stableIds": []
+        },
+        {
+          "topic": "Hobbies and Leisure",
+          "sourcePage": 28,
+          "topicItem": "photograph (n & v)",
+          "stableIds": []
+        },
+        {
+          "topic": "Measurements",
+          "sourcePage": 29,
+          "topicItem": "kilo(gram[me])/kg",
+          "stableIds": []
+        },
+        {
+          "topic": "Services",
+          "sourcePage": 30,
+          "topicItem": "tourist information",
+          "stableIds": []
+        },
+        {
+          "topic": "Shopping",
+          "sourcePage": 30,
+          "topicItem": "go shopping",
+          "stableIds": []
+        },
+        {
+          "topic": "Sport",
+          "sourcePage": 30,
+          "topicItem": "trainers",
+          "stableIds": []
+        },
+        {
+          "topic": "Time",
+          "sourcePage": 31,
+          "topicItem": "holidays",
+          "stableIds": []
+        },
+        {
+          "topic": "Time",
+          "sourcePage": 31,
+          "topicItem": "January - December",
+          "stableIds": []
+        },
+        {
+          "topic": "Time",
+          "sourcePage": 31,
+          "topicItem": "Monday - Sunday",
+          "stableIds": []
+        }
+      ],
+      "ambiguous": [
+        {
+          "topic": "Clothes and Accessories",
+          "sourcePage": 25,
+          "topicItem": "coat",
+          "stableIds": [
+            "coat::n::01",
+            "coat::n::02"
+          ]
+        },
+        {
+          "topic": "Travel and Transport",
+          "sourcePage": 31,
+          "topicItem": "visit",
+          "stableIds": [
+            "visit::n",
+            "visit::v"
+          ]
+        }
+      ],
+      "multiMapped": [
+        {
+          "topic": "Appliances",
+          "sourcePage": 25,
+          "topicItem": "CD (player)",
+          "stableIds": [
+            "cd player::n",
+            "cd::n"
+          ]
+        },
+        {
+          "topic": "Appliances",
+          "sourcePage": 25,
+          "topicItem": "DVD (player)",
+          "stableIds": [
+            "dvd player::n",
+            "dvd::n"
+          ]
+        },
+        {
+          "topic": "Communication and Technology",
+          "sourcePage": 25,
+          "topicItem": "CD (player)",
+          "stableIds": [
+            "cd player::n",
+            "cd::n"
+          ]
+        },
+        {
+          "topic": "Communication and Technology",
+          "sourcePage": 25,
+          "topicItem": "DVD (player)",
+          "stableIds": [
+            "dvd player::n",
+            "dvd::n"
+          ]
+        },
+        {
+          "topic": "Documents and Texts",
+          "sourcePage": 26,
+          "topicItem": "ad / advertisement",
+          "stableIds": [
+            "ad::n",
+            "advertisement::n"
+          ]
+        },
+        {
+          "topic": "Entertainment and Media",
+          "sourcePage": 26,
+          "topicItem": "CD (player)",
+          "stableIds": [
+            "cd player::n",
+            "cd::n"
+          ]
+        },
+        {
+          "topic": "Entertainment and Media",
+          "sourcePage": 26,
+          "topicItem": "DVD (player)",
+          "stableIds": [
+            "dvd player::n",
+            "dvd::n"
+          ]
+        },
+        {
+          "topic": "Entertainment and Media",
+          "sourcePage": 26,
+          "topicItem": "video (game)",
+          "stableIds": [
+            "video game::n",
+            "video::n"
+          ]
+        },
+        {
+          "topic": "Hobbies and Leisure",
+          "sourcePage": 28,
+          "topicItem": "CD (player)",
+          "stableIds": [
+            "cd player::n",
+            "cd::n"
+          ]
+        },
+        {
+          "topic": "Hobbies and Leisure",
+          "sourcePage": 28,
+          "topicItem": "DVD (player)",
+          "stableIds": [
+            "dvd player::n",
+            "dvd::n"
+          ]
+        },
+        {
+          "topic": "House and Home",
+          "sourcePage": 28,
+          "topicItem": "bath(tub)",
+          "stableIds": [
+            "bath::n",
+            "bathtub::n"
+          ]
+        },
+        {
+          "topic": "House and Home",
+          "sourcePage": 28,
+          "topicItem": "DVD (player)",
+          "stableIds": [
+            "dvd player::n",
+            "dvd::n"
+          ]
+        },
+        {
+          "topic": "Places: Buildings",
+          "sourcePage": 29,
+          "topicItem": "apartment (building)",
+          "stableIds": [
+            "apartment building::n",
+            "apartment::n"
+          ]
+        },
+        {
+          "topic": "Shopping",
+          "sourcePage": 30,
+          "topicItem": "ad / advertisement",
+          "stableIds": [
+            "ad::n",
+            "advertisement::n"
+          ]
+        },
+        {
+          "topic": "Time",
+          "sourcePage": 31,
+          "topicItem": "a.m./p.m.",
+          "stableIds": [
+            "a.m.::adv",
+            "p.m.::adv"
+          ]
+        },
+        {
+          "topic": "Work and Jobs",
+          "sourcePage": 32,
+          "topicItem": "waiter/ waitress",
+          "stableIds": [
+            "waiter::n",
+            "waitress::n"
+          ]
+        }
+      ]
+    }
+  }
+}
