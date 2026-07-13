@@ -8,6 +8,7 @@ from unittest import mock
 
 from tools.vocab import extract_cambridge_a2 as extractor
 from tools.vocab.extract_cambridge_a2 import (
+    BaselineError,
     apply_green_rectangles,
     assemble_topic_cells,
     assign_stable_ids,
@@ -221,6 +222,63 @@ class JsonTransactionTest(unittest.TestCase):
                         sorted(path.name for path in root.iterdir()),
                         ["audit.json", "private.json"],
                     )
+
+    def test_a_retry_cleans_a_backup_left_after_committed_cleanup_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private_output = root / "private.json"
+            audit_output = root / "audit.json"
+            private_output.write_bytes(b"OLD PRIVATE")
+            audit_output.write_bytes(b"OLD AUDIT")
+            real_unlink = Path.unlink
+
+            def always_fail_audit_backup_cleanup(path, *args, **kwargs):
+                if path.name.startswith(".audit.json.bak-"):
+                    raise OSError("persistent audit backup cleanup failure")
+                return real_unlink(path, *args, **kwargs)
+
+            with mock.patch.object(
+                extractor.Path, "unlink", new=always_fail_audit_backup_cleanup
+            ):
+                with self.assertRaisesRegex(BaselineError, "pair was committed"):
+                    extractor._publish_json_transaction(
+                        private_output,
+                        {"new": "private"},
+                        audit_output,
+                        {"new": "audit"},
+                    )
+
+            self.assertEqual(
+                json.loads(private_output.read_text(encoding="utf-8")),
+                {"new": "private"},
+            )
+            self.assertEqual(
+                json.loads(audit_output.read_text(encoding="utf-8")),
+                {"new": "audit"},
+            )
+            names_after_failure = sorted(path.name for path in root.iterdir())
+            self.assertEqual(names_after_failure[1:], ["audit.json", "private.json"])
+            self.assertTrue(names_after_failure[0].startswith(".audit.json.bak-"))
+
+            extractor._publish_json_transaction(
+                private_output,
+                {"retry": "private"},
+                audit_output,
+                {"retry": "audit"},
+            )
+
+            self.assertEqual(
+                json.loads(private_output.read_text(encoding="utf-8")),
+                {"retry": "private"},
+            )
+            self.assertEqual(
+                json.loads(audit_output.read_text(encoding="utf-8")),
+                {"retry": "audit"},
+            )
+            self.assertEqual(
+                sorted(path.name for path in root.iterdir()),
+                ["audit.json", "private.json"],
+            )
 
 
 class ParseEntryLinesTest(unittest.TestCase):

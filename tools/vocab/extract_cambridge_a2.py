@@ -870,6 +870,22 @@ def _cleanup_committed_backups(
         )
 
 
+def _committed_backup_candidates(
+    outputs: tuple[tuple[Path, Any], ...], backup_paths: dict[Path, Path]
+) -> list[Path]:
+    """Return this run's backups plus recoverable remnants from a prior run.
+
+    These names are generated solely by this publisher.  They are only removed
+    after the replacement pair has reached its commit point, so a retry can
+    safely clean a backup left behind by an earlier interrupted cleanup.
+    """
+
+    candidates = list(backup_paths.values())
+    for destination, _ in outputs:
+        candidates.extend(destination.parent.glob(f".{destination.name}.bak-*"))
+    return list(dict.fromkeys(candidates))
+
+
 def _publish_json_transaction(
     private_output: str | Path,
     private_payload: Any,
@@ -932,7 +948,9 @@ def _publish_json_transaction(
             + "; ".join(rollback_errors)
         ) from publish_error
 
-    _cleanup_committed_backups(list(backup_paths.values()), changed_directories)
+    _cleanup_committed_backups(
+        _committed_backup_candidates(outputs, backup_paths), changed_directories
+    )
 
 
 def _validate_document(document: dict[str, Any]) -> None:
