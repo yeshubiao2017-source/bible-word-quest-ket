@@ -71,7 +71,7 @@ function profileFixture(
   } as const;
 }
 
-test("question card keeps Bible context first and reveals answers only after checking", async () => {
+test("question card keeps Bible context first and submits a Chinese choice immediately", async () => {
   const {
     LearningQuestionCard,
     WORDS,
@@ -82,6 +82,7 @@ test("question card keeps Bible context first and reveals answers only after che
   assert.ok(boat);
   const meaning = makeMeaningQuestion(boat, () => 0.5);
   let contextSpoken = "";
+  let submittedAnswer = "";
   const baseProps = {
     question: meaning,
     mode: "meaning" as const,
@@ -92,7 +93,9 @@ test("question card keeps Bible context first and reveals answers only after che
     correct: null,
     selectedAnswer: "",
     selectedTileIndexes: [],
-    onSelect() {},
+    onAnswer(answer: string) {
+      submittedAnswer = answer;
+    },
     onSelectTile() {},
     onUndoTile() {},
     onClearTiles() {},
@@ -115,12 +118,12 @@ test("question card keeps Bible context first and reveals answers only after che
   assert.match(before, /Jesus got into the boat/);
   assert.match(before, /Matthew 8:23/);
   assert.doesNotMatch(before, /门徒/);
+  assert.doesNotMatch(before, /朗读情境句/);
+  assert.doesNotMatch(before, /检查答案/);
   const contextSpeak = elements(beforeTree).find(
     (element) => element.props["aria-label"] === "朗读情境句",
   );
-  assert.ok(contextSpeak);
-  (contextSpeak.props.onClick as () => void)();
-  assert.equal(contextSpoken, meaning.sentence);
+  assert.equal(contextSpeak, undefined);
 
   contextSpoken = "";
   const meaningWordSpeak = elements(beforeTree).find(
@@ -129,6 +132,14 @@ test("question card keeps Bible context first and reveals answers only after che
   assert.ok(meaningWordSpeak);
   (meaningWordSpeak.props.onClick as () => void)();
   assert.equal(contextSpoken, meaning.targetWord);
+
+  const correctChoice = elements(beforeTree).find(
+    (element) =>
+      element.type === "button" && element.props.children === meaning.correctAnswer,
+  );
+  assert.ok(correctChoice);
+  (correctChoice.props.onClick as () => void)();
+  assert.equal(submittedAnswer, meaning.correctAnswer);
 
   assert.doesNotMatch(before, /返回功能首页/);
   let backCount = 0;
