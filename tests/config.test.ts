@@ -17,3 +17,11 @@ test("GitHub automation validates the server build instead of uploading a remove
   assert.match(workflow, /npm test/);
   assert.match(workflow, /npm run build/);
 });
+
+test("page metadata describes the meaning-only A2 Key first release", async () => {
+  const layout = await readFile("app/layout.tsx", "utf8");
+
+  assert.match(layout, /Bible Word Quest｜A2 Key 圣经单词闯关/);
+  assert.match(layout, /只练词义理解/);
+  assert.doesNotMatch(layout, /KET\/PET|听力、拼读|完整拼词/);
+});

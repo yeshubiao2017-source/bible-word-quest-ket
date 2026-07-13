@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { DiagnosticSession } from "../lib/learning/session";
+import type { DiagnosticSession, WordRound } from "../lib/learning/session";
 
 const NOW = "2026-07-11T12:00:00.000Z";
 const fixedRng = () => 0.5;
@@ -301,4 +301,49 @@ test("masking and malformed runtime inputs fail safely without mutation", async 
     );
   }
   assert.deepEqual(validSession, validSnapshot);
+});
+
+test("word rounds advance without repeating ids and return a final score", async () => {
+  const {
+    advanceWordRound,
+    currentRoundWordId,
+    startWordRound,
+  } = await loadSession();
+  const ids = ["a2-a", "a2-b", "a2-c", "a2-d", "a2-e"] as const;
+  let round: WordRound = startWordRound(3, ids, false);
+  assert.deepEqual(round, {
+    levelId: 3,
+    wordIds: ids,
+    index: 0,
+    score: 0,
+    challenge: false,
+  });
+  assert.equal(currentRoundWordId(round), "a2-a");
+  assert.ok(Object.isFrozen(round));
+  assert.ok(Object.isFrozen(round.wordIds));
+
+  const answers = [true, false, true, true, false];
+  let result:
+    | Readonly<{
+        done: true;
+        levelId: number;
+        score: number;
+        total: number;
+        challenge: boolean;
+      }>
+    | undefined;
+  for (const answer of answers) {
+    const snapshot: WordRound = structuredClone(round);
+    const advanced = advanceWordRound(round, answer);
+    assert.deepEqual(round, snapshot);
+    if (advanced.done) result = advanced;
+    else round = advanced.round;
+  }
+  assert.deepEqual(result, {
+    done: true,
+    levelId: 3,
+    score: 3,
+    total: 5,
+    challenge: false,
+  });
 });

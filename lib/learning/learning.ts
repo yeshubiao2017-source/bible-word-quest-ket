@@ -173,6 +173,10 @@ export function makePhonicsQuestion(
   mode: PhonicsMode = "scaffold",
   rng: () => number = Math.random,
 ): PhonicsQuestion {
+  const phonics = word.phonics;
+  if (phonics === null) {
+    throw new Error(`PHONICS_NOT_AVAILABLE:${word.id}`);
+  }
   const questionMetadata = {
     wordId: word.id,
     targetWord: word.word,
@@ -185,15 +189,15 @@ export function makePhonicsQuestion(
     return {
       type: "phonics-scaffold",
       ...questionMetadata,
-      prompt: word.phonics.pattern,
-      choices: shuffle(word.phonics.options, rng),
-      correctAnswer: word.phonics.answer,
+      prompt: phonics.pattern,
+      choices: shuffle(phonics.options, rng),
+      correctAnswer: phonics.answer,
     };
   }
 
   if (mode === "ordering") {
-    const distractor = word.phonics.options.find(
-      (option) => option !== word.phonics.answer,
+    const distractor = phonics.options.find(
+      (option) => option !== phonics.answer,
     );
     if (distractor === undefined) {
       throw new Error(`PHONICS_DISTRACTOR_REQUIRED:${word.id}`);
@@ -201,7 +205,7 @@ export function makePhonicsQuestion(
     return {
       type: "phonics-ordering",
       ...questionMetadata,
-      tiles: shuffle([...word.phonics.soundBlocks, distractor], rng),
+      tiles: shuffle([...phonics.soundBlocks, distractor], rng),
       correctAnswer: word.word,
       acceptedAnswers: word.acceptedSpellings,
     };

@@ -2,62 +2,85 @@
 
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { LISTENING_PASSAGE, WORDS, type WordEntry } from "../../lib/content/words";
+import { LEVELS } from "../../lib/content/levels";
+import { WORDS, type WordEntry } from "../../lib/content/words";
 import {
-  DIAGNOSTIC_IDS,
   isQuestionCorrect,
-  selectNextWord,
-  type Question,
+  makeMeaningQuestion,
+  type MeaningQuestion,
 } from "../../lib/learning/learning";
 import {
+  buildChallengeWordIds,
+  buildPracticeWordIds,
+  passedChallenge,
+} from "../../lib/learning/levels";
+import {
+  currentPlacementWordId,
+  type PlacementSession,
+  type PlacementSummary,
+} from "../../lib/learning/placement";
+import {
+  continuePlacement,
+  landingDestination,
+  preparePlacement,
+  reconcilePlacementSessions,
+} from "../../lib/learning/placement-flow";
+import {
   addProfile,
+  awardCrown,
   createInitialState,
   recordAnswer,
   selectProfile,
-  setDiagnosticResult,
   type ChildProfile,
   type LearningState,
 } from "../../lib/learning/progress";
 import {
-  advanceDiagnostic,
-  makeDiagnosticQuestion,
-  makePracticeQuestion,
-  maskTargetWord,
-  startDiagnostic,
-  trackForPractice,
-  type DiagnosticSession,
-  type PracticeMode,
+  advanceWordRound,
+  currentRoundWordId,
+  startWordRound,
+  type WordRound,
 } from "../../lib/learning/session";
 import { speakText } from "../../lib/speech";
 import { createStore, type StorageLike } from "../../lib/storage";
 import { LearningHome } from "./learning-home";
 import { LearningQuestionCard } from "./learning-question-card";
+import { PlacementResult } from "./placement-result";
 import { ProfileScreen } from "./profile-screen";
-import { StoryListeningScreen } from "./story-listening-screen";
 
 export const RECOVERY_NOTICE = "存档格式异常，已安全恢复。";
 export const SAVE_ERROR_NOTICE = "暂时无法保存到本机。请检查浏览器存储。";
 export const AUDIO_NOTICE = "当前浏览器暂时无法朗读，请继续完成题目。";
 
-type DiagnosticScreen = Readonly<{
-  kind: "diagnostic";
-  session: DiagnosticSession;
-  question: Question;
+type PlacementScreen = Readonly<{
+  kind: "placement";
+  session: PlacementSession;
+  word: WordEntry;
+  question: MeaningQuestion;
 }>;
 
-type PracticeScreen = Readonly<{
-  kind: "practice";
-  mode: PracticeMode;
+type RoundScreen = Readonly<{
+  kind: "round";
+  round: WordRound;
   word: WordEntry;
-  question: Question;
+  question: MeaningQuestion;
+}>;
+
+type RoundResult = Readonly<{
+  kind: "round-result";
+  levelId: number;
+  score: number;
+  total: number;
+  challenge: boolean;
+  passed: boolean;
 }>;
 
 type Screen =
   | Readonly<{ kind: "profiles" }>
-  | DiagnosticScreen
+  | PlacementScreen
+  | Readonly<{ kind: "placement-result"; summary: PlacementSummary }>
   | Readonly<{ kind: "home" }>
-  | PracticeScreen
-  | Readonly<{ kind: "story" }>;
+  | RoundScreen
+  | RoundResult;
 
 type Store = ReturnType<typeof createStore>;
 
@@ -78,29 +101,34 @@ function activeProfile(state: LearningState): ChildProfile | null {
   return state.profiles[profileId] ?? null;
 }
 
-function diagnosticScreen(session: DiagnosticSession): DiagnosticScreen {
+function wordById(wordId: string): WordEntry {
+  const word = WORDS.find((candidate) => candidate.id === wordId);
+  if (!word) throw new Error(`WORD_NOT_FOUND:${wordId}`);
+  return word;
+}
+
+function placementScreen(session: PlacementSession): PlacementScreen {
+  const word = wordById(currentPlacementWordId(session));
   return {
-    kind: "diagnostic",
+    kind: "placement",
     session,
-    question: makeDiagnosticQuestion(session, WORDS),
+    word,
+    question: makeMeaningQuestion(word),
+  };
+}
+
+function roundScreen(round: WordRound): RoundScreen {
+  const word = wordById(currentRoundWordId(round));
+  return {
+    kind: "round",
+    round,
+    word,
+    question: makeMeaningQuestion(word),
   };
 }
 
 function routeForState(state: LearningState): Screen {
-  const profile = activeProfile(state);
-  if (!profile) return { kind: "profiles" };
-  const session = startDiagnostic(profile);
-  return session ? diagnosticScreen(session) : { kind: "home" };
-}
-
-function wordForQuestion(question: Question): WordEntry {
-  const word = WORDS.find((candidate) => candidate.id === question.wordId);
-  if (!word) throw new Error(`WORD_NOT_FOUND:${question.wordId}`);
-  return word;
-}
-
-function utcDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  return { kind: landingDestination(state) };
 }
 
 function newProfileId(): string {
@@ -114,7 +142,7 @@ function newProfileId(): string {
       return candidate;
     }
   } catch {
-    // The timestamp/random suffix below remains local and canonical.
+    // The timestamp/random suffix remains local and canonical.
   }
   return `child-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -124,6 +152,7 @@ function friendlyError(error: unknown): string {
   if (message === "MAX_PROFILES") return "最多只能创建 3 个儿童档案。";
   if (message === "INVALID_PROFILE") return "请输入孩子的名字并选择头像。";
   if (message.startsWith("PROFILE_NOT_FOUND")) return "这个档案已不存在，请重新选择。";
+  if (message === "LEVEL_LOCKED") return "请先完成前面的关卡。";
   return "刚才的操作没有完成，请再试一次。";
 }
 
@@ -136,7 +165,6 @@ export function BibleQuiz() {
   const [actionError, setActionError] = useState("");
   const [notices, setNotices] = useState<readonly string[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState("");
-  const [selectedTileIndexes, setSelectedTileIndexes] = useState<readonly number[]>([]);
   const [answered, setAnswered] = useState(false);
   const [correct, setCorrect] = useState<boolean | null>(null);
   const hydratedRef = useRef(false);
@@ -153,7 +181,6 @@ export function BibleQuiz() {
   function resetAnswer() {
     answeredRef.current = false;
     setSelectedAnswer("");
-    setSelectedTileIndexes([]);
     setAnswered(false);
     setCorrect(null);
     setActionError("");
@@ -198,9 +225,16 @@ export function BibleQuiz() {
         const store = createStore(storage);
         storeRef.current = store;
         const loaded = store.load();
-        next = loaded.state;
+        next = reconcilePlacementSessions(loaded.state, LEVELS);
         if (loaded.recovered) {
           addNotice(readFailed ? SAVE_ERROR_NOTICE : RECOVERY_NOTICE);
+        }
+        if (next !== loaded.state) {
+          try {
+            store.save(next);
+          } catch {
+            addNotice(SAVE_ERROR_NOTICE);
+          }
         }
       } catch {
         addNotice(SAVE_ERROR_NOTICE);
@@ -222,7 +256,6 @@ export function BibleQuiz() {
   }, []);
 
   if (learningState === null) return loadingShell;
-
   const profile = activeProfile(learningState);
 
   function handleCreateProfile() {
@@ -258,72 +291,74 @@ export function BibleQuiz() {
     }
   }
 
-  function handleStartPractice(mode: PracticeMode) {
+  function beginPlacement(restart = false) {
+    const current = stateRef.current;
+    const currentProfile = current ? activeProfile(current) : null;
+    if (!current || !currentProfile) {
+      setScreen({ kind: "profiles" });
+      return;
+    }
+
+    try {
+      const prepared = preparePlacement(
+        current,
+        currentProfile.id,
+        LEVELS,
+        restart,
+      );
+      if (prepared.state !== current) commit(prepared.state);
+      resetAnswer();
+      setScreen(placementScreen(prepared.session));
+    } catch (error) {
+      setActionError(friendlyError(error));
+    }
+  }
+
+  function handlePlacementBack() {
+    resetAnswer();
+    setScreen({ kind: "home" });
+  }
+
+  function beginRound(levelId: number, challenge: boolean) {
     const current = stateRef.current;
     const currentProfile = current ? activeProfile(current) : null;
     if (!currentProfile) {
       setScreen({ kind: "profiles" });
       return;
     }
-    try {
-      const track = trackForPractice(mode);
-      const word = selectNextWord(WORDS, currentProfile, track, utcDate());
-      resetAnswer();
-      setScreen({
-        kind: "practice",
-        mode,
-        word,
-        question: makePracticeQuestion(mode, word),
-      });
-    } catch (error) {
-      setActionError(friendlyError(error));
+    const level = LEVELS.find((candidate) => candidate.id === levelId);
+    if (!level) {
+      setActionError(friendlyError(new Error(`INVALID_LEVEL_ID:${levelId}`)));
+      return;
     }
+    if (levelId > currentProfile.unlockedThrough) {
+      setActionError(friendlyError(new Error("LEVEL_LOCKED")));
+      return;
+    }
+    const wordIds = challenge
+      ? buildChallengeWordIds(level.wordIds, currentProfile)
+      : buildPracticeWordIds(level.wordIds, currentProfile);
+    resetAnswer();
+    setScreen(roundScreen(startWordRound(levelId, wordIds, challenge)));
   }
 
   function handleSelect(answer: string) {
-    if (answered) return;
-    setSelectedAnswer(answer);
-  }
-
-  function handleSelectTile(index: number) {
-    if (answered || screen.kind !== "practice") return;
-    const question = screen.question;
-    if (
-      question.type !== "phonics-ordering" ||
-      !Number.isSafeInteger(index) ||
-      index < 0 ||
-      index >= question.tiles.length ||
-      selectedTileIndexes.includes(index)
-    ) {
-      return;
-    }
-    const indexes = [...selectedTileIndexes, index];
-    setSelectedTileIndexes(indexes);
-    setSelectedAnswer(indexes.map((tileIndex) => question.tiles[tileIndex]).join(""));
-  }
-
-  function handleUndoTile() {
-    if (answered || screen.kind !== "practice") return;
-    const question = screen.question;
-    if (question.type !== "phonics-ordering") return;
-    const indexes = selectedTileIndexes.slice(0, -1);
-    setSelectedTileIndexes(indexes);
-    setSelectedAnswer(indexes.map((index) => question.tiles[index]).join(""));
-  }
-
-  function handleClearTiles() {
-    if (answered) return;
-    setSelectedTileIndexes([]);
-    setSelectedAnswer("");
+    if (!answered) setSelectedAnswer(answer);
   }
 
   function handleCheck() {
-    if (answeredRef.current || answered || !selectedAnswer) return;
-    if (screen.kind !== "diagnostic" && screen.kind !== "practice") return;
-
+    if (
+      answeredRef.current ||
+      answered ||
+      !selectedAnswer ||
+      (screen.kind !== "placement" && screen.kind !== "round")
+    ) {
+      return;
+    }
     const isCorrect = isQuestionCorrect(screen.question, selectedAnswer);
     answeredRef.current = true;
-    if (screen.kind === "practice") {
+
+    if (screen.kind === "round") {
       const current = stateRef.current;
       const currentProfile = current ? activeProfile(current) : null;
       if (!current || !currentProfile) {
@@ -332,14 +367,15 @@ export function BibleQuiz() {
         return;
       }
       try {
-        const next = recordAnswer(current, {
-          profileId: currentProfile.id,
-          wordId: screen.word.id,
-          track: trackForPractice(screen.mode),
-          correct: isCorrect,
-          answeredAt: new Date().toISOString(),
-        });
-        commit(next);
+        commit(
+          recordAnswer(current, {
+            profileId: currentProfile.id,
+            wordId: screen.word.id,
+            track: "meaning",
+            correct: isCorrect,
+            answeredAt: new Date().toISOString(),
+          }),
+        );
       } catch (error) {
         answeredRef.current = false;
         setActionError(friendlyError(error));
@@ -353,7 +389,8 @@ export function BibleQuiz() {
 
   function handleContinue() {
     if (!answered || correct === null) return;
-    if (screen.kind === "diagnostic") {
+
+    if (screen.kind === "placement") {
       const current = stateRef.current;
       const currentProfile = current ? activeProfile(current) : null;
       if (!current || !currentProfile) {
@@ -361,43 +398,44 @@ export function BibleQuiz() {
         return;
       }
       try {
-        const advanced = advanceDiagnostic(screen.session, correct);
-        resetAnswer();
-        if (!advanced.done) {
-          setScreen(diagnosticScreen(advanced.session));
-          return;
-        }
-
-        const next = setDiagnosticResult(
+        const advanced = continuePlacement(
           current,
           currentProfile.id,
-          advanced.track,
-          advanced.result,
+          screen.session,
+          correct,
+          new Date().toISOString(),
         );
-        commit(next);
-        setScreen(routeForState(next));
+        commit(advanced.state);
+        resetAnswer();
+        setScreen(
+          advanced.done
+            ? { kind: "placement-result", summary: advanced.summary }
+            : placementScreen(advanced.session),
+        );
       } catch (error) {
         setActionError(friendlyError(error));
       }
       return;
     }
 
-    if (screen.kind === "practice") {
-      const current = stateRef.current;
-      const currentProfile = current ? activeProfile(current) : null;
-      if (!currentProfile) {
-        setScreen({ kind: "profiles" });
+    if (screen.kind === "round") {
+      const advanced = advanceWordRound(screen.round, correct);
+      resetAnswer();
+      if (!advanced.done) {
+        setScreen(roundScreen(advanced.round));
         return;
       }
-      try {
-        const track = trackForPractice(screen.mode);
-        const word = selectNextWord(WORDS, currentProfile, track, utcDate());
-        const question = makePracticeQuestion(screen.mode, word);
-        resetAnswer();
-        setScreen({ kind: "practice", mode: screen.mode, word, question });
-      } catch (error) {
-        setActionError(friendlyError(error));
+      const passed = advanced.challenge
+        ? passedChallenge(advanced.score, advanced.total)
+        : false;
+      if (advanced.challenge && passed) {
+        const current = stateRef.current;
+        const currentProfile = current ? activeProfile(current) : null;
+        if (current && currentProfile) {
+          commit(awardCrown(current, currentProfile.id, advanced.levelId));
+        }
       }
+      setScreen({ kind: "round-result", ...advanced, passed });
     }
   }
 
@@ -441,91 +479,78 @@ export function BibleQuiz() {
         onCreate={handleCreateProfile}
       />
     );
-  } else if (screen.kind === "diagnostic") {
-    const word = wordForQuestion(screen.question);
-    const count = DIAGNOSTIC_IDS[screen.session.track].length;
+  } else if (screen.kind === "placement" || screen.kind === "round") {
+    const progressLabel =
+      screen.kind === "placement"
+        ? `入门测评 · 第 ${screen.session.index + 1} / 50 题`
+        : `${screen.round.challenge ? "最终挑战" : `第 ${screen.round.levelId} 关`} · 第 ${screen.round.index + 1} / ${screen.round.wordIds.length} 题`;
     content = (
       <LearningQuestionCard
         question={screen.question}
-        mode="diagnostic"
-        progressLabel={`${screen.session.track === "meaning" ? "词义测评" : "拼读测评"} · 第 ${screen.session.index + 1} / ${count} 题`}
+        mode={screen.kind === "placement" ? "diagnostic" : "meaning"}
+        progressLabel={progressLabel}
         contextSentence={screen.question.sentence}
-        glosses={word.storyGlosses}
+        glosses={screen.word.storyGlosses}
         answered={answered}
         correct={correct}
         selectedAnswer={selectedAnswer}
-        selectedTileIndexes={selectedTileIndexes}
+        selectedTileIndexes={[]}
         onSelect={handleSelect}
-        onSelectTile={handleSelectTile}
-        onUndoTile={handleUndoTile}
-        onClearTiles={handleClearTiles}
+        onSelectTile={() => {}}
+        onUndoTile={() => {}}
+        onClearTiles={() => {}}
         onCheck={handleCheck}
         onContinue={handleContinue}
         onSpeak={handleSpeak}
+        {...(screen.kind === "placement"
+          ? { onBack: handlePlacementBack }
+          : {})}
       />
     );
-  } else if (screen.kind === "practice") {
-    const contextSentence =
-      screen.mode === "listening" && !answered
-        ? maskTargetWord(screen.question.sentence, screen.question.targetWord)
-        : screen.question.sentence;
+  } else if (screen.kind === "placement-result") {
     content = (
-      <>
-        <div className="mx-auto w-full max-w-2xl px-4 pt-4 sm:px-6">
-          <button
-            type="button"
-            className="min-h-12 rounded-2xl border-2 border-slate-300 bg-white px-4 py-3 font-bold text-slate-800 shadow-[0_4px_0_#cbd5e1] active:translate-y-1 active:shadow-none"
-            onClick={() => {
-              resetAnswer();
-              setScreen({ kind: "home" });
-            }}
-          >
-            ← 返回学习主页
-          </button>
+      <PlacementResult
+        summary={screen.summary}
+        onEnterRecommended={() =>
+          beginRound(screen.summary.recommendedLevelId, false)
+        }
+        onRetake={() => beginPlacement(true)}
+      />
+    );
+  } else if (screen.kind === "round-result") {
+    const challengeMessage = screen.passed
+      ? "挑战成功，获得皇冠！"
+      : "挑战还差一点，错词已加入复习。";
+    content = (
+      <div className="mx-auto w-full max-w-xl space-y-5 p-6 text-center">
+        <div className="rounded-3xl border-2 border-emerald-200 bg-white p-7 shadow-[0_6px_0_#a7f3d0]">
+          <p className="text-5xl" aria-hidden="true">
+            {screen.challenge ? (screen.passed ? "👑" : "💪") : "⭐"}
+          </p>
+          <h1 className="mt-3 text-2xl font-black text-slate-900">
+            {screen.challenge ? challengeMessage : "本轮练习完成！"}
+          </h1>
+          <p className="mt-2 text-lg font-bold text-emerald-800">
+            {screen.score} / {screen.total} 题正确
+          </p>
         </div>
-        <LearningQuestionCard
-          question={screen.question}
-          mode={screen.mode}
-          progressLabel="单词闯关"
-          contextSentence={contextSentence}
-          glosses={screen.word.storyGlosses}
-          answered={answered}
-          correct={correct}
-          selectedAnswer={selectedAnswer}
-          selectedTileIndexes={selectedTileIndexes}
-          onSelect={handleSelect}
-          onSelectTile={handleSelectTile}
-          onUndoTile={handleUndoTile}
-          onClearTiles={handleClearTiles}
-          onCheck={handleCheck}
-          onContinue={handleContinue}
-          onSpeak={handleSpeak}
-        />
-      </>
-    );
-  } else if (screen.kind === "story") {
-    const targetWords = LISTENING_PASSAGE.targetWordIds.map((wordId) => {
-      const word = WORDS.find((candidate) => candidate.id === wordId);
-      if (!word) throw new Error(`STORY_WORD_NOT_FOUND:${wordId}`);
-      return word;
-    });
-    content = (
-      <StoryListeningScreen
-        passage={LISTENING_PASSAGE}
-        targetWords={targetWords}
-        onSpeak={handleSpeak}
-        onBack={() => setScreen(profile ? { kind: "home" } : { kind: "profiles" })}
-      />
+        <button
+          type="button"
+          className="min-h-12 w-full rounded-2xl border-2 border-emerald-700 bg-emerald-600 px-5 py-3 font-extrabold text-white"
+          onClick={() => setScreen({ kind: "home" })}
+        >
+          返回关卡地图
+        </button>
+      </div>
     );
   } else if (profile) {
     content = (
       <LearningHome
         profile={profile}
-        onStartPractice={handleStartPractice}
-        onOpenStory={() => {
-          resetAnswer();
-          setScreen({ kind: "story" });
-        }}
+        onOpenLevel={(levelId) => beginRound(levelId, false)}
+        onStartChallenge={(levelId) => beginRound(levelId, true)}
+        onStartPlacement={() => beginPlacement(false)}
+        onRetakePlacement={() => beginPlacement(true)}
         onSwitchProfile={() => {
           resetAnswer();
           setScreen({ kind: "profiles" });

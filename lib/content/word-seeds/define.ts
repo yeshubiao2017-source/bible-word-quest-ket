@@ -1,0 +1,45 @@
+import rawSelection from "../../../data/game/cambridge-a2-250-selection.json";
+import { parseSelection } from "../selection";
+import type { WordSeed, WordSeedRow } from "./types";
+
+const selection = parseSelection(rawSelection);
+const selectionById = new Map(selection.map((row) => [row.gameWordId, row]));
+
+function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
+  const [id, partOfSpeech, sense, meaningZh, contextSentence, storyId, reference, rawGlosses] = input;
+  const selectionRow = selectionById.get(id);
+  if (!selectionRow || selectionRow.levelId !== levelId) {
+    throw new Error(`WORD_SEED_SELECTION_MISMATCH:${id}`);
+  }
+  const storyGlosses = rawGlosses
+    ? Object.freeze(
+        rawGlosses.map(({ term, meaningZh }) =>
+          Object.freeze({ term, meaningZh }),
+        ),
+      )
+    : undefined;
+  return Object.freeze({
+    id,
+    word: selectionRow.headwordDisplay.replace(" (to)", ""),
+    partOfSpeech,
+    sense,
+    meaningZh,
+    contextSentence,
+    storyId,
+    reference,
+    ...(storyGlosses ? { storyGlosses } : {}),
+    sourceStableId: selectionRow.sourceStableId,
+    coverageStatus: "matched" as const,
+    ...(selectionRow.placementRepresentative
+      ? { placementRepresentative: true as const }
+      : {}),
+  });
+}
+
+export function defineLevelSeeds(
+  levelId: number,
+  inputs: readonly WordSeedRow[],
+): readonly WordSeed[] {
+  if (inputs.length !== 25) throw new Error(`WORD_SEED_COUNT:${levelId}`);
+  return Object.freeze(inputs.map((input) => freezeSeed(input, levelId)));
+}

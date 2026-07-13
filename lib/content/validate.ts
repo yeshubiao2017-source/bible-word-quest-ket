@@ -64,7 +64,7 @@ function escapeRegularExpression(value: string): string {
 function containsWholeAsciiWord(text: string, word: string): boolean {
   const escapedWord = escapeRegularExpression(word);
   const expression = new RegExp(
-    `(^|[^A-Za-z])${escapedWord}($|[^A-Za-z])`,
+    `(^|[^A-Za-z])${escapedWord}[A-Za-z]*($|[^A-Za-z])`,
     "i",
   );
   return expression.test(text);
@@ -118,7 +118,7 @@ function inspectCatalog(input: unknown): string[] {
       errors.push(`${path}.reference must be a non-empty string`);
     }
 
-    const { difficulty, level } = candidate;
+    const { difficulty, level, levelId } = candidate;
     if (!isDifficulty(difficulty)) {
       errors.push(`${path}.difficulty must be valid`);
     }
@@ -131,30 +131,37 @@ function inspectCatalog(input: unknown): string[] {
         errors.push(`${path}.level must match difficulty`);
       }
     }
+    if (
+      !Number.isSafeInteger(levelId) ||
+      (levelId as number) < 1 ||
+      (levelId as number) > 10
+    ) {
+      errors.push(`${path}.levelId must be an integer from 1 to 10`);
+    }
 
     const { choicesZh } = candidate;
     const denseChoices = isDenseArray(choicesZh) ? choicesZh : null;
-    let hasThreeChineseChoices =
-      denseChoices !== null && denseChoices.length === 3;
-    if (hasThreeChineseChoices && denseChoices !== null) {
+    let hasFourChineseChoices =
+      denseChoices !== null && denseChoices.length === 4;
+    if (hasFourChineseChoices && denseChoices !== null) {
       for (let choiceIndex = 0; choiceIndex < denseChoices.length; choiceIndex += 1) {
         if (!isChineseChoice(denseChoices[choiceIndex])) {
-          hasThreeChineseChoices = false;
+          hasFourChineseChoices = false;
           break;
         }
       }
     }
-    if (!hasThreeChineseChoices) {
-      errors.push(`${path}.choicesZh must contain exactly 3 Chinese choices`);
+    if (!hasFourChineseChoices) {
+      errors.push(`${path}.choicesZh must contain exactly 4 Chinese choices`);
     }
 
-    if (denseChoices !== null && denseChoices.length === 3) {
+    if (denseChoices !== null && denseChoices.length === 4) {
       const uniqueChoices = new Set<unknown>();
       for (let choiceIndex = 0; choiceIndex < denseChoices.length; choiceIndex += 1) {
         uniqueChoices.add(denseChoices[choiceIndex]);
       }
-      if (uniqueChoices.size !== 3) {
-        errors.push(`${path}.choicesZh must contain 3 unique choices`);
+      if (uniqueChoices.size !== 4) {
+        errors.push(`${path}.choicesZh must contain 4 unique choices`);
       }
     }
 
@@ -189,9 +196,9 @@ function inspectCatalog(input: unknown): string[] {
     }
 
     const { phonics } = candidate;
-    if (!isRecord(phonics)) {
+    if (phonics !== null && !isRecord(phonics)) {
       errors.push(`${path}.phonics must be an object`);
-    } else {
+    } else if (isRecord(phonics)) {
       const { pattern, answer, options, soundBlocks } = phonics;
       if (!isNonEmptyString(pattern) || !pattern.includes("_")) {
         errors.push(`${path}.phonics.pattern must contain _`);
@@ -286,6 +293,102 @@ export function validateCatalog(input: unknown): string[] {
     return inspectCatalog(input);
   } catch {
     return ["catalog could not be inspected"];
+  }
+}
+
+function inspectLevels(levels: unknown, words: unknown): string[] {
+  if (!Array.isArray(levels)) return ["levels must be an array"];
+  if (!Array.isArray(words)) return ["words must be an array"];
+
+  const errors: string[] = [];
+  if (levels.length !== 10) {
+    errors.push("levels must contain exactly 10 levels");
+  }
+
+  const wordsById = new Map<string, number>();
+  for (let index = 0; index < words.length; index += 1) {
+    const candidate = words[index];
+    if (
+      isRecord(candidate) &&
+      isNonEmptyString(candidate.id) &&
+      Number.isSafeInteger(candidate.levelId)
+    ) {
+      wordsById.set(candidate.id, candidate.levelId as number);
+    }
+  }
+
+  const referenced = new Set<string>();
+  for (let index = 0; index < levels.length; index += 1) {
+    const path = `levels[${index}]`;
+    const candidate = levels[index];
+    if (!isRecord(candidate)) {
+      errors.push(`${path} must be an object`);
+      continue;
+    }
+    if (candidate.id !== index + 1) {
+      errors.push(`${path}.id must equal ${index + 1}`);
+    }
+    if (!isNonEmptyString(candidate.title)) {
+      errors.push(`${path}.title must be a non-empty string`);
+    }
+
+    const wordIds = candidate.wordIds;
+    if (!isDenseArray(wordIds) || wordIds.length !== 25) {
+      errors.push(`${path}.wordIds must contain exactly 25 word ids`);
+      continue;
+    }
+
+    const localIds = new Set<string>();
+    for (let wordIndex = 0; wordIndex < wordIds.length; wordIndex += 1) {
+      const wordId = wordIds[wordIndex];
+      if (!isNonEmptyString(wordId)) {
+        errors.push(`${path}.wordIds[${wordIndex}] must be a non-empty string`);
+        continue;
+      }
+      if (localIds.has(wordId) || referenced.has(wordId)) {
+        errors.push(`${path}.wordIds must not repeat ${wordId}`);
+        continue;
+      }
+      localIds.add(wordId);
+      referenced.add(wordId);
+      if (!wordsById.has(wordId)) {
+        errors.push(`${path}.wordIds references missing word ${wordId}`);
+      } else if (wordsById.get(wordId) !== candidate.id) {
+        errors.push(`${path}.wordIds has mismatched level for ${wordId}`);
+      }
+    }
+
+    const placementWordIds = candidate.placementWordIds;
+    if (!isDenseArray(placementWordIds) || placementWordIds.length !== 5) {
+      errors.push(`${path}.placementWordIds must contain exactly 5 word ids`);
+    } else {
+      const placementIds = new Set<string>();
+      for (const placementWordId of placementWordIds) {
+        if (!isNonEmptyString(placementWordId) || placementIds.has(placementWordId)) {
+          errors.push(`${path}.placementWordIds must be unique strings`);
+          continue;
+        }
+        placementIds.add(placementWordId);
+        if (!localIds.has(placementWordId)) {
+          errors.push(`${path}.placementWordIds must belong to wordIds`);
+        }
+      }
+    }
+  }
+
+  for (const wordId of wordsById.keys()) {
+    if (!referenced.has(wordId)) {
+      errors.push(`word ${wordId} must be assigned to a level`);
+    }
+  }
+  return errors;
+}
+
+export function validateLevels(levels: unknown, words: unknown): string[] {
+  try {
+    return inspectLevels(levels, words);
+  } catch {
+    return ["levels could not be inspected"];
   }
 }
 

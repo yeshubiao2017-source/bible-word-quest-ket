@@ -20,6 +20,15 @@ build
 dist
 logs/
 *.tsbuildinfo
+
+# Read-only source data and private derived vocabulary extracts
+data/raw/
+data/derived/private/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
 # pixi environments
 .pixi/*
 !.pixi/config.toml

@@ -40,7 +40,7 @@
 - Modify: `tests/content.test.ts`
 - Modify: `tests/learning.test.ts`
 
-- [ ] **Step 1: 写失败的内容测试**
+- [x] **Step 1: 写失败的内容测试**
 
 在 `tests/content.test.ts` 增加以下断言：
 
@@ -62,13 +62,13 @@ test("pilot catalog has ten levels, fifty unique words, and four choices", async
 });
 ```
 
-- [ ] **Step 2: 运行内容测试，确认因新结构不存在而失败**
+- [x] **Step 2: 运行内容测试，确认因新结构不存在而失败**
 
 Run: `pixi run npm run test:content`
 
 Expected: FAIL，提示 `LEVELS`、`validateLevels` 不存在或词数/选项数不符合要求。
 
-- [ ] **Step 3: 扩展词条类型和 helper**
+- [x] **Step 3: 扩展词条类型和 helper**
 
 把 `WordEntry.choicesZh` 改为四元组，给词条增加 `levelId: number`，把 `phonics` 改为 `PhonicsExercise | null`；把 `EntryInput.distractorsZh` 改为三元组并允许 `phonics` 省略。`entry()` 必须按下面方式冻结四选项：
 
@@ -98,7 +98,7 @@ return Object.freeze({
 
 `frozenPhonics` 在没有输入时为 `null`。已有词可以保留 phonics 数据；新增词不为当前不开放的拼读功能补写占位内容。`makePhonicsQuestion()` 遇到 `phonics === null` 时抛出 `PHONICS_NOT_AVAILABLE:<wordId>`，并在 `tests/learning.test.ts` 覆盖这个错误。旧 3 个 B1 演示词从原位置移除，其中进入 pilot 的词按本阶段候选词处理，正式 KET 覆盖状态要等后续官方主词库审计。
 
-- [ ] **Step 4: 建立10关映射并补齐50词**
+- [x] **Step 4: 建立10关映射并补齐50词**
 
 在 `lib/content/levels.ts` 定义：
 
@@ -185,7 +185,7 @@ const PILOT_MEANINGS = [
 
 实现时逐字段按表录入，不得改变目标词、中文核心释义、故事事件或 reference。每个情境必须包含目标词，并采用 `Book chapter:verse · simplified` 格式。新增词使用 `phonics: null`，第一阶段首页不暴露拼读练习。
 
-- [ ] **Step 5: 加入关卡校验**
+- [x] **Step 5: 加入关卡校验**
 
 在 `lib/content/validate.ts` 导出：
 
@@ -198,7 +198,7 @@ export function validateLevels(
 
 校验：关卡数组恰好 10 项、`id` 为连续 1–10、每关 5 个唯一词、跨关不重复、所有引用存在、每个词的 `levelId` 与关卡一致、50 个词全部被引用。把 `choicesZh` 长度校验从 3 改为 4；`phonics` 为 `null` 或现有完整合法对象。
 
-- [ ] **Step 6: 运行内容测试并提交**
+- [x] **Step 6: 运行内容测试并提交**
 
 Run: `pixi run npm run test:content`
 
@@ -215,7 +215,7 @@ git commit -m "feat: 建立50词10关内容结构"
 - Create: `lib/learning/placement.ts`
 - Create: `tests/placement.test.ts`
 
-- [ ] **Step 1: 写失败的测评测试**
+- [x] **Step 1: 写失败的测评测试**
 
 测试必须覆盖：50 个不重复词、每关 5 题、逐题推进、全错推荐第1关、连续两层不稳固推荐第一层、孤立失误推荐第10关、只有第10关不稳固仍推荐第10关、全对推荐第10关。
 
@@ -231,13 +231,13 @@ assert.equal(recommendLevel([5, 5, 5, 5, 5, 5, 5, 5, 5, 2]), 10);
 assert.equal(recommendLevel(Array(10).fill(5)), 10);
 ```
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
-Run: `pixi run tsx --test tests/placement.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/placement.test.ts`
 
 Expected: FAIL，模块尚不存在。
 
-- [ ] **Step 3: 实现纯逻辑模块**
+- [x] **Step 3: 实现纯逻辑模块**
 
 导出以下稳定接口：
 
@@ -268,9 +268,9 @@ export function recommendLevel(levelScores: readonly number[]): number;
 
 `recommendLevel()` 把 4–5 视为稳固，从前向后找首个连续两层 `<4` 的位置；找不到时返回 10。所有输入在修改前验证，返回新冻结对象，不修改调用方数组。
 
-- [ ] **Step 4: 运行测试并提交**
+- [x] **Step 4: 运行测试并提交**
 
-Run: `pixi run tsx --test tests/placement.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/placement.test.ts`
 
 Expected: PASS。
 
@@ -285,7 +285,7 @@ git commit -m "feat: 实现50题分层测评"
 - Create: `lib/learning/levels.ts`
 - Create: `tests/levels.test.ts`
 
-- [ ] **Step 1: 写失败的关卡逻辑测试**
+- [x] **Step 1: 写失败的关卡逻辑测试**
 
 覆盖：pilot 每轮 5 个不重复词、优先错词/未掌握词、70% 掌握率开放挑战、挑战数为 30% 向上取整、80% 向上取整通过、失败不清空进度。
 
@@ -300,13 +300,13 @@ assert.equal(passedChallenge(6, 8), false);
 assert.equal(canOpenChallenge({ seen: 5, mastered: 4, total: 5 }), true);
 ```
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
-Run: `pixi run tsx --test tests/levels.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/levels.test.ts`
 
 Expected: FAIL，模块尚不存在。
 
-- [ ] **Step 3: 实现纯函数**
+- [x] **Step 3: 实现纯函数**
 
 导出：
 
@@ -331,9 +331,9 @@ export function buildChallengeWordIds(
 
 `buildPracticeWordIds()` 先按 meaning mastery、是否到期和 attempts 排序，再在相同优先级内随机；同一轮不得重复。`buildChallengeWordIds()` 先取 `ceil(题数/2)` 个薄弱词，其余从其他词中抽取。
 
-- [ ] **Step 4: 运行测试并提交**
+- [x] **Step 4: 运行测试并提交**
 
-Run: `pixi run tsx --test tests/levels.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/levels.test.ts`
 
 Expected: PASS。
 
@@ -350,7 +350,7 @@ git commit -m "feat: 实现关卡练习与最终挑战规则"
 - Modify: `tests/progress.test.ts`
 - Modify: `tests/storage.test.ts`
 
-- [ ] **Step 1: 写失败的进度与迁移测试**
+- [x] **Step 1: 写失败的进度与迁移测试**
 
 新档案必须为：
 
@@ -370,13 +370,13 @@ git commit -m "feat: 实现关卡练习与最终挑战规则"
 
 测试 `setPlacementSummary()` 将推荐关卡及以下解锁；`awardCrown()` 去重皇冠并只解锁下一关；version 1 读取后迁移为 version 2、保留所有儿童基本资料和单词进度，但要求重新完成新测评。
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
 Run: `pixi run npm run test:domain && pixi run npm run test:platform`
 
 Expected: FAIL，version 2 字段和迁移函数不存在。
 
-- [ ] **Step 3: 更新进度模型**
+- [x] **Step 3: 更新进度模型**
 
 把 `LearningState.version` 改为 `2`。为减少无关重构，保留旧 `diagnostics` 字段供现有内部模块兼容，但新的页面路由不再调用双测评。给 `ChildProfile` 增加：
 
@@ -406,11 +406,11 @@ export function awardCrown(
 
 `setPlacementSummary()` 使用 `Math.max(profile.unlockedThrough, summary.recommendedLevelId)`，重新测评不得锁回已经开放的关卡。`awardCrown()` 将 `levelId` 去重加入 `crowns`，并把 `unlockedThrough` 提升到 `Math.max(当前值, Math.min(10, levelId + 1))`。
 
-- [ ] **Step 4: 实现存储迁移和严格校验**
+- [x] **Step 4: 实现存储迁移和严格校验**
 
 `createStore().load()` 接受合法 version 2；遇到合法 version 1 时调用 `migrateV1()`，返回 `{ state: migratedState, recovered: false }`。迁移后的每个档案使用 `placement: null`、`unlockedThrough: 1`、`crowns: []`，并保留旧 `diagnostics` 和 `progress`。畸形 version 1/2 仍回退到空 version 2 状态并返回 `recovered: true`。
 
-- [ ] **Step 5: 运行测试并提交**
+- [x] **Step 5: 运行测试并提交**
 
 Run: `pixi run npm run test:domain && pixi run npm run test:platform`
 
@@ -427,19 +427,20 @@ git commit -m "feat: 保存测评关卡与皇冠进度"
 - Create: `components/quiz/placement-result.tsx`
 - Create: `components/quiz/level-path.tsx`
 - Modify: `components/quiz/learning-home.tsx`
+- Modify: `components/quiz/bible-quiz.tsx`
 - Modify: `tests/ui.test.tsx`
 
-- [ ] **Step 1: 写失败的组件测试**
+- [x] **Step 1: 写失败的组件测试**
 
 使用 `renderToStaticMarkup()` 验证：结果页显示 `42 / 50`、10 层成绩和“推荐从第 7 关开始”；关卡路径显示 10 个关卡按钮及 `locked`、`learning`、`challenge`、`crown` 状态；首页不再显示听力、拼读、拼写和故事入口。
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
 Run: `pixi run npm run test:ui`
 
 Expected: FAIL，新组件不存在且旧首页仍显示四种活动。
 
-- [ ] **Step 3: 实现 `PlacementResult`**
+- [x] **Step 3: 实现 `PlacementResult`**
 
 Props 固定为：
 
@@ -453,7 +454,7 @@ export type PlacementResultProps = Readonly<{
 
 页面显示总分、各关 `x / 5`、推荐关卡和一个主按钮“进入第 N 关”。
 
-- [ ] **Step 4: 实现 `LevelPath` 和精简首页**
+- [x] **Step 4: 实现 `LevelPath` 和精简首页**
 
 ```ts
 export type LevelStatus = "locked" | "learning" | "challenge" | "crown";
@@ -467,14 +468,14 @@ export type LevelPathProps = Readonly<{
 
 `LearningHome` 只保留儿童信息、总掌握数、“重新测评”、`LevelPath` 和“切换学习档案”。锁定关卡按钮必须 disabled；圣经情境仍只在题目页出现。
 
-- [ ] **Step 5: 运行测试并提交**
+- [x] **Step 5: 运行测试并提交**
 
 Run: `pixi run npm run test:ui`
 
 Expected: PASS。
 
 ```bash
-git add components/quiz/placement-result.tsx components/quiz/level-path.tsx components/quiz/learning-home.tsx tests/ui.test.tsx
+git add components/quiz/placement-result.tsx components/quiz/level-path.tsx components/quiz/learning-home.tsx components/quiz/bible-quiz.tsx tests/ui.test.tsx
 git commit -m "feat: 展示测评结果与10关路径"
 ```
 
@@ -485,17 +486,17 @@ git commit -m "feat: 展示测评结果与10关路径"
 - Modify: `tests/session.test.ts`
 - Modify: `tests/ui.test.tsx`
 
-- [ ] **Step 1: 写失败的会话与页面测试**
+- [x] **Step 1: 写失败的会话与页面测试**
 
 新增纯会话测试，证明 50 次 `advancePlacement()` 后得到结果、进入推荐关卡；普通轮次完成后回到首页；挑战通过调用 `awardCrown()`，失败不授予皇冠并保留复习记录。UI 测试确认题目页始终先显示圣经情境再显示四个中文选项。
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
 Run: `pixi run npm run test:session && pixi run npm run test:ui`
 
 Expected: FAIL，`BibleQuiz` 仍使用旧双测评和无限单题练习流程。
 
-- [ ] **Step 3: 替换页面状态机**
+- [x] **Step 3: 替换页面状态机**
 
 `Screen` 改为以下可辨识联合：
 
@@ -511,11 +512,11 @@ type Screen =
 
 新档案或 `placement === null` 时进入测评。完成测评后用当前时间补齐 `PlacementSummary.completedAt`，先保存 `setPlacementSummary()`，再显示结果；“进入推荐关卡”创建普通 round。每道题继续复用 `makeMeaningQuestion()` 和 `LearningQuestionCard`。普通轮次和挑战轮次都逐题调用 `recordAnswer(... track: "meaning")`；挑战通过后调用 `awardCrown()`，挑战失败不授予皇冠、不清空任何进度，答错词会因 `recordAnswer()` 立即进入复习队列。
 
-- [ ] **Step 4: 隐藏第一阶段不使用的交互**
+- [x] **Step 4: 隐藏第一阶段不使用的交互**
 
 `BibleQuiz` 只向 `LearningQuestionCard` 传入 meaning question，因此不会渲染 phonics tiles。不要删除或修改旧 speech、story 和 phonics 组件；它们只是暂时没有首页入口，避免本切片无关重构。
 
-- [ ] **Step 5: 运行局部测试并提交**
+- [x] **Step 5: 运行局部测试并提交**
 
 Run: `pixi run npm run test:session && pixi run npm run test:ui`
 
@@ -532,7 +533,7 @@ git commit -m "feat: 跑通10关词义闯关流程"
 - Modify: `README.md`
 - Modify: `docs/STATUS.md`
 
-- [ ] **Step 1: 运行完整自动检查**
+- [x] **Step 1: 运行完整自动检查**
 
 ```bash
 pixi run npm test
@@ -544,21 +545,23 @@ git diff --check
 
 Expected: 所有命令退出码为 0；测试输出无失败，lint 无 warning，build 完成。
 
-- [ ] **Step 2: 确认本地服务并进行桌面浏览器验收**
+- [x] **Step 2: 完成隔离 worktree 的历史桌面浏览器验收**
 
-打开 `http://localhost:3000/`，机械走完：创建儿童档案 → 完成 50 题 → 查看推荐关卡 → 进入普通练习 → 达到挑战条件 → 完成最终挑战 → 解锁下一关 → 刷新确认进度保留。
+历史验收实际打开 `http://localhost:3001/`，机械走完：创建儿童档案 → 完成 50 题 → 查看推荐关卡 → 进入普通练习 → 达到挑战条件 → 完成最终挑战 → 解锁下一关 → 刷新确认进度保留。
 
 如果完整人工答题耗时过长，只允许在开发环境通过已测试的本地存储 fixture 加速到各状态；仍需分别真实点击测评题、普通题和挑战题至少一次。
 
-- [ ] **Step 3: 验收 iPad 尺寸**
+`http://localhost:3001/` 是临时服务，不是稳定交付地址；它只证明当时开发分支的流程，不能替代正式交付验收。当前 `http://localhost:3000/` 仍是正式分支旧版；合并到 `feature/ket-bible-mvp` 后，必须重新启动服务，并在正式 `http://localhost:3000/` 重做真实浏览器验收。
+
+- [x] **Step 3: 验收 iPad 尺寸**
 
 在约 `768 × 1024` 视口确认：10关路径可滚动、按钮可点击、题目页圣经情境位于上方、四个选项完整显示、无横向滚动。
 
-- [ ] **Step 4: 更新文档**
+- [x] **Step 4: 更新文档**
 
 `README.md` 明确写“当前快速切片为 50 个 pilot 词，不是 250 词或完整官方词库”；`docs/STATUS.md` 记录运行日期、测试数量、lint/typecheck/build 结果和浏览器验收路径。
 
-- [ ] **Step 5: 提交验收记录**
+- [x] **Step 5: 提交验收记录**
 
 ```bash
 git add README.md docs/STATUS.md
@@ -572,5 +575,5 @@ git commit -m "docs: 记录50词10关快速切片验收"
 - 推荐关卡及以下可进入，其他关卡按皇冠顺序解锁。
 - 普通练习、70% 挑战门槛、30% 抽题和80%通过规则可运行。
 - 多儿童档案独立保存，version 1 数据可迁移，损坏数据可恢复。
-- 桌面和 iPad 浏览器完整主流程通过。
+- 历史隔离 worktree 的桌面和 iPad 浏览器完整主流程已通过验收；这不代表当前正式 `http://localhost:3000/` 可用。合并到 `feature/ket-bible-mvp` 后，仍必须重新启动服务并在正式 `http://localhost:3000/` 重做真实浏览器验收。
 - 页面和文档明确标注这是 50 词快速切片，不宣称完整 KET 覆盖。

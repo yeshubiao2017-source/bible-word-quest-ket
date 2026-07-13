@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { LearningState } from "../lib/learning/progress";
 
 const DEFAULT_KEY = "bible-vocabulary-state";
 const NOW = "2026-07-11T12:00:00.000Z";
@@ -28,7 +29,7 @@ function memoryStorage(seed: Readonly<Record<string, string>> = {}) {
   };
 }
 
-function completePersistedState() {
+function legacyPersistedState() {
   return {
     version: 1,
     activeProfileId: "ester",
@@ -58,6 +59,106 @@ function completePersistedState() {
     },
   };
 }
+
+function completePersistedState() {
+  const legacy = legacyPersistedState();
+  return {
+    ...legacy,
+    version: 2 as const,
+    profiles: {
+      ester: {
+        ...legacy.profiles.ester,
+        placement: {
+          totalScore: 31,
+          levelScores: [5, 5, 4, 4, 3, 3, 2, 2, 2, 1],
+          recommendedLevelId: 5,
+          completedAt: NOW,
+        },
+        unlockedThrough: 6,
+        crowns: [5],
+      },
+    },
+  };
+}
+
+function placementWordIds(prefix = "placement") {
+  return Array.from({ length: 50 }, (_, index) => `${prefix}-${index + 1}`);
+}
+
+function completeVersionThreeState() {
+  const complete = completePersistedState();
+  return {
+    ...complete,
+    version: 3 as const,
+    profiles: {
+      ester: {
+        ...complete.profiles.ester,
+        placementSession: null,
+      },
+    },
+  };
+}
+
+test("version one state migrates without losing profiles or word progress", async () => {
+  const { createStore } = await loadStorage();
+  const legacy = legacyPersistedState();
+  const store = createStore(
+    memoryStorage({ [DEFAULT_KEY]: JSON.stringify(legacy) }),
+  );
+
+  const loaded = store.load();
+  assert.equal(loaded.recovered, false);
+  assert.equal(loaded.state.version, 3);
+  assert.equal(loaded.state.activeProfileId, "ester");
+  assert.deepEqual(loaded.state.profiles.ester.diagnostics, legacy.profiles.ester.diagnostics);
+  assert.deepEqual(loaded.state.profiles.ester.progress, legacy.profiles.ester.progress);
+  assert.equal(loaded.state.profiles.ester.placement, null);
+  assert.equal(loaded.state.profiles.ester.placementSession, null);
+  assert.equal(loaded.state.profiles.ester.unlockedThrough, 1);
+  assert.deepEqual(loaded.state.profiles.ester.crowns, []);
+});
+
+test("version two state migrates to version three without losing profile data", async () => {
+  const { createStore } = await loadStorage();
+  const versionTwo = completePersistedState();
+  const store = createStore(
+    memoryStorage({ [DEFAULT_KEY]: JSON.stringify(versionTwo) }),
+  );
+
+  const loaded = store.load();
+
+  assert.equal(loaded.recovered, false);
+  assert.equal(loaded.state.version, 3);
+  assert.equal(loaded.state.activeProfileId, versionTwo.activeProfileId);
+  assert.equal(loaded.state.profiles.ester.id, versionTwo.profiles.ester.id);
+  assert.equal(loaded.state.profiles.ester.name, versionTwo.profiles.ester.name);
+  assert.equal(loaded.state.profiles.ester.avatar, versionTwo.profiles.ester.avatar);
+  assert.equal(
+    loaded.state.profiles.ester.createdAt,
+    versionTwo.profiles.ester.createdAt,
+  );
+  assert.deepEqual(
+    loaded.state.profiles.ester.diagnostics,
+    versionTwo.profiles.ester.diagnostics,
+  );
+  assert.deepEqual(
+    loaded.state.profiles.ester.placement,
+    versionTwo.profiles.ester.placement,
+  );
+  assert.equal(loaded.state.profiles.ester.placementSession, null);
+  assert.equal(
+    loaded.state.profiles.ester.unlockedThrough,
+    versionTwo.profiles.ester.unlockedThrough,
+  );
+  assert.deepEqual(
+    loaded.state.profiles.ester.crowns,
+    versionTwo.profiles.ester.crowns,
+  );
+  assert.deepEqual(
+    loaded.state.profiles.ester.progress,
+    versionTwo.profiles.ester.progress,
+  );
+});
 
 test("store round-trips complete versioned state", async () => {
   const {
@@ -156,9 +257,122 @@ test("store round-trips complete versioned state", async () => {
   assert.throws(() => failingStore.clear(), (error) => error === removeError);
 });
 
+test("valid version three placement session round-trips as an isolated snapshot", async () => {
+  const { createStore } = await loadStorage();
+  const base = completeVersionThreeState();
+  const wordIds = placementWordIds();
+  const levelScores = [5, 4, 3, 2, 1, 0, 0, 0, 0, 0];
+  const placementSession = { wordIds, index: 27, levelScores };
+  const state = {
+    ...base,
+    profiles: {
+      ester: {
+        ...base.profiles.ester,
+        placementSession,
+      },
+    },
+  };
+  const store = createStore(memoryStorage());
+
+  store.save(state as LearningState);
+  const firstLoad = store.load();
+
+  assert.equal(firstLoad.recovered, false);
+  assert.deepEqual(firstLoad.state.profiles.ester.placementSession, {
+    wordIds: placementWordIds(),
+    index: 27,
+    levelScores: [5, 4, 3, 2, 1, 0, 0, 0, 0, 0],
+  });
+
+  placementSession.index = 49;
+  wordIds[0] = "mutated-word";
+  levelScores[0] = 0;
+
+  const secondLoad = store.load();
+  assert.equal(secondLoad.recovered, false);
+  assert.deepEqual(
+    secondLoad.state.profiles.ester.placementSession,
+    firstLoad.state.profiles.ester.placementSession,
+  );
+});
+
+test("invalid version three placement sessions are cleared profile by profile", async () => {
+  const { createStore } = await loadStorage();
+  const base = completeVersionThreeState();
+  const wordIds = placementWordIds();
+  const validSession = {
+    wordIds,
+    index: 12,
+    levelScores: [5, 4, 2, 0, 0, 0, 0, 0, 0, 0],
+  };
+  const duplicateWordIds = [...wordIds];
+  duplicateWordIds[49] = duplicateWordIds[0]!;
+  const invalidSessions: ReadonlyArray<readonly [string, unknown]> = [
+    ["index at fifty", { ...validSession, index: 50 }],
+    ["forty-nine word ids", { ...validSession, wordIds: wordIds.slice(0, 49) }],
+    ["duplicate word ids", { ...validSession, wordIds: duplicateWordIds }],
+    [
+      "score above answered count",
+      { ...validSession, index: 6, levelScores: [5, 2, 0, 0, 0, 0, 0, 0, 0, 0] },
+    ],
+    [
+      "score above five",
+      { ...validSession, levelScores: [6, 4, 2, 0, 0, 0, 0, 0, 0, 0] },
+    ],
+    ["missing placement session", undefined],
+  ];
+  const unchangedProfile = {
+    ...base.profiles.ester,
+    id: "sam",
+    name: "Sam",
+    placementSession: {
+      wordIds: placementWordIds("other"),
+      index: 4,
+      levelScores: Array(10).fill(0),
+    },
+  };
+
+  for (const [name, placementSession] of invalidSessions) {
+    const damagedProfile = {
+      ...base.profiles.ester,
+      placementSession,
+    };
+    const state = {
+      ...base,
+      profiles: { ester: damagedProfile, sam: unchangedProfile },
+    };
+    const loaded = createStore(
+      memoryStorage({ [DEFAULT_KEY]: JSON.stringify(state) }),
+    ).load();
+
+    assert.equal(loaded.recovered, true, name);
+    assert.deepEqual(
+      loaded.state.profiles.ester,
+      { ...base.profiles.ester, placementSession: null },
+      name,
+    );
+    assert.deepEqual(
+      loaded.state.profiles.ester.placement,
+      base.profiles.ester.placement,
+      name,
+    );
+    assert.deepEqual(
+      loaded.state.profiles.ester.crowns,
+      base.profiles.ester.crowns,
+      name,
+    );
+    assert.deepEqual(
+      loaded.state.profiles.ester.progress,
+      base.profiles.ester.progress,
+      name,
+    );
+    assert.deepEqual(loaded.state.profiles.sam, unchangedProfile, name);
+  }
+});
+
 test("malformed state recovers without crashing", async () => {
   const { createInitialState, createStore } = await loadStorage();
-  const valid = completePersistedState();
+  const valid = completeVersionThreeState();
   const validProfile = valid.profiles.ester;
   const validTrack = validProfile.progress["a2-boat"].meaning;
   const validWordProgress = validProfile.progress["a2-boat"];
@@ -169,7 +383,7 @@ test("malformed state recovers without crashing", async () => {
     ["number", 1],
     ["string", "state"],
     ["boolean", true],
-    ["wrong version", { ...valid, version: 2 }],
+    ["wrong version", { ...valid, version: 4 }],
     ["missing version", { activeProfileId: null, profiles: {} }],
     ["null profiles", { ...valid, profiles: null }],
     ["array profiles", { ...valid, profiles: [] }],
