@@ -1,0 +1,2502 @@
+[
+  {
+    "gameWordId": "a2-boat",
+    "headwordDisplay": "boat",
+    "posRaw": "n",
+    "sourceStableId": "boat::n",
+    "sourcePage": 5,
+    "levelId": 1,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-lake",
+    "headwordDisplay": "lake",
+    "posRaw": "n",
+    "sourceStableId": "lake::n",
+    "sourcePage": 13,
+    "levelId": 1,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-home",
+    "headwordDisplay": "home",
+    "posRaw": "n & adv",
+    "sourceStableId": "home::n+adv",
+    "sourcePage": 12,
+    "levelId": 1,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bread",
+    "headwordDisplay": "bread",
+    "posRaw": "n",
+    "sourceStableId": "bread::n",
+    "sourcePage": 6,
+    "levelId": 1,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-fish",
+    "headwordDisplay": "fish",
+    "posRaw": "n & v",
+    "sourceStableId": "fish::n+v",
+    "sourcePage": 10,
+    "levelId": 1,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-book",
+    "headwordDisplay": "book",
+    "posRaw": "n & v",
+    "sourceStableId": "book::n+v",
+    "sourcePage": 5,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-box",
+    "headwordDisplay": "box",
+    "posRaw": "n",
+    "sourceStableId": "box::n",
+    "sourcePage": 6,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-boy",
+    "headwordDisplay": "boy",
+    "posRaw": "n",
+    "sourceStableId": "boy::n",
+    "sourcePage": 6,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-girl",
+    "headwordDisplay": "girl",
+    "posRaw": "n",
+    "sourceStableId": "girl::n",
+    "sourcePage": 11,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-man",
+    "headwordDisplay": "man",
+    "posRaw": "n",
+    "sourceStableId": "man::n",
+    "sourcePage": 14,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-woman",
+    "headwordDisplay": "woman",
+    "posRaw": "n",
+    "sourceStableId": "woman::n",
+    "sourcePage": 22,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-baby",
+    "headwordDisplay": "baby",
+    "posRaw": "n",
+    "sourceStableId": "baby::n",
+    "sourcePage": 5,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-mother",
+    "headwordDisplay": "mother",
+    "posRaw": "n",
+    "sourceStableId": "mother::n",
+    "sourcePage": 14,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-father",
+    "headwordDisplay": "father",
+    "posRaw": "n",
+    "sourceStableId": "father::n",
+    "sourcePage": 10,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-brother",
+    "headwordDisplay": "brother",
+    "posRaw": "n",
+    "sourceStableId": "brother::n",
+    "sourcePage": 6,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sister",
+    "headwordDisplay": "sister",
+    "posRaw": "n",
+    "sourceStableId": "sister::n",
+    "sourcePage": 19,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-chair",
+    "headwordDisplay": "chair",
+    "posRaw": "n",
+    "sourceStableId": "chair::n",
+    "sourcePage": 7,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-table",
+    "headwordDisplay": "table",
+    "posRaw": "n",
+    "sourceStableId": "table::n",
+    "sourcePage": 20,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-door",
+    "headwordDisplay": "door",
+    "posRaw": "n",
+    "sourceStableId": "door::n",
+    "sourcePage": 8,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-window",
+    "headwordDisplay": "window",
+    "posRaw": "n",
+    "sourceStableId": "window::n",
+    "sourcePage": 22,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-room",
+    "headwordDisplay": "room",
+    "posRaw": "n",
+    "sourceStableId": "room::n",
+    "sourcePage": 18,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-cup",
+    "headwordDisplay": "cup",
+    "posRaw": "n",
+    "sourceStableId": "cup::n",
+    "sourcePage": 8,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-plate",
+    "headwordDisplay": "plate",
+    "posRaw": "n",
+    "sourceStableId": "plate::n",
+    "sourcePage": 16,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-tree",
+    "headwordDisplay": "tree",
+    "posRaw": "n",
+    "sourceStableId": "tree::n",
+    "sourcePage": 21,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sun",
+    "headwordDisplay": "sun",
+    "posRaw": "n",
+    "sourceStableId": "sun::n",
+    "sourcePage": 20,
+    "levelId": 1,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sleep",
+    "headwordDisplay": "sleep",
+    "posRaw": "v",
+    "sourceStableId": "sleep::v",
+    "sourcePage": 19,
+    "levelId": 2,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-find",
+    "headwordDisplay": "find",
+    "posRaw": "v",
+    "sourceStableId": "find::v",
+    "sourcePage": 10,
+    "levelId": 2,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-share",
+    "headwordDisplay": "share",
+    "posRaw": "v",
+    "sourceStableId": "share::v",
+    "sourcePage": 18,
+    "levelId": 2,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-hungry",
+    "headwordDisplay": "hungry",
+    "posRaw": "adj",
+    "sourceStableId": "hungry::adj",
+    "sourcePage": 12,
+    "levelId": 2,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sheep",
+    "headwordDisplay": "sheep",
+    "posRaw": "n",
+    "sourceStableId": "sheep::n",
+    "sourcePage": 18,
+    "levelId": 2,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-eat",
+    "headwordDisplay": "eat",
+    "posRaw": "v",
+    "sourceStableId": "eat::v",
+    "sourcePage": 9,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-drink",
+    "headwordDisplay": "drink",
+    "posRaw": "n & v",
+    "sourceStableId": "drink::n+v",
+    "sourcePage": 9,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-walk",
+    "headwordDisplay": "walk",
+    "posRaw": "v & n",
+    "sourceStableId": "walk::v+n",
+    "sourcePage": 22,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-run",
+    "headwordDisplay": "run",
+    "posRaw": "v",
+    "sourceStableId": "run::v",
+    "sourcePage": 18,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sit",
+    "headwordDisplay": "sit",
+    "posRaw": "v",
+    "sourceStableId": "sit::v",
+    "sourcePage": 19,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-stand",
+    "headwordDisplay": "stand",
+    "posRaw": "v",
+    "sourceStableId": "stand::v",
+    "sourcePage": 20,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-look",
+    "headwordDisplay": "look",
+    "posRaw": "v",
+    "sourceStableId": "look::v",
+    "sourcePage": 14,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-see",
+    "headwordDisplay": "see",
+    "posRaw": "v",
+    "sourceStableId": "see::v",
+    "sourcePage": 18,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-hear",
+    "headwordDisplay": "hear",
+    "posRaw": "v",
+    "sourceStableId": "hear::v",
+    "sourcePage": 11,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-speak",
+    "headwordDisplay": "speak",
+    "posRaw": "v",
+    "sourceStableId": "speak::v",
+    "sourcePage": 19,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-say",
+    "headwordDisplay": "say",
+    "posRaw": "v",
+    "sourceStableId": "say::v",
+    "sourcePage": 18,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-come",
+    "headwordDisplay": "come",
+    "posRaw": "v",
+    "sourceStableId": "come::v",
+    "sourcePage": 7,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-go",
+    "headwordDisplay": "go",
+    "posRaw": "v",
+    "sourceStableId": "go::v",
+    "sourcePage": 11,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-give",
+    "headwordDisplay": "give",
+    "posRaw": "v",
+    "sourceStableId": "give::v",
+    "sourcePage": 11,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-take",
+    "headwordDisplay": "take",
+    "posRaw": "v",
+    "sourceStableId": "take::v",
+    "sourcePage": 20,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-open",
+    "headwordDisplay": "open",
+    "posRaw": "adj & v",
+    "sourceStableId": "open::adj+v",
+    "sourcePage": 15,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-close",
+    "headwordDisplay": "close",
+    "posRaw": "adj & v",
+    "sourceStableId": "close::adj+v",
+    "sourcePage": 7,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-wait",
+    "headwordDisplay": "wait",
+    "posRaw": "v",
+    "sourceStableId": "wait::v",
+    "sourcePage": 22,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-wash",
+    "headwordDisplay": "wash",
+    "posRaw": "v",
+    "sourceStableId": "wash::v",
+    "sourcePage": 22,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-work",
+    "headwordDisplay": "work",
+    "posRaw": "n & v",
+    "sourceStableId": "work::n+v",
+    "sourcePage": 23,
+    "levelId": 2,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-afraid",
+    "headwordDisplay": "afraid",
+    "posRaw": "adj",
+    "sourceStableId": "afraid::adj",
+    "sourcePage": 4,
+    "levelId": 3,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-lost",
+    "headwordDisplay": "lost",
+    "posRaw": "adj",
+    "sourceStableId": "lost::adj",
+    "sourcePage": 14,
+    "levelId": 3,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-family",
+    "headwordDisplay": "family",
+    "posRaw": "n",
+    "sourceStableId": "family::n",
+    "sourcePage": 10,
+    "levelId": 3,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-child",
+    "headwordDisplay": "child",
+    "posRaw": "n",
+    "sourceStableId": "child::n",
+    "sourcePage": 7,
+    "levelId": 3,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-friend",
+    "headwordDisplay": "friend",
+    "posRaw": "n",
+    "sourceStableId": "friend::n",
+    "sourcePage": 10,
+    "levelId": 3,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-happy",
+    "headwordDisplay": "happy",
+    "posRaw": "adj",
+    "sourceStableId": "happy::adj",
+    "sourcePage": 11,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sad",
+    "headwordDisplay": "sad",
+    "posRaw": "adj",
+    "sourceStableId": "sad::adj",
+    "sourcePage": 18,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-angry",
+    "headwordDisplay": "angry",
+    "posRaw": "adj",
+    "sourceStableId": "angry::adj",
+    "sourcePage": 4,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-tired",
+    "headwordDisplay": "tired",
+    "posRaw": "adj",
+    "sourceStableId": "tired::adj",
+    "sourcePage": 21,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-ill",
+    "headwordDisplay": "ill",
+    "posRaw": "adj",
+    "sourceStableId": "ill::adj",
+    "sourcePage": 12,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-well",
+    "headwordDisplay": "well",
+    "posRaw": "adv & adj",
+    "sourceStableId": "well::adv+adj",
+    "sourcePage": 22,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-young",
+    "headwordDisplay": "young",
+    "posRaw": "adj",
+    "sourceStableId": "young::adj",
+    "sourcePage": 23,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-old",
+    "headwordDisplay": "old",
+    "posRaw": "adj",
+    "sourceStableId": "old::adj",
+    "sourcePage": 15,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-parent",
+    "headwordDisplay": "parent",
+    "posRaw": "n",
+    "sourceStableId": "parent::n",
+    "sourcePage": 16,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-son",
+    "headwordDisplay": "son",
+    "posRaw": "n",
+    "sourceStableId": "son::n",
+    "sourcePage": 19,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-daughter",
+    "headwordDisplay": "daughter",
+    "posRaw": "n",
+    "sourceStableId": "daughter::n",
+    "sourcePage": 8,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-husband",
+    "headwordDisplay": "husband",
+    "posRaw": "n",
+    "sourceStableId": "husband::n",
+    "sourcePage": 12,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-wife",
+    "headwordDisplay": "wife",
+    "posRaw": "n",
+    "sourceStableId": "wife::n",
+    "sourcePage": 22,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-people",
+    "headwordDisplay": "people",
+    "posRaw": "n pl",
+    "sourceStableId": "people::n-pl",
+    "sourcePage": 16,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-person",
+    "headwordDisplay": "person",
+    "posRaw": "n",
+    "sourceStableId": "person::n",
+    "sourcePage": 16,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-love",
+    "headwordDisplay": "love",
+    "posRaw": "n & v",
+    "sourceStableId": "love::n+v",
+    "sourcePage": 14,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-face",
+    "headwordDisplay": "face",
+    "posRaw": "n",
+    "sourceStableId": "face::n",
+    "sourcePage": 9,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-cry",
+    "headwordDisplay": "cry",
+    "posRaw": "v",
+    "sourceStableId": "cry::v",
+    "sourcePage": 8,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-laugh",
+    "headwordDisplay": "laugh",
+    "posRaw": "v",
+    "sourceStableId": "laugh::v",
+    "sourcePage": 13,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-together",
+    "headwordDisplay": "together",
+    "posRaw": "adv",
+    "sourceStableId": "together::adv",
+    "sourcePage": 21,
+    "levelId": 3,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-house",
+    "headwordDisplay": "house",
+    "posRaw": "n",
+    "sourceStableId": "house::n",
+    "sourcePage": 12,
+    "levelId": 4,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-road",
+    "headwordDisplay": "road",
+    "posRaw": "n",
+    "sourceStableId": "road::n",
+    "sourcePage": 18,
+    "levelId": 4,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-water",
+    "headwordDisplay": "water",
+    "posRaw": "n",
+    "sourceStableId": "water::n",
+    "sourcePage": 22,
+    "levelId": 4,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-food",
+    "headwordDisplay": "food",
+    "posRaw": "n",
+    "sourceStableId": "food::n",
+    "sourcePage": 10,
+    "levelId": 4,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-money",
+    "headwordDisplay": "money",
+    "posRaw": "n",
+    "sourceStableId": "money::n",
+    "sourcePage": 14,
+    "levelId": 4,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-school",
+    "headwordDisplay": "school",
+    "posRaw": "n",
+    "sourceStableId": "school::n",
+    "sourcePage": 18,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-shop",
+    "headwordDisplay": "shop",
+    "posRaw": "n & v",
+    "sourceStableId": "shop::n+v",
+    "sourcePage": 19,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-market",
+    "headwordDisplay": "market",
+    "posRaw": "n",
+    "sourceStableId": "market::n",
+    "sourcePage": 14,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-hospital",
+    "headwordDisplay": "hospital",
+    "posRaw": "n",
+    "sourceStableId": "hospital::n",
+    "sourcePage": 12,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-town",
+    "headwordDisplay": "town",
+    "posRaw": "n",
+    "sourceStableId": "town::n",
+    "sourcePage": 21,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-city",
+    "headwordDisplay": "city",
+    "posRaw": "n",
+    "sourceStableId": "city::n",
+    "sourcePage": 7,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-country",
+    "headwordDisplay": "country",
+    "posRaw": "n",
+    "sourceStableId": "country::n",
+    "sourcePage": 7,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-street",
+    "headwordDisplay": "street",
+    "posRaw": "n",
+    "sourceStableId": "street::n",
+    "sourcePage": 20,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-garden",
+    "headwordDisplay": "garden",
+    "posRaw": "n",
+    "sourceStableId": "garden::n",
+    "sourcePage": 11,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-farm",
+    "headwordDisplay": "farm",
+    "posRaw": "n",
+    "sourceStableId": "farm::n",
+    "sourcePage": 10,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-field",
+    "headwordDisplay": "field",
+    "posRaw": "n",
+    "sourceStableId": "field::n",
+    "sourcePage": 10,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-river",
+    "headwordDisplay": "river",
+    "posRaw": "n",
+    "sourceStableId": "river::n",
+    "sourcePage": 18,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sea",
+    "headwordDisplay": "sea",
+    "posRaw": "n",
+    "sourceStableId": "sea::n",
+    "sourcePage": 18,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-mountain",
+    "headwordDisplay": "mountain",
+    "posRaw": "n",
+    "sourceStableId": "mountain::n",
+    "sourcePage": 14,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bridge",
+    "headwordDisplay": "bridge",
+    "posRaw": "n",
+    "sourceStableId": "bridge::n",
+    "sourcePage": 6,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bed",
+    "headwordDisplay": "bed",
+    "posRaw": "n",
+    "sourceStableId": "bed::n",
+    "sourcePage": 5,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-clothes",
+    "headwordDisplay": "clothes",
+    "posRaw": "n pl",
+    "sourceStableId": "clothes::n-pl",
+    "sourcePage": 7,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-day",
+    "headwordDisplay": "day",
+    "posRaw": "n",
+    "sourceStableId": "day::n",
+    "sourcePage": 8,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-night",
+    "headwordDisplay": "night",
+    "posRaw": "n",
+    "sourceStableId": "night::n",
+    "sourcePage": 15,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-world",
+    "headwordDisplay": "world",
+    "posRaw": "n",
+    "sourceStableId": "world::n",
+    "sourcePage": 23,
+    "levelId": 4,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-help",
+    "headwordDisplay": "help",
+    "posRaw": "v & n",
+    "sourceStableId": "help::v+n",
+    "sourcePage": 12,
+    "levelId": 5,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-follow",
+    "headwordDisplay": "follow",
+    "posRaw": "v",
+    "sourceStableId": "follow::v",
+    "sourcePage": 10,
+    "levelId": 5,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-listen",
+    "headwordDisplay": "listen (to)",
+    "posRaw": "v",
+    "sourceStableId": "listen (to)::v",
+    "sourcePage": 13,
+    "levelId": 5,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-answer",
+    "headwordDisplay": "answer",
+    "posRaw": "n & v",
+    "sourceStableId": "answer::n+v",
+    "sourcePage": 4,
+    "levelId": 5,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-ask",
+    "headwordDisplay": "ask",
+    "posRaw": "v",
+    "sourceStableId": "ask::v",
+    "sourcePage": 4,
+    "levelId": 5,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-call",
+    "headwordDisplay": "call",
+    "posRaw": "n & v",
+    "sourceStableId": "call::n+v",
+    "sourcePage": 6,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-tell",
+    "headwordDisplay": "tell",
+    "posRaw": "v",
+    "sourceStableId": "tell::v",
+    "sourcePage": 21,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-talk",
+    "headwordDisplay": "talk",
+    "posRaw": "n & v",
+    "sourceStableId": "talk::n+v",
+    "sourcePage": 20,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-read",
+    "headwordDisplay": "read",
+    "posRaw": "v",
+    "sourceStableId": "read::v",
+    "sourcePage": 17,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-write",
+    "headwordDisplay": "write",
+    "posRaw": "v",
+    "sourceStableId": "write::v",
+    "sourcePage": 23,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-show",
+    "headwordDisplay": "show",
+    "posRaw": "v & n",
+    "sourceStableId": "show::v+n",
+    "sourcePage": 19,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-learn",
+    "headwordDisplay": "learn",
+    "posRaw": "v",
+    "sourceStableId": "learn::v",
+    "sourcePage": 13,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-teach",
+    "headwordDisplay": "teach",
+    "posRaw": "v",
+    "sourceStableId": "teach::v",
+    "sourcePage": 20,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-understand",
+    "headwordDisplay": "understand",
+    "posRaw": "v",
+    "sourceStableId": "understand::v",
+    "sourcePage": 22,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-know",
+    "headwordDisplay": "know",
+    "posRaw": "v",
+    "sourceStableId": "know::v",
+    "sourcePage": 13,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-think",
+    "headwordDisplay": "think",
+    "posRaw": "v",
+    "sourceStableId": "think::v",
+    "sourcePage": 21,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-mean",
+    "headwordDisplay": "mean",
+    "posRaw": "v",
+    "sourceStableId": "mean::v",
+    "sourcePage": 14,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-need",
+    "headwordDisplay": "need",
+    "posRaw": "v",
+    "sourceStableId": "need::v",
+    "sourcePage": 15,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-want",
+    "headwordDisplay": "want",
+    "posRaw": "v",
+    "sourceStableId": "want::v",
+    "sourcePage": 22,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-thank",
+    "headwordDisplay": "thank",
+    "posRaw": "v",
+    "sourceStableId": "thank::v",
+    "sourcePage": 21,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-welcome",
+    "headwordDisplay": "welcome",
+    "posRaw": "adj & exclam",
+    "sourceStableId": "welcome::adj+exclam",
+    "sourcePage": 22,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-begin",
+    "headwordDisplay": "begin",
+    "posRaw": "v",
+    "sourceStableId": "begin::v",
+    "sourcePage": 5,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-stop",
+    "headwordDisplay": "stop",
+    "posRaw": "n & v",
+    "sourceStableId": "stop::n+v",
+    "sourcePage": 20,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-try",
+    "headwordDisplay": "try",
+    "posRaw": "v",
+    "sourceStableId": "try::v",
+    "sourcePage": 21,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-use",
+    "headwordDisplay": "use",
+    "posRaw": "v",
+    "sourceStableId": "use::v",
+    "sourcePage": 22,
+    "levelId": 5,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-believe",
+    "headwordDisplay": "believe",
+    "posRaw": "v",
+    "sourceStableId": "believe::v",
+    "sourcePage": 5,
+    "levelId": 6,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-choose",
+    "headwordDisplay": "choose",
+    "posRaw": "v",
+    "sourceStableId": "choose::v",
+    "sourcePage": 7,
+    "levelId": 6,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-carry",
+    "headwordDisplay": "carry",
+    "posRaw": "v",
+    "sourceStableId": "carry::v",
+    "sourcePage": 6,
+    "levelId": 6,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-remember",
+    "headwordDisplay": "remember",
+    "posRaw": "v",
+    "sourceStableId": "remember::v",
+    "sourcePage": 18,
+    "levelId": 6,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-return",
+    "headwordDisplay": "return",
+    "posRaw": "n & v",
+    "sourceStableId": "return::n+v",
+    "sourcePage": 18,
+    "levelId": 6,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-start",
+    "headwordDisplay": "start",
+    "posRaw": "v",
+    "sourceStableId": "start::v",
+    "sourcePage": 20,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-finish",
+    "headwordDisplay": "finish",
+    "posRaw": "v",
+    "sourceStableId": "finish::v",
+    "sourcePage": 10,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-change",
+    "headwordDisplay": "change",
+    "posRaw": "v & n",
+    "sourceStableId": "change::v+n",
+    "sourcePage": 7,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-move",
+    "headwordDisplay": "move",
+    "posRaw": "v",
+    "sourceStableId": "move::v",
+    "sourcePage": 15,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-build",
+    "headwordDisplay": "build",
+    "posRaw": "v",
+    "sourceStableId": "build::v",
+    "sourcePage": 6,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bring",
+    "headwordDisplay": "bring",
+    "posRaw": "v",
+    "sourceStableId": "bring::v",
+    "sourcePage": 6,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-send",
+    "headwordDisplay": "send",
+    "posRaw": "v",
+    "sourceStableId": "send::v",
+    "sourcePage": 18,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-receive",
+    "headwordDisplay": "receive",
+    "posRaw": "v",
+    "sourceStableId": "receive::v",
+    "sourcePage": 17,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-buy",
+    "headwordDisplay": "buy",
+    "posRaw": "v",
+    "sourceStableId": "buy::v",
+    "sourcePage": 6,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sell",
+    "headwordDisplay": "sell",
+    "posRaw": "v",
+    "sourceStableId": "sell::v",
+    "sourcePage": 18,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-pay",
+    "headwordDisplay": "pay",
+    "posRaw": "v",
+    "sourceStableId": "pay::v",
+    "sourcePage": 16,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-make",
+    "headwordDisplay": "make",
+    "posRaw": "v",
+    "sourceStableId": "make::v",
+    "sourcePage": 14,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-put",
+    "headwordDisplay": "put",
+    "posRaw": "v",
+    "sourceStableId": "put::v",
+    "sourcePage": 17,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-keep",
+    "headwordDisplay": "keep",
+    "posRaw": "v",
+    "sourceStableId": "keep::v",
+    "sourcePage": 13,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-hold",
+    "headwordDisplay": "hold",
+    "posRaw": "v",
+    "sourceStableId": "hold::v",
+    "sourcePage": 12,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-travel",
+    "headwordDisplay": "travel",
+    "posRaw": "v",
+    "sourceStableId": "travel::v",
+    "sourcePage": 21,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-visit",
+    "headwordDisplay": "visit",
+    "posRaw": "v",
+    "sourceStableId": "visit::v",
+    "sourcePage": 22,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-join",
+    "headwordDisplay": "join",
+    "posRaw": "v",
+    "sourceStableId": "join::v",
+    "sourcePage": 12,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-happen",
+    "headwordDisplay": "happen",
+    "posRaw": "v",
+    "sourceStableId": "happen::v",
+    "sourcePage": 11,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-plan",
+    "headwordDisplay": "plan",
+    "posRaw": "n & v",
+    "sourceStableId": "plan::n+v",
+    "sourcePage": 16,
+    "levelId": 6,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-strong",
+    "headwordDisplay": "strong",
+    "posRaw": "adj",
+    "sourceStableId": "strong::adj",
+    "sourcePage": 20,
+    "levelId": 7,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-safe",
+    "headwordDisplay": "safe",
+    "posRaw": "adj",
+    "sourceStableId": "safe::adj",
+    "sourcePage": 18,
+    "levelId": 7,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-kind",
+    "headwordDisplay": "kind",
+    "posRaw": "adj & n",
+    "sourceStableId": "kind::adj+n",
+    "sourcePage": 13,
+    "levelId": 7,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-ready",
+    "headwordDisplay": "ready",
+    "posRaw": "adj",
+    "sourceStableId": "ready::adj",
+    "sourcePage": 17,
+    "levelId": 7,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-important",
+    "headwordDisplay": "important",
+    "posRaw": "adj",
+    "sourceStableId": "important::adj",
+    "sourcePage": 12,
+    "levelId": 7,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-good",
+    "headwordDisplay": "good",
+    "posRaw": "adj",
+    "sourceStableId": "good::adj",
+    "sourcePage": 11,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bad",
+    "headwordDisplay": "bad",
+    "posRaw": "adj",
+    "sourceStableId": "bad::adj",
+    "sourcePage": 5,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-careful",
+    "headwordDisplay": "careful",
+    "posRaw": "adj",
+    "sourceStableId": "careful::adj",
+    "sourcePage": 6,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-helpful",
+    "headwordDisplay": "helpful",
+    "posRaw": "adj",
+    "sourceStableId": "helpful::adj",
+    "sourcePage": 12,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-friendly",
+    "headwordDisplay": "friendly",
+    "posRaw": "adj",
+    "sourceStableId": "friendly::adj",
+    "sourcePage": 10,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-polite",
+    "headwordDisplay": "polite",
+    "posRaw": "adj",
+    "sourceStableId": "polite::adj",
+    "sourcePage": 17,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-clever",
+    "headwordDisplay": "clever",
+    "posRaw": "adj",
+    "sourceStableId": "clever::adj",
+    "sourcePage": 7,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-easy",
+    "headwordDisplay": "easy",
+    "posRaw": "adj",
+    "sourceStableId": "easy::adj",
+    "sourcePage": 9,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-difficult",
+    "headwordDisplay": "difficult",
+    "posRaw": "adj",
+    "sourceStableId": "difficult::adj",
+    "sourcePage": 8,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-right",
+    "headwordDisplay": "right",
+    "posRaw": "n, adj & adv",
+    "sourceStableId": "right::n+adj+adv",
+    "sourcePage": 18,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-wrong",
+    "headwordDisplay": "wrong",
+    "posRaw": "adj",
+    "sourceStableId": "wrong::adj",
+    "sourcePage": 23,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-free",
+    "headwordDisplay": "free",
+    "posRaw": "adj & adv",
+    "sourceStableId": "free::adj+adv",
+    "sourcePage": 10,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-busy",
+    "headwordDisplay": "busy",
+    "posRaw": "adj",
+    "sourceStableId": "busy::adj",
+    "sourcePage": 6,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-early",
+    "headwordDisplay": "early",
+    "posRaw": "adj & adv",
+    "sourceStableId": "early::adj+adv",
+    "sourcePage": 9,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-late",
+    "headwordDisplay": "late",
+    "posRaw": "adv & adj",
+    "sourceStableId": "late::adv+adj",
+    "sourcePage": 13,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-quick",
+    "headwordDisplay": "quick",
+    "posRaw": "adj",
+    "sourceStableId": "quick::adj",
+    "sourcePage": 17,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-slow",
+    "headwordDisplay": "slow",
+    "posRaw": "adj",
+    "sourceStableId": "slow::adj",
+    "sourcePage": 19,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-different",
+    "headwordDisplay": "different",
+    "posRaw": "adj",
+    "sourceStableId": "different::adj",
+    "sourcePage": 8,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-same",
+    "headwordDisplay": "same",
+    "posRaw": "adj & pron",
+    "sourceStableId": "same::adj+pron",
+    "sourcePage": 18,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-special",
+    "headwordDisplay": "special",
+    "posRaw": "adj",
+    "sourceStableId": "special::adj",
+    "sourcePage": 19,
+    "levelId": 7,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-journey",
+    "headwordDisplay": "journey",
+    "posRaw": "n",
+    "sourceStableId": "journey::n",
+    "sourcePage": 12,
+    "levelId": 8,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-village",
+    "headwordDisplay": "village",
+    "posRaw": "n",
+    "sourceStableId": "village::n",
+    "sourcePage": 22,
+    "levelId": 8,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-arrive",
+    "headwordDisplay": "arrive",
+    "posRaw": "v",
+    "sourceStableId": "arrive::v",
+    "sourcePage": 4,
+    "levelId": 8,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-leave",
+    "headwordDisplay": "leave",
+    "posRaw": "v",
+    "sourceStableId": "leave::v",
+    "sourcePage": 13,
+    "levelId": 8,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-decide",
+    "headwordDisplay": "decide",
+    "posRaw": "v",
+    "sourceStableId": "decide::v",
+    "sourcePage": 8,
+    "levelId": 8,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-trip",
+    "headwordDisplay": "trip",
+    "posRaw": "n",
+    "sourceStableId": "trip::n",
+    "sourcePage": 21,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-holiday",
+    "headwordDisplay": "holiday",
+    "posRaw": "n",
+    "sourceStableId": "holiday::n",
+    "sourcePage": 12,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-map",
+    "headwordDisplay": "map",
+    "posRaw": "n",
+    "sourceStableId": "map::n",
+    "sourcePage": 14,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-train",
+    "headwordDisplay": "train",
+    "posRaw": "n",
+    "sourceStableId": "train::n",
+    "sourcePage": 21,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bus",
+    "headwordDisplay": "bus",
+    "posRaw": "n",
+    "sourceStableId": "bus::n",
+    "sourcePage": 6,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-car",
+    "headwordDisplay": "car",
+    "posRaw": "n",
+    "sourceStableId": "car::n",
+    "sourcePage": 6,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-ship",
+    "headwordDisplay": "ship",
+    "posRaw": "n",
+    "sourceStableId": "ship::n",
+    "sourcePage": 19,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-plane",
+    "headwordDisplay": "plane",
+    "posRaw": "n",
+    "sourceStableId": "plane::n",
+    "sourcePage": 16,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-station",
+    "headwordDisplay": "station",
+    "posRaw": "n",
+    "sourceStableId": "station::n",
+    "sourcePage": 20,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-airport",
+    "headwordDisplay": "airport",
+    "posRaw": "n",
+    "sourceStableId": "airport::n",
+    "sourcePage": 4,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-ticket",
+    "headwordDisplay": "ticket",
+    "posRaw": "n",
+    "sourceStableId": "ticket::n",
+    "sourcePage": 21,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-hotel",
+    "headwordDisplay": "hotel",
+    "posRaw": "n",
+    "sourceStableId": "hotel::n",
+    "sourcePage": 12,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-place",
+    "headwordDisplay": "place",
+    "posRaw": "n",
+    "sourceStableId": "place::n",
+    "sourcePage": 16,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-way",
+    "headwordDisplay": "way",
+    "posRaw": "n",
+    "sourceStableId": "way::n",
+    "sourcePage": 22,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-far",
+    "headwordDisplay": "far",
+    "posRaw": "adv",
+    "sourceStableId": "far::adv",
+    "sourcePage": 10,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-near",
+    "headwordDisplay": "near",
+    "posRaw": "adv & prep",
+    "sourceStableId": "near::adv+prep",
+    "sourcePage": 15,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-before",
+    "headwordDisplay": "before",
+    "posRaw": "adv, conj & prep",
+    "sourceStableId": "before::adv+conj+prep",
+    "sourcePage": 5,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-after",
+    "headwordDisplay": "after",
+    "posRaw": "adv & prep",
+    "sourceStableId": "after::adv+prep",
+    "sourcePage": 4,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-during",
+    "headwordDisplay": "during",
+    "posRaw": "prep",
+    "sourceStableId": "during::prep",
+    "sourcePage": 9,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-soon",
+    "headwordDisplay": "soon",
+    "posRaw": "adv",
+    "sourceStableId": "soon::adv",
+    "sourcePage": 19,
+    "levelId": 8,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-message",
+    "headwordDisplay": "message",
+    "posRaw": "n, v",
+    "sourceStableId": "message::n+v",
+    "sourcePage": 14,
+    "levelId": 9,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-hope",
+    "headwordDisplay": "hope",
+    "posRaw": "v",
+    "sourceStableId": "hope::v",
+    "sourcePage": 12,
+    "levelId": 9,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-look-after",
+    "headwordDisplay": "look after",
+    "posRaw": "phr v",
+    "sourceStableId": "look after::phr-v",
+    "sourcePage": 14,
+    "levelId": 9,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sorry",
+    "headwordDisplay": "sorry",
+    "posRaw": "adj",
+    "sourceStableId": "sorry::adj",
+    "sourcePage": 19,
+    "levelId": 9,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-true",
+    "headwordDisplay": "true",
+    "posRaw": "adj",
+    "sourceStableId": "true::adj",
+    "sourcePage": 21,
+    "levelId": 9,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-word",
+    "headwordDisplay": "word",
+    "posRaw": "n",
+    "sourceStableId": "word::n",
+    "sourcePage": 23,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-name",
+    "headwordDisplay": "name",
+    "posRaw": "n",
+    "sourceStableId": "name::n",
+    "sourcePage": 15,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-question",
+    "headwordDisplay": "question",
+    "posRaw": "n",
+    "sourceStableId": "question::n",
+    "sourcePage": 17,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-idea",
+    "headwordDisplay": "idea",
+    "posRaw": "n",
+    "sourceStableId": "idea::n",
+    "sourcePage": 12,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-story",
+    "headwordDisplay": "story",
+    "posRaw": "n",
+    "sourceStableId": "story::n",
+    "sourcePage": 20,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-news",
+    "headwordDisplay": "news",
+    "posRaw": "n",
+    "sourceStableId": "news::n",
+    "sourcePage": 15,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-letter",
+    "headwordDisplay": "letter",
+    "posRaw": "n",
+    "sourceStableId": "letter::n",
+    "sourcePage": 13,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-picture",
+    "headwordDisplay": "picture",
+    "posRaw": "n",
+    "sourceStableId": "picture::n",
+    "sourcePage": 16,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-reason",
+    "headwordDisplay": "reason",
+    "posRaw": "n",
+    "sourceStableId": "reason::n",
+    "sourcePage": 17,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-problem",
+    "headwordDisplay": "problem",
+    "posRaw": "n",
+    "sourceStableId": "problem::n",
+    "sourcePage": 17,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-information",
+    "headwordDisplay": "information",
+    "posRaw": "n",
+    "sourceStableId": "information::n",
+    "sourcePage": 12,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-language",
+    "headwordDisplay": "language",
+    "posRaw": "n",
+    "sourceStableId": "language::n",
+    "sourcePage": 13,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-sentence",
+    "headwordDisplay": "sentence",
+    "posRaw": "n",
+    "sourceStableId": "sentence::n",
+    "sourcePage": 18,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-fact",
+    "headwordDisplay": "fact",
+    "posRaw": "n",
+    "sourceStableId": "fact::n",
+    "sourcePage": 9,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-note",
+    "headwordDisplay": "note",
+    "posRaw": "n & v",
+    "sourceStableId": "note::n+v",
+    "sourcePage": 15,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-mistake",
+    "headwordDisplay": "mistake",
+    "posRaw": "n",
+    "sourceStableId": "mistake::n",
+    "sourcePage": 14,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-advice",
+    "headwordDisplay": "advice",
+    "posRaw": "n",
+    "sourceStableId": "advice::n",
+    "sourcePage": 4,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-example",
+    "headwordDisplay": "example",
+    "posRaw": "n",
+    "sourceStableId": "example::n",
+    "sourcePage": 9,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-opinion",
+    "headwordDisplay": "opinion",
+    "posRaw": "n",
+    "sourceStableId": "opinion::n",
+    "sourcePage": 15,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-save",
+    "headwordDisplay": "save",
+    "posRaw": "v",
+    "sourceStableId": "save::v",
+    "sourcePage": 18,
+    "levelId": 9,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-dangerous",
+    "headwordDisplay": "dangerous",
+    "posRaw": "adj",
+    "sourceStableId": "dangerous::adj",
+    "sourcePage": 8,
+    "levelId": 10,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-surprised",
+    "headwordDisplay": "surprised",
+    "posRaw": "adj",
+    "sourceStableId": "surprised::adj",
+    "sourcePage": 20,
+    "levelId": 10,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-worried",
+    "headwordDisplay": "worried",
+    "posRaw": "adj",
+    "sourceStableId": "worried::adj",
+    "sourcePage": 23,
+    "levelId": 10,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-wonderful",
+    "headwordDisplay": "wonderful",
+    "posRaw": "adj",
+    "sourceStableId": "wonderful::adj",
+    "sourcePage": 22,
+    "levelId": 10,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-quiet",
+    "headwordDisplay": "quiet",
+    "posRaw": "adj",
+    "sourceStableId": "quiet::adj",
+    "sourcePage": 17,
+    "levelId": 10,
+    "placementRepresentative": true,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-excited",
+    "headwordDisplay": "excited",
+    "posRaw": "adj",
+    "sourceStableId": "excited::adj",
+    "sourcePage": 9,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-interested",
+    "headwordDisplay": "interested",
+    "posRaw": "adj",
+    "sourceStableId": "interested::adj",
+    "sourcePage": 12,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bored",
+    "headwordDisplay": "bored",
+    "posRaw": "adj",
+    "sourceStableId": "bored::adj",
+    "sourcePage": 5,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-nervous",
+    "headwordDisplay": "nervous",
+    "posRaw": "adj",
+    "sourceStableId": "nervous::adj",
+    "sourcePage": 15,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-strange",
+    "headwordDisplay": "strange",
+    "posRaw": "adj",
+    "sourceStableId": "strange::adj",
+    "sourcePage": 20,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-amazing",
+    "headwordDisplay": "amazing",
+    "posRaw": "adj",
+    "sourceStableId": "amazing::adj",
+    "sourcePage": 4,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-beautiful",
+    "headwordDisplay": "beautiful",
+    "posRaw": "adj",
+    "sourceStableId": "beautiful::adj",
+    "sourcePage": 5,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-possible",
+    "headwordDisplay": "possible",
+    "posRaw": "adj",
+    "sourceStableId": "possible::adj",
+    "sourcePage": 17,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-alone",
+    "headwordDisplay": "alone",
+    "posRaw": "adj & adv",
+    "sourceStableId": "alone::adj+adv",
+    "sourcePage": 4,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-terrible",
+    "headwordDisplay": "terrible",
+    "posRaw": "adj",
+    "sourceStableId": "terrible::adj",
+    "sourcePage": 21,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-lucky",
+    "headwordDisplay": "lucky",
+    "posRaw": "adj",
+    "sourceStableId": "lucky::adj",
+    "sourcePage": 14,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-upset",
+    "headwordDisplay": "upset",
+    "posRaw": "adj",
+    "sourceStableId": "upset::adj",
+    "sourcePage": 22,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-wild",
+    "headwordDisplay": "wild",
+    "posRaw": "adj",
+    "sourceStableId": "wild::adj",
+    "sourcePage": 22,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-dark",
+    "headwordDisplay": "dark",
+    "posRaw": "adj",
+    "sourceStableId": "dark::adj",
+    "sourcePage": 8,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-bright",
+    "headwordDisplay": "bright",
+    "posRaw": "adj – for colours",
+    "sourceStableId": "bright::adj",
+    "sourcePage": 6,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-deep",
+    "headwordDisplay": "deep",
+    "posRaw": "adj",
+    "sourceStableId": "deep::adj",
+    "sourcePage": 8,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-high",
+    "headwordDisplay": "high",
+    "posRaw": "adj",
+    "sourceStableId": "high::adj",
+    "sourcePage": 12,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-wide",
+    "headwordDisplay": "wide",
+    "posRaw": "adj",
+    "sourceStableId": "wide::adj",
+    "sourcePage": 22,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-heavy",
+    "headwordDisplay": "heavy",
+    "posRaw": "adj",
+    "sourceStableId": "heavy::adj",
+    "sourcePage": 12,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  },
+  {
+    "gameWordId": "a2-loud",
+    "headwordDisplay": "loud",
+    "posRaw": "adj",
+    "sourceStableId": "loud::adj",
+    "sourcePage": 14,
+    "levelId": 10,
+    "placementRepresentative": false,
+    "reviewStatus": "reviewed"
+  }
+]
