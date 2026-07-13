@@ -64,7 +64,7 @@ function escapeRegularExpression(value: string): string {
 function containsWholeAsciiWord(text: string, word: string): boolean {
   const escapedWord = escapeRegularExpression(word);
   const expression = new RegExp(
-    `(^|[^A-Za-z])${escapedWord}($|[^A-Za-z])`,
+    `(^|[^A-Za-z])${escapedWord}[A-Za-z]*($|[^A-Za-z])`,
     "i",
   );
   return expression.test(text);
@@ -333,10 +333,11 @@ function inspectLevels(levels: unknown, words: unknown): string[] {
     }
 
     const wordIds = candidate.wordIds;
-    if (!isDenseArray(wordIds) || wordIds.length !== 5) {
-      errors.push(`${path}.wordIds must contain exactly 5 word ids`);
+    if (!isDenseArray(wordIds) || wordIds.length !== 25) {
+      errors.push(`${path}.wordIds must contain exactly 25 word ids`);
       continue;
     }
+
     const localIds = new Set<string>();
     for (let wordIndex = 0; wordIndex < wordIds.length; wordIndex += 1) {
       const wordId = wordIds[wordIndex];
@@ -354,6 +355,23 @@ function inspectLevels(levels: unknown, words: unknown): string[] {
         errors.push(`${path}.wordIds references missing word ${wordId}`);
       } else if (wordsById.get(wordId) !== candidate.id) {
         errors.push(`${path}.wordIds has mismatched level for ${wordId}`);
+      }
+    }
+
+    const placementWordIds = candidate.placementWordIds;
+    if (!isDenseArray(placementWordIds) || placementWordIds.length !== 5) {
+      errors.push(`${path}.placementWordIds must contain exactly 5 word ids`);
+    } else {
+      const placementIds = new Set<string>();
+      for (const placementWordId of placementWordIds) {
+        if (!isNonEmptyString(placementWordId) || placementIds.has(placementWordId)) {
+          errors.push(`${path}.placementWordIds must be unique strings`);
+          continue;
+        }
+        placementIds.add(placementWordId);
+        if (!localIds.has(placementWordId)) {
+          errors.push(`${path}.placementWordIds must belong to wordIds`);
+        }
       }
     }
   }

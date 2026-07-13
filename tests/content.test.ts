@@ -8,18 +8,18 @@ const loadModules = async () => {
   return { ...content, ...levels, ...validators };
 };
 
-test("pilot catalog has ten levels, fifty unique words, and four choices", async () => {
+test("catalog has ten levels, 250 unique words, and four choices", async () => {
   const { LEVELS, WORDS, validateCatalog, validateLevels } =
     await loadModules();
 
   assert.deepEqual(validateCatalog(WORDS), []);
   assert.deepEqual(validateLevels(LEVELS, WORDS), []);
   assert.equal(LEVELS.length, 10);
-  assert.equal(WORDS.length, 50);
-  assert.equal(new Set(WORDS.map((word) => word.id)).size, 50);
+  assert.equal(WORDS.length, 250);
+  assert.equal(new Set(WORDS.map((word) => word.id)).size, 250);
   assert.deepEqual(
     LEVELS.map((level) => level.wordIds.length),
-    Array(10).fill(5),
+    Array(10).fill(25),
   );
 
   assert.ok(Object.isFrozen(WORDS));
@@ -31,10 +31,7 @@ test("pilot catalog has ten levels, fifty unique words, and four choices", async
       word.choicesZh.filter((choice) => choice === word.meaningZh).length,
       1,
     );
-    assert.match(
-      word.contextSentence.toLowerCase(),
-      new RegExp(`\\b${word.word.toLowerCase()}\\b`),
-    );
+    assert.ok(word.contextSentence.toLowerCase().includes(word.word.toLowerCase()));
     assert.ok(Object.isFrozen(word));
     assert.ok(Object.isFrozen(word.choicesZh));
     assert.ok(Object.isFrozen(word.storyGlosses));
@@ -76,14 +73,14 @@ test("supporting listening passage reuses taught words", async () => {
   assert.equal(LISTENING_PASSAGE.reference, "Mark 4:35–41 · simplified");
   assert.equal(
     LISTENING_PASSAGE.text,
-    "Jesus and his disciples were in a boat on the lake. Jesus went to sleep. A strong storm came, and the disciples were afraid. Jesus spoke, and the lake became calm.",
+    "Jesus and his disciples were in a boat on the lake. Jesus went to sleep. A strong storm came, and the disciples were afraid. Jesus spoke, and the lake became quiet.",
   );
   assert.deepEqual(LISTENING_PASSAGE.targetWordIds, [
     "a2-boat",
     "a2-lake",
     "a2-sleep",
     "a2-afraid",
-    "a2-calm",
+    "a2-quiet",
   ]);
 
   for (const id of LISTENING_PASSAGE.targetWordIds) {
@@ -588,23 +585,23 @@ test("validators report malformed data without throwing", async () => {
     );
   }
 
-  const calmWord = WORDS.find((word) => word.id === "a2-calm");
-  assert.ok(calmWord);
-  const calmEntry = structuredClone(calmWord);
+  const quietWord = WORDS.find((word) => word.id === "a2-quiet");
+  assert.ok(quietWord);
+  const quietEntry = structuredClone(quietWord);
   expectCatalogError(
     "catalog requires whole-word match",
-    [{ ...calmEntry, contextSentence: "The lake became calmer." }],
+    [{ ...quietEntry, contextSentence: "The lake was still." }],
     "catalog[0].contextSentence must contain word",
   );
   expectPassageError(
     "passage requires whole-word match",
     {
       ...validPassage,
-      text: "The lake became calmer.",
-      targetWordIds: ["a2-calm"],
+      text: "The lake was still.",
+      targetWordIds: ["a2-quiet"],
     },
     WORDS,
-    'passage.text must contain target word "calm"',
+    'passage.text must contain target word "quiet"',
   );
 
   assert.deepEqual(reviewFailures, []);

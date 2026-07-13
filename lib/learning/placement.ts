@@ -138,11 +138,13 @@ export function buildPlacementWordIds(
     if (
       !level ||
       level.id !== index + 1 ||
-      !hasOwnValidArrayEntries(level.wordIds, 5, isCanonicalString)
+      !hasOwnValidArrayEntries(level.wordIds, 25, isCanonicalString) ||
+      !hasOwnValidArrayEntries(level.placementWordIds, 5, isCanonicalString) ||
+      !level.placementWordIds.every((wordId: string) => level.wordIds.includes(wordId))
     ) {
       throw new Error("INVALID_PLACEMENT_LEVELS");
     }
-    wordIds.push(...level.wordIds);
+    wordIds.push(...level.placementWordIds);
   }
   if (new Set(wordIds).size !== 50) {
     throw new Error("INVALID_PLACEMENT_LEVELS");

@@ -34,8 +34,8 @@ test("placement uses all fifty words once and scores each level", async () => {
   const ids = buildPlacementWordIds(LEVELS);
   assert.equal(ids.length, 50);
   assert.equal(new Set(ids).size, 50);
-  assert.deepEqual(ids.slice(0, 5), LEVELS[0].wordIds);
-  assert.deepEqual(ids.slice(45), LEVELS[9].wordIds);
+  assert.deepEqual(ids.slice(0, 5), LEVELS[0].placementWordIds);
+  assert.deepEqual(ids.slice(45), LEVELS[9].placementWordIds);
   assert.ok(Object.isFrozen(ids));
 
   let session: PlacementSession = startPlacement(LEVELS);
