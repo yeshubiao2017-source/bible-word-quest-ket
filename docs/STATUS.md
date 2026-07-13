@@ -2,12 +2,14 @@
 
 更新时间：2026-07-13
 
-## 2026-07-13｜Sites 私有测试发布候选已完成本地构建验收
+## 2026-07-13｜Sites 私有测试版已发布并通过用户测试
 
 - 候选分支 `codex/sites-private-test` 已将运行时从普通 Next server 构建适配为 vinext/Cloudflare Worker 构建；学习题、题库、儿童档案和 `localStorage` key `bible-vocabulary-state` 均未改变，未加入账号、D1/R2 或服务器端进度。
 - 新增 `.openai/hosting.json`、`vite.config.ts`、`config/sites-vite-plugin.ts` 与 `worker/index.ts`；`pixi run npm run build` 已生成 `dist/server/index.js` 和 `dist/.openai/hosting.json`。
 - 本地生产运行时 `http://localhost:3004/` 已完成真实浏览器验证：创建临时档案“站点验证”，第 1 题 `boat` 选择“船”即显示正确反馈；点击“继续”并刷新后首页显示“继续测评 · 已完成 1 / 50 题”，控制台无 error/warn。
-- 新 Sites 域名与 `localhost` 是不同 origin，因此首次上线不会继承本机已有进度；同一线上域名内的学习进度仍只保存在该浏览器本机。私有 Sites 项目已创建，尚待提交、保存版本并完成线上复验。
+- 已将源码提交 `439304d` 保存为私有 Sites Version 1 并成功发布；用户已完成当前线上版本的实际测试，作为下一轮改动前的冻结基线。
+- 私有站点只允许创建者访问；新 Sites 域名与 `localhost` 是不同 origin，因此首次上线不会继承本机已有进度；同一线上域名内的学习进度仍只保存在该浏览器本机。
+- 下一项需求已单独移交：题目出现时自动依次朗读简化经文与目标单词，并为超出 KET 核心范围的情境词显示中文提示；详见 `docs/handoffs/2026-07-13-sites-v1-before-autoread.md`。本轮冻结版本不直接改动该行为。
 
 ## 2026-07-13｜250词版本已本地合并，正式地址完成最小浏览器验收
 
