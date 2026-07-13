@@ -93,11 +93,11 @@ export function isPlacementSessionCompatible(
   session: unknown,
   expectedWordIds: readonly string[],
 ): boolean {
-  const parsed = parsePlacementSession(session);
-  if (parsed === null) return false;
   if (!isValidWordIds(expectedWordIds)) {
     throw new Error("INVALID_PLACEMENT_WORD_IDS");
   }
+  const parsed = parsePlacementSession(session);
+  if (parsed === null) return false;
   return parsed.wordIds.every(
     (wordId, index) => wordId === expectedWordIds[index],
   );

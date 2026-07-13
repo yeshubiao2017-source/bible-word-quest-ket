@@ -202,6 +202,15 @@ test("placement session compatibility rejects malformed expected word ids", asyn
   }
 });
 
+test("placement session compatibility validates expected word ids first", async () => {
+  const { isPlacementSessionCompatible } = await loadPlacement();
+
+  assert.throws(
+    () => isPlacementSessionCompatible(null, []),
+    hasMessage("INVALID_PLACEMENT_WORD_IDS"),
+  );
+});
+
 test("placement rejects malformed runtime state", async () => {
   const {
     LEVELS,
