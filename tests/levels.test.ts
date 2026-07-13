@@ -21,6 +21,7 @@ function profileWithMeaningProgress(
     createdAt: "2026-07-11T12:00:00Z",
     diagnostics: { meaning: null, phonics: null },
     placement: null,
+    placementSession: null,
     unlockedThrough: 1,
     crowns: [],
     progress: Object.fromEntries(

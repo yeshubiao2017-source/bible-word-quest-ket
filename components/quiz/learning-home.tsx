@@ -10,6 +10,7 @@ export type LearningHomeProps = Readonly<{
   profile: ChildProfile;
   onOpenLevel(levelId: number): void;
   onStartChallenge(levelId: number): void;
+  onStartPlacement(): void;
   onRetakePlacement(): void;
   onSwitchProfile(): void;
 }>;
@@ -21,6 +22,7 @@ export function LearningHome({
   profile,
   onOpenLevel,
   onStartChallenge,
+  onStartPlacement,
   onRetakePlacement,
   onSwitchProfile,
 }: LearningHomeProps): ReactNode {
@@ -44,21 +46,97 @@ export function LearningHome({
         </div>
       </header>
 
-      <LevelPath
-        levels={LEVELS}
-        profile={profile}
-        onOpenLevel={onOpenLevel}
-        onStartChallenge={onStartChallenge}
-      />
+      {profile.placement === null ? (
+        <>
+          <section
+            className="grid gap-3 sm:grid-cols-3"
+            aria-label="学习功能概览"
+          >
+            <p className="rounded-2xl border-2 border-emerald-200 bg-white p-4 text-center font-bold text-emerald-900">
+              50 题分层测评
+            </p>
+            <p className="rounded-2xl border-2 border-sky-200 bg-white p-4 text-center font-bold text-sky-900">
+              10 关词义闯关
+            </p>
+            <p className="rounded-2xl border-2 border-amber-200 bg-white p-4 text-center font-bold text-amber-900">
+              进度只保存在这台设备
+            </p>
+          </section>
+
+          <button
+            type="button"
+            className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white`}
+            aria-label={
+              profile.placementSession
+                ? "继续测评"
+                : "开始 50 题入门测评"
+            }
+            onClick={onStartPlacement}
+          >
+            {profile.placementSession
+              ? `继续测评 · 已完成 ${profile.placementSession.index} / 50 题`
+              : "开始 50 题入门测评"}
+          </button>
+
+          <section aria-label="KET单词关卡预览" className="space-y-3">
+            {LEVELS.map((level, index) => (
+              <div
+                key={level.id}
+                className={`flex ${index % 2 === 0 ? "justify-start" : "justify-end"}`}
+              >
+                <button
+                  type="button"
+                  data-level-id={level.id}
+                  data-level-status="locked"
+                  disabled
+                  className="min-h-20 w-[86%] rounded-3xl border-2 border-slate-200 bg-slate-100 p-4 text-left text-slate-400 sm:w-[72%]"
+                >
+                  <span className="mr-3 text-2xl" aria-hidden="true">🔒</span>
+                  <span className="font-black">
+                    第 {level.id} 关 · {level.title}
+                  </span>
+                  <span className="mt-1 block pl-10 text-sm font-bold">
+                    完成测评后解锁 · {level.wordIds.length} 个词
+                  </span>
+                </button>
+              </div>
+            ))}
+          </section>
+        </>
+      ) : (
+        <>
+          <p className="rounded-2xl bg-white p-4 text-center font-bold text-emerald-900">
+            上次测评推荐第 {profile.placement.recommendedLevelId} 关
+          </p>
+          <LevelPath
+            levels={LEVELS}
+            profile={profile}
+            onOpenLevel={onOpenLevel}
+            onStartChallenge={onStartChallenge}
+          />
+        </>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <button
-          type="button"
-          className={`${buttonClass} border-amber-300 bg-amber-50 text-amber-950`}
-          onClick={onRetakePlacement}
-        >
-          重新测评
-        </button>
+        {profile.placement && profile.placementSession ? (
+          <button
+            type="button"
+            className={`${buttonClass} border-amber-300 bg-amber-50 text-amber-950`}
+            aria-label="继续测评"
+            onClick={onStartPlacement}
+          >
+            继续测评 · 已完成 {profile.placementSession.index} / 50 题
+          </button>
+        ) : profile.placement ? (
+          <button
+            type="button"
+            className={`${buttonClass} border-amber-300 bg-amber-50 text-amber-950`}
+            aria-label="重新测评"
+            onClick={onRetakePlacement}
+          >
+            重新测评
+          </button>
+        ) : null}
         <button
           type="button"
           className={`${buttonClass} border-slate-300 bg-white text-slate-800`}

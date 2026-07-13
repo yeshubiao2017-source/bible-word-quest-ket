@@ -19,6 +19,16 @@ const avatars = Object.freeze(["🌟", "🐑", "⛵"] as const);
 const buttonClass =
   "min-h-12 rounded-2xl border-2 px-4 py-3 font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
 
+function profileStatus(profile: ChildProfile): string {
+  if (profile.placementSession) {
+    return `继续测评 · 已完成 ${profile.placementSession.index} / 50 题`;
+  }
+  if (profile.placement) {
+    return `进入关卡 · 推荐第 ${profile.placement.recommendedLevelId} 关`;
+  }
+  return "查看功能并开始测评";
+}
+
 export function ProfileScreen({
   profiles,
   activeProfileId,
@@ -45,6 +55,21 @@ export function ProfileScreen({
         <p className="mt-2 text-slate-600">每个孩子都有自己的测评和学习进度。</p>
       </header>
 
+      <section
+        className="grid gap-3 sm:grid-cols-3"
+        aria-label="学习功能概览"
+      >
+        <p className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-center font-bold text-emerald-900">
+          50 题分层测评
+        </p>
+        <p className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 text-center font-bold text-sky-900">
+          10 关词义闯关
+        </p>
+        <p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-center font-bold text-amber-900">
+          进度只保存在这台设备
+        </p>
+      </section>
+
       {profiles.length > 0 ? (
         <section className="grid gap-3" aria-label="已有档案">
           {profiles.slice(0, 3).map((profile) => {
@@ -62,7 +87,12 @@ export function ProfileScreen({
                 onClick={() => onSelectProfile(profile.id)}
               >
                 <span className="text-3xl" aria-hidden="true">{profile.avatar}</span>
-                <span>{profile.name}</span>
+                <span>
+                  <span className="block">{profile.name}</span>
+                  <span className="mt-1 block text-sm font-semibold text-slate-600">
+                    {profileStatus(profile)}
+                  </span>
+                </span>
                 {active ? <span className="ml-auto text-sm">当前档案</span> : null}
               </button>
             );
@@ -115,7 +145,7 @@ export function ProfileScreen({
             type="submit"
             className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white`}
           >
-            创建并开始
+            创建档案
           </button>
         </form>
       ) : (

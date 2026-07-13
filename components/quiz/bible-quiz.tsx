@@ -16,7 +16,9 @@ import {
 } from "../../lib/learning/levels";
 import {
   advancePlacement,
+  buildPlacementWordIds,
   currentPlacementWordId,
+  isPlacementSessionCompatible,
   startPlacement,
   type PlacementSession,
   type PlacementSummary,
@@ -27,6 +29,7 @@ import {
   createInitialState,
   recordAnswer,
   selectProfile,
+  setPlacementSession,
   setPlacementSummary,
   type ChildProfile,
   type LearningState,
@@ -92,6 +95,8 @@ const loadingShell = (
   </div>
 );
 
+const placementWordIds = buildPlacementWordIds(LEVELS);
+
 function activeProfile(state: LearningState): ChildProfile | null {
   const profileId = state.activeProfileId;
   if (!profileId || !Object.hasOwn(state.profiles, profileId)) return null;
@@ -127,10 +132,22 @@ function roundScreen(round: WordRound): RoundScreen {
 function routeForState(state: LearningState): Screen {
   const profile = activeProfile(state);
   if (!profile) return { kind: "profiles" };
-  if (profile.placement === null) {
-    return placementScreen(startPlacement(LEVELS));
-  }
   return { kind: "home" };
+}
+
+function clearIncompatiblePlacementSessions(
+  state: LearningState,
+): LearningState {
+  let next = state;
+  for (const profile of Object.values(state.profiles)) {
+    if (
+      profile.placementSession &&
+      !isPlacementSessionCompatible(profile.placementSession, placementWordIds)
+    ) {
+      next = setPlacementSession(next, profile.id, null);
+    }
+  }
+  return next;
 }
 
 function newProfileId(): string {
@@ -227,9 +244,16 @@ export function BibleQuiz() {
         const store = createStore(storage);
         storeRef.current = store;
         const loaded = store.load();
-        next = loaded.state;
+        next = clearIncompatiblePlacementSessions(loaded.state);
         if (loaded.recovered) {
           addNotice(readFailed ? SAVE_ERROR_NOTICE : RECOVERY_NOTICE);
+        }
+        if (next !== loaded.state) {
+          try {
+            store.save(next);
+          } catch {
+            addNotice(SAVE_ERROR_NOTICE);
+          }
         }
       } catch {
         addNotice(SAVE_ERROR_NOTICE);
@@ -286,9 +310,36 @@ export function BibleQuiz() {
     }
   }
 
-  function beginPlacement() {
+  function beginPlacement(restart = false) {
+    const current = stateRef.current;
+    const currentProfile = current ? activeProfile(current) : null;
+    if (!current || !currentProfile) {
+      setScreen({ kind: "profiles" });
+      return;
+    }
+
+    let session = currentProfile.placementSession;
+    if (
+      restart ||
+      !session ||
+      !isPlacementSessionCompatible(session, placementWordIds)
+    ) {
+      session = startPlacement(LEVELS);
+      try {
+        commit(setPlacementSession(current, currentProfile.id, session));
+      } catch (error) {
+        setActionError(friendlyError(error));
+        return;
+      }
+    }
+
     resetAnswer();
-    setScreen(placementScreen(startPlacement(LEVELS)));
+    setScreen(placementScreen(session));
+  }
+
+  function handlePlacementBack() {
+    resetAnswer();
+    setScreen({ kind: "home" });
   }
 
   function beginRound(levelId: number, challenge: boolean) {
@@ -364,11 +415,30 @@ export function BibleQuiz() {
 
     if (screen.kind === "placement") {
       const advanced = advancePlacement(screen.session, correct);
-      resetAnswer();
       if (!advanced.done) {
+        const current = stateRef.current;
+        const currentProfile = current ? activeProfile(current) : null;
+        if (!current || !currentProfile) {
+          setScreen({ kind: "profiles" });
+          return;
+        }
+        try {
+          commit(
+            setPlacementSession(
+              current,
+              currentProfile.id,
+              advanced.session,
+            ),
+          );
+        } catch (error) {
+          setActionError(friendlyError(error));
+          return;
+        }
+        resetAnswer();
         setScreen(placementScreen(advanced.session));
         return;
       }
+      resetAnswer();
       const current = stateRef.current;
       const currentProfile = current ? activeProfile(current) : null;
       if (!current || !currentProfile) {
@@ -474,6 +544,9 @@ export function BibleQuiz() {
         onCheck={handleCheck}
         onContinue={handleContinue}
         onSpeak={handleSpeak}
+        {...(screen.kind === "placement"
+          ? { onBack: handlePlacementBack }
+          : {})}
       />
     );
   } else if (screen.kind === "placement-result") {
@@ -483,7 +556,7 @@ export function BibleQuiz() {
         onEnterRecommended={() =>
           beginRound(screen.summary.recommendedLevelId, false)
         }
-        onRetake={beginPlacement}
+        onRetake={() => beginPlacement(true)}
       />
     );
   } else if (screen.kind === "round-result") {
@@ -518,7 +591,8 @@ export function BibleQuiz() {
         profile={profile}
         onOpenLevel={(levelId) => beginRound(levelId, false)}
         onStartChallenge={(levelId) => beginRound(levelId, true)}
-        onRetakePlacement={beginPlacement}
+        onStartPlacement={() => beginPlacement(false)}
+        onRetakePlacement={() => beginPlacement(true)}
         onSwitchProfile={() => {
           resetAnswer();
           setScreen({ kind: "profiles" });
