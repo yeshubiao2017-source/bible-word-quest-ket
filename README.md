@@ -20,26 +20,36 @@
 
 项目统一使用 pixi 提供 Node.js 22 环境。
 
+请从当前 Git checkout/worktree 根目录启动。以下命令只用于测试 `codex/ket-50-word-fast-slice` 的 50 词开发分支，并启动临时本地开发服务：
+
 ```bash
-cd "/Users/yebill/Desktop/AI_data_analysis/english games ester/bible-ket-kids"
+cd "$(git rev-parse --show-toplevel)"
+if [ "$(git branch --show-current)" != "codex/ket-50-word-fast-slice" ]; then
+  printf '%s\n' "当前分支不是 codex/ket-50-word-fast-slice，已停止启动 50 词开发服务。"
+  exit 1
+fi
 pixi install
 pixi run npm ci
-pixi run npm run dev
+pixi run npm run dev -- -p 3001
 ```
 
-浏览器打开：
+该 guard 在 `git branch --show-current` 的输出不是 `codex/ket-50-word-fast-slice` 时会主动中止后续命令；在 `feature/ket-bible-mvp` 执行只会启动旧版，不能用于 50 词开发分支测试。
+
+只有在上述启动命令实际成功运行，并依次确认服务进程、HTTP 200、真实浏览器页面和最小交互后，才可以在本机打开或分享该临时地址：
 
 ```text
-http://localhost:3000/
+http://localhost:3001/
 ```
 
-首页现在直接位于根地址，不再需要上游 GitHub Pages 使用的 `/bible-quiz-kids` 子路径。
+这不表示 `3001` 当前已经启动或可访问。`feature/ket-bible-mvp` 当前的 `http://localhost:3000/` 仍是旧版；只有将 50 词开发分支合并到该正式分支并重新启动服务后，才在 `http://localhost:3000/` 做正式真实浏览器验收。
 
-生产模式：
+首页直接位于根地址，不再需要上游 GitHub Pages 使用的 `/bible-quiz-kids` 子路径。
+
+完成合并后的正式生产模式：
 
 ```bash
 pixi run npm run build
-pixi run npm start
+pixi run npm start -- -p 3000
 ```
 
 ## 测试与质量门

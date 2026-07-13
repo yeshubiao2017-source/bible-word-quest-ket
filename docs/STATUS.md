@@ -60,11 +60,11 @@
 
 ## 当前任务
 
-阶段 B 的纯逻辑和阶段 C 的 Task 7A、7B、7C 已完成；正式首页现在只使用 KET/PET 圣经单词学习流程，旧多语言题库不再参与构建。
+50 词、10 关快速切片已在开发分支 `codex/ket-50-word-fast-slice` 完成，并保留历史自动化与浏览器验收证据；尚未合并到 `feature/ket-bible-mvp`。
 
-Task 8 的真实浏览器主流程、刷新恢复和 iPad 视口验收已完成。存储损坏、存储 API 异常和朗读 API 缺失继续由平台自动化测试覆盖；浏览器控制接口未直接篡改 `localStorage` 做异常注入。
+`http://localhost:3000/` 仍是正式分支旧版。历史隔离 worktree 验收曾使用 `http://localhost:3001/`，但用户已报告当前无法打开；历史记录不能当作当前可访问性的结论。
 
-Task 8 已完成；当前仅保留后续内容扩充和可访问性优化，不再有 MVP 阻塞项。
+下一次提供测试链接前，必须重新确认服务进程、HTTP 200、真实浏览器页面和最小交互；250 词主词库、Cambridge A2 Key 2025 官方词表导入、去重和覆盖审计仍待实施。
 
 ## 验证记录
 
@@ -413,7 +413,7 @@ pixi run npm audit --audit-level=high  PASS（0 vulnerabilities）
 git diff --check                       PASS
 ```
 
-真实浏览器验收（生产服务 `http://localhost:3001/`）：
+历史真实浏览器验收（当时的 production-mode 临时验收进程 `http://localhost:3001/`）：
 
 ```text
 创建儿童档案                         PASS
@@ -425,7 +425,7 @@ git diff --check                       PASS
 刷新后保留 5 个掌握词、1 皇冠和解锁  PASS
 ```
 
-iPad `768 × 1024` 验收：
+历史 iPad `768 × 1024` 验收：
 
 ```text
 关卡地图 10 个按钮                   PASS
@@ -437,25 +437,35 @@ iPad `768 × 1024` 验收：
 
 边界：当前只完成 50 词快速切片，不是 250 词第一阶段完成版，也不宣称覆盖完整 Cambridge A2 Key 官方词表。
 
-## 2026-07-12｜3001 本地服务恢复
+## 2026-07-12｜3001 临时验收进程恢复（历史记录）
 
 故障根因：50 词快速切片此前只在 `3001` 启动了临时验收进程；对话结束后进程被回收。`3000` 的旧版由独立的 macOS 用户级任务托管，因此未受影响。
 
-本次恢复：
+当时恢复：
 
 - 保留 `3000` 旧版，不覆盖、不合并分支。
-- 在 `codex/ket-50-word-fast-slice` worktree 以独立任务 `com.yebill.bible-ket-kids-fast-slice` 运行生产服务，端口为 `3001`。
+- 当时在 `codex/ket-50-word-fast-slice` worktree 以独立任务 `com.yebill.bible-ket-kids-fast-slice` 运行 production-mode 临时验收进程，端口为 `3001`。
 - 日志写入已忽略提交的 `logs/server-3001.stdout.log` 与 `logs/server-3001.stderr.log`。
 
-恢复后验证：
+当时恢复后的历史验证：
 
 ```text
 pixi run npm test                     PASS（35/35）
 pixi run npm run lint                 PASS（0 errors、0 warnings）
 pixi run npm run typecheck            PASS
 git diff --check                      PASS
-curl http://127.0.0.1:3001/           PASS（HTTP 200，页面标题正确）
-launchctl service state               PASS（running，端口 3001 正在监听）
+curl http://127.0.0.1:3001/           PASS（当时返回 HTTP 200，页面标题正确）
+launchctl service state               PASS（当时状态为 running，端口 3001 正在监听）
 ```
 
+以上均为当时的历史结果，不表示该服务当前仍在运行，也不表示 `3001` 当前可访问。
+
 本轮 in-app browser 重测受浏览器本机 URL 安全策略阻止，未将其误记为通过；交付测试链接前仍需完成一次新的真实浏览器最小流程。
+
+## 2026-07-12｜交接与交付状态
+
+- `http://localhost:3000/` 仍是 `feature/ket-bible-mvp` 的正式分支旧版；50 词、10 关快速切片尚未合并到该分支。
+- `http://localhost:3001/` 是历史隔离 worktree 的临时验收服务；用户已报告当前无法打开。
+- 历史 `3001` 浏览器验收仅能证明当时开发分支的流程，不能等同于当前服务可访问性。
+- 下次发送测试链接前，必须依次确认服务进程、HTTP 200、真实浏览器页面和最小交互。
+- 未经用户确认，不得合并、推送或清理 `codex/ket-50-word-fast-slice` 开发分支。
