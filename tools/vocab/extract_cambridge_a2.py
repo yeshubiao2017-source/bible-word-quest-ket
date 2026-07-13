@@ -829,6 +829,47 @@ def _backup_path(destination: Path) -> Path:
     return destination.parent / f".{destination.name}.bak-{uuid.uuid4().hex}"
 
 
+def _cleanup_committed_backups(
+    backups: list[Path], directories: set[Path]
+) -> None:
+    """Best-effort cleanup after both destination replacements are durable.
+
+    A backup is no longer part of the transaction once both new destination
+    files have been replaced and their directories have been fsynced.  Retrying
+    cleanup is safe; importantly, a cleanup error must never trigger a rollback
+    that can restore only one member of the already-committed pair.
+    """
+
+    pending = list(backups)
+    cleanup_errors: list[str] = []
+    for _ in range(2):
+        if not pending:
+            break
+        next_pending: list[Path] = []
+        for backup in pending:
+            try:
+                backup.unlink(missing_ok=True)
+            except OSError as error:
+                cleanup_errors.append(f"{backup}: {error}")
+                next_pending.append(backup)
+        pending = next_pending
+
+    directory_error: OSError | None = None
+    try:
+        for directory in directories:
+            _fsync_directory(directory)
+    except OSError as error:
+        directory_error = error
+        cleanup_errors.append(f"directory fsync: {error}")
+
+    if pending or directory_error is not None:
+        raise BaselineError(
+            "JSON pair was committed, but backup cleanup was incomplete; "
+            "the published files remain the new matching pair: "
+            + "; ".join(cleanup_errors)
+        )
+
+
 def _publish_json_transaction(
     private_output: str | Path,
     private_payload: Any,
@@ -867,11 +908,6 @@ def _publish_json_transaction(
 
         for directory in changed_directories:
             _fsync_directory(directory)
-        for backup in backup_paths.values():
-            backup.unlink()
-        backup_paths.clear()
-        for directory in changed_directories:
-            _fsync_directory(directory)
     except BaseException as publish_error:
         rollback_errors: list[str] = []
         for destination, _ in reversed(outputs):
@@ -895,6 +931,8 @@ def _publish_json_transaction(
             "JSON publish failed and rollback was incomplete; preserved backups: "
             + "; ".join(rollback_errors)
         ) from publish_error
+
+    _cleanup_committed_backups(list(backup_paths.values()), changed_directories)
 
 
 def _validate_document(document: dict[str, Any]) -> None:

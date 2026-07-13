@@ -177,6 +177,51 @@ class JsonTransactionTest(unittest.TestCase):
                 ["audit.json", "private.json"],
             )
 
+    def test_backup_cleanup_failure_after_commit_never_rolls_back_one_output(self):
+        for failed_name in ("private.json", "audit.json"):
+            with self.subTest(failed_backup=failed_name):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    private_output = root / "private.json"
+                    audit_output = root / "audit.json"
+                    private_output.write_bytes(b"OLD PRIVATE")
+                    audit_output.write_bytes(b"OLD AUDIT")
+                    real_unlink = Path.unlink
+                    failed = False
+
+                    def fail_backup_cleanup(path, *args, **kwargs):
+                        nonlocal failed
+                        if (
+                            path.name.startswith(f".{failed_name}.bak-")
+                            and not failed
+                        ):
+                            failed = True
+                            raise OSError("injected backup cleanup failure")
+                        return real_unlink(path, *args, **kwargs)
+
+                    with mock.patch.object(
+                        extractor.Path, "unlink", new=fail_backup_cleanup
+                    ):
+                        extractor._publish_json_transaction(
+                            private_output,
+                            {"new": "private"},
+                            audit_output,
+                            {"new": "audit"},
+                        )
+
+                    self.assertEqual(
+                        json.loads(private_output.read_text(encoding="utf-8")),
+                        {"new": "private"},
+                    )
+                    self.assertEqual(
+                        json.loads(audit_output.read_text(encoding="utf-8")),
+                        {"new": "audit"},
+                    )
+                    self.assertEqual(
+                        sorted(path.name for path in root.iterdir()),
+                        ["audit.json", "private.json"],
+                    )
+
 
 class ParseEntryLinesTest(unittest.TestCase):
     def test_examples_attach_to_the_previous_entry_and_do_not_become_entries(self):
