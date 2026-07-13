@@ -436,3 +436,26 @@ iPad `768 × 1024` 验收：
 ```
 
 边界：当前只完成 50 词快速切片，不是 250 词第一阶段完成版，也不宣称覆盖完整 Cambridge A2 Key 官方词表。
+
+## 2026-07-12｜3001 本地服务恢复
+
+故障根因：50 词快速切片此前只在 `3001` 启动了临时验收进程；对话结束后进程被回收。`3000` 的旧版由独立的 macOS 用户级任务托管，因此未受影响。
+
+本次恢复：
+
+- 保留 `3000` 旧版，不覆盖、不合并分支。
+- 在 `codex/ket-50-word-fast-slice` worktree 以独立任务 `com.yebill.bible-ket-kids-fast-slice` 运行生产服务，端口为 `3001`。
+- 日志写入已忽略提交的 `logs/server-3001.stdout.log` 与 `logs/server-3001.stderr.log`。
+
+恢复后验证：
+
+```text
+pixi run npm test                     PASS（35/35）
+pixi run npm run lint                 PASS（0 errors、0 warnings）
+pixi run npm run typecheck            PASS
+git diff --check                      PASS
+curl http://127.0.0.1:3001/           PASS（HTTP 200，页面标题正确）
+launchctl service state               PASS（running，端口 3001 正在监听）
+```
+
+本轮 in-app browser 重测受浏览器本机 URL 安全策略阻止，未将其误记为通过；交付测试链接前仍需完成一次新的真实浏览器最小流程。
