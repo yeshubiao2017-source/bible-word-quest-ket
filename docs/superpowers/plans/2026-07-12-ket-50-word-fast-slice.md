@@ -215,7 +215,7 @@ git commit -m "feat: 建立50词10关内容结构"
 - Create: `lib/learning/placement.ts`
 - Create: `tests/placement.test.ts`
 
-- [ ] **Step 1: 写失败的测评测试**
+- [x] **Step 1: 写失败的测评测试**
 
 测试必须覆盖：50 个不重复词、每关 5 题、逐题推进、全错推荐第1关、连续两层不稳固推荐第一层、孤立失误推荐第10关、只有第10关不稳固仍推荐第10关、全对推荐第10关。
 
@@ -231,13 +231,13 @@ assert.equal(recommendLevel([5, 5, 5, 5, 5, 5, 5, 5, 5, 2]), 10);
 assert.equal(recommendLevel(Array(10).fill(5)), 10);
 ```
 
-- [ ] **Step 2: 运行测试并确认失败**
+- [x] **Step 2: 运行测试并确认失败**
 
-Run: `pixi run tsx --test tests/placement.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/placement.test.ts`
 
 Expected: FAIL，模块尚不存在。
 
-- [ ] **Step 3: 实现纯逻辑模块**
+- [x] **Step 3: 实现纯逻辑模块**
 
 导出以下稳定接口：
 
@@ -268,9 +268,9 @@ export function recommendLevel(levelScores: readonly number[]): number;
 
 `recommendLevel()` 把 4–5 视为稳固，从前向后找首个连续两层 `<4` 的位置；找不到时返回 10。所有输入在修改前验证，返回新冻结对象，不修改调用方数组。
 
-- [ ] **Step 4: 运行测试并提交**
+- [x] **Step 4: 运行测试并提交**
 
-Run: `pixi run tsx --test tests/placement.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/placement.test.ts`
 
 Expected: PASS。
 
@@ -302,7 +302,7 @@ assert.equal(canOpenChallenge({ seen: 5, mastered: 4, total: 5 }), true);
 
 - [ ] **Step 2: 运行测试并确认失败**
 
-Run: `pixi run tsx --test tests/levels.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/levels.test.ts`
 
 Expected: FAIL，模块尚不存在。
 
@@ -333,7 +333,7 @@ export function buildChallengeWordIds(
 
 - [ ] **Step 4: 运行测试并提交**
 
-Run: `pixi run tsx --test tests/levels.test.ts`
+Run: `pixi run npm exec -- tsx --test tests/levels.test.ts`
 
 Expected: PASS。
 
