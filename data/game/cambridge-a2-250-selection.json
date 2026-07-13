@@ -665,7 +665,7 @@
     "posRaw": "n",
     "sourceStableId": "husband::n",
     "sourcePage": 12,
-    "levelId": 3,
+    "levelId": 7,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -675,7 +675,7 @@
     "posRaw": "n",
     "sourceStableId": "wife::n",
     "sourcePage": 22,
-    "levelId": 3,
+    "levelId": 7,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -745,7 +745,7 @@
     "posRaw": "adv",
     "sourceStableId": "together::adv",
     "sourcePage": 21,
-    "levelId": 3,
+    "levelId": 7,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -835,7 +835,7 @@
     "posRaw": "n",
     "sourceStableId": "hospital::n",
     "sourcePage": 12,
-    "levelId": 4,
+    "levelId": 10,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -865,7 +865,7 @@
     "posRaw": "n",
     "sourceStableId": "country::n",
     "sourcePage": 7,
-    "levelId": 4,
+    "levelId": 10,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -935,7 +935,7 @@
     "posRaw": "n",
     "sourceStableId": "mountain::n",
     "sourcePage": 14,
-    "levelId": 4,
+    "levelId": 10,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1115,7 +1115,7 @@
     "posRaw": "v",
     "sourceStableId": "learn::v",
     "sourcePage": 13,
-    "levelId": 5,
+    "levelId": 10,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1125,7 +1125,7 @@
     "posRaw": "v",
     "sourceStableId": "teach::v",
     "sourcePage": 20,
-    "levelId": 5,
+    "levelId": 10,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1135,7 +1135,7 @@
     "posRaw": "v",
     "sourceStableId": "understand::v",
     "sourcePage": 22,
-    "levelId": 5,
+    "levelId": 10,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1165,7 +1165,7 @@
     "posRaw": "v",
     "sourceStableId": "mean::v",
     "sourcePage": 14,
-    "levelId": 5,
+    "levelId": 10,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1375,7 +1375,7 @@
     "posRaw": "v",
     "sourceStableId": "receive::v",
     "sourcePage": 17,
-    "levelId": 6,
+    "levelId": 9,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1555,7 +1555,7 @@
     "posRaw": "adj",
     "sourceStableId": "good::adj",
     "sourcePage": 11,
-    "levelId": 7,
+    "levelId": 3,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1565,7 +1565,7 @@
     "posRaw": "adj",
     "sourceStableId": "bad::adj",
     "sourcePage": 5,
-    "levelId": 7,
+    "levelId": 3,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -1625,7 +1625,7 @@
     "posRaw": "adj",
     "sourceStableId": "easy::adj",
     "sourcePage": 9,
-    "levelId": 7,
+    "levelId": 3,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2055,7 +2055,7 @@
     "posRaw": "n",
     "sourceStableId": "word::n",
     "sourcePage": 23,
-    "levelId": 9,
+    "levelId": 6,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2435,7 +2435,7 @@
     "posRaw": "adj",
     "sourceStableId": "dark::adj",
     "sourcePage": 8,
-    "levelId": 10,
+    "levelId": 4,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2445,7 +2445,7 @@
     "posRaw": "adj – for colours",
     "sourceStableId": "bright::adj",
     "sourcePage": 6,
-    "levelId": 10,
+    "levelId": 4,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2455,7 +2455,7 @@
     "posRaw": "adj",
     "sourceStableId": "deep::adj",
     "sourcePage": 8,
-    "levelId": 10,
+    "levelId": 5,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2465,7 +2465,7 @@
     "posRaw": "adj",
     "sourceStableId": "high::adj",
     "sourcePage": 12,
-    "levelId": 10,
+    "levelId": 4,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2475,7 +2475,7 @@
     "posRaw": "adj",
     "sourceStableId": "wide::adj",
     "sourcePage": 22,
-    "levelId": 10,
+    "levelId": 5,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2485,7 +2485,7 @@
     "posRaw": "adj",
     "sourceStableId": "heavy::adj",
     "sourcePage": 12,
-    "levelId": 10,
+    "levelId": 5,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   },
@@ -2495,7 +2495,7 @@
     "posRaw": "adj",
     "sourceStableId": "loud::adj",
     "sourcePage": 14,
-    "levelId": 10,
+    "levelId": 5,
     "placementRepresentative": false,
     "reviewStatus": "reviewed"
   }
