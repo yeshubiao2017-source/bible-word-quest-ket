@@ -11,6 +11,7 @@
     "downloadedAt": "2026-07-12",
     "redistributionNotice": "该 PDF 可从官方网页公开下载，但公开下载不等于允许再分发；仓库不提交 PDF 或完整抽取词表。"
   },
+  "privateStructureSha256": "dd7b0eed695a634c2af35d31704dd097f78d3760516203042784f9b4b270e90d",
   "alphabetical": {
     "pages": {
       "first": 4,
@@ -82,8 +83,8 @@
     },
     "topicTitles": 25,
     "topicItems": 1141,
-    "matched": 1107,
-    "unmatched": 16,
+    "matched": 1105,
+    "unmatched": 18,
     "ambiguous": 2,
     "multiMapped": 16,
     "exceptions": {
@@ -110,6 +111,12 @@
           "topic": "Clothes and Accessories",
           "sourcePage": 25,
           "topicItem": "trainers",
+          "stableIds": []
+        },
+        {
+          "topic": "Clothes and Accessories",
+          "sourcePage": 25,
+          "topicItem": "try on (v)",
           "stableIds": []
         },
         {
@@ -182,6 +189,12 @@
           "topic": "Time",
           "sourcePage": 31,
           "topicItem": "Monday - Sunday",
+          "stableIds": []
+        },
+        {
+          "topic": "Travel and Transport",
+          "sourcePage": 31,
+          "topicItem": "straight on",
           "stableIds": []
         }
       ],

@@ -12,9 +12,12 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 import unicodedata
+import uuid
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Sequence
@@ -22,38 +25,56 @@ from typing import Any, Iterable, Sequence
 import pdfplumber
 
 
-EXPECTED_SHA256 = "2abe174d067cd17ffa061cfc4bbbc0e5a55185ac696a5ef8ba49372c753a3ad6"
-EXPECTED_PAGE_COUNT = 32
+class BaselineError(RuntimeError):
+    """Raised when the input no longer matches the audited official PDF."""
+
+
+_SOURCE_MANIFEST_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "data"
+    / "sources"
+    / "cambridge-a2-2025.json"
+)
+
+
+def load_source_metadata(path: str | Path = _SOURCE_MANIFEST_PATH) -> dict[str, Any]:
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise BaselineError("source manifest must contain one JSON object")
+    missing = {"pageCount", "sha256"} - payload.keys()
+    if missing:
+        raise BaselineError(
+            "source manifest is missing required fields: " + ", ".join(sorted(missing))
+        )
+    return payload
+
+
+SOURCE_METADATA = load_source_metadata()
+EXPECTED_SHA256 = str(SOURCE_METADATA["sha256"])
+EXPECTED_PAGE_COUNT = int(SOURCE_METADATA["pageCount"])
 EXPECTED_ENTRY_ROWS = 1727
 EXPECTED_NORMALIZED_HEADWORDS = 1722
 EXPECTED_GREEN_RECTANGLES = 38
 EXPECTED_ENTRY_ADDITIONS = 37
 EXPECTED_POS_ADDITIONS = 1
 EXPECTED_TOPIC_TITLES = 25
+EXPECTED_TOPIC_ITEMS = 1141
+EXPECTED_TOPIC_STATUS_COUNTS = {
+    "matched": 1105,
+    "unmatched": 18,
+    "ambiguous": 2,
+    "multiMapped": 16,
+}
+EXPECTED_DUPLICATE_HEADWORDS = frozenset({"coat", "it", "may", "miss", "visit"})
+EXPECTED_POS_ADDITION_STABLE_ID = "message::n+v"
+EXPECTED_PRIVATE_STRUCTURE_SHA256 = (
+    "dd7b0eed695a634c2af35d31704dd097f78d3760516203042784f9b4b270e90d"
+)
 
 ALPHABETICAL_PAGES = range(4, 24)
 TOPIC_PAGES = range(25, 33)
 TOPIC_COLUMN_STARTS = (49.5, 181.1, 313.4, 445.4)
-
-SOURCE_METADATA = {
-    "id": "cambridge-a2-key-vocabulary-2025-08",
-    "officialPreparationPage": (
-        "https://www.cambridgeenglish.org/exams-and-tests/qualifications/key/preparation/"
-    ),
-    "pdfUrl": (
-        "https://www.cambridgeenglish.org/Images/506886-a2-key-2020-vocabulary-list.pdf"
-    ),
-    "title": "A2 Key and A2 Key for Schools Vocabulary List",
-    "version": "August 2025",
-    "copyright": "© UCLES 2025",
-    "pageCount": EXPECTED_PAGE_COUNT,
-    "sha256": EXPECTED_SHA256,
-    "downloadedAt": "2026-07-12",
-    "redistributionNotice": (
-        "该 PDF 可从官方网页公开下载，但公开下载不等于允许再分发；"
-        "仓库不提交 PDF 或完整抽取词表。"
-    ),
-}
+TOPIC_CONTINUATION_MAX_GAP = 18.0
 
 _POS_ALIASES = {
     "mv": "modal v",
@@ -84,11 +105,6 @@ _ALLOWED_POS_CODES = {
 }
 _PARENTHESIS_RE = re.compile(r"\(([^()]*)\)")
 _REGIONAL_RE = re.compile(r"\((Br Eng|Am Eng)([^()]*)\)", re.IGNORECASE)
-_OPTIONAL_FUNCTION_WORDS = {"at", "for", "in", "on", "past", "to", "with"}
-
-
-class BaselineError(RuntimeError):
-    """Raised when the input no longer matches the audited official PDF."""
 
 
 def _collapse_spaces(text: str) -> str:
@@ -317,12 +333,18 @@ def _stable_pos_key(entry: dict[str, Any]) -> str:
     return re.sub(r"\s+", "-", raw)
 
 
-def _source_sort_key(entry: dict[str, Any]) -> tuple[Any, ...]:
-    line_bbox = entry.get("_lineBbox") or [0.0, 0.0, 0.0, 0.0]
+def _source_locator(entry: dict[str, Any]) -> tuple[Any, ...]:
+    line_bbox = entry.get("_lineBbox")
+    bbox_key = (
+        tuple(float(value) for value in line_bbox)
+        if line_bbox is not None
+        else (float("inf"),) * 4
+    )
+    column_order = {"left": 0, "right": 1}.get(entry.get("sourceColumn"), 2)
     return (
         int(entry.get("sourcePage", 0)),
-        0 if entry.get("sourceColumn") == "left" else 1,
-        float(line_bbox[1]),
+        column_order,
+        *bbox_key,
         str(entry.get("sourceRowText", "")),
         str(entry.get("regionalVariant") or ""),
     )
@@ -342,7 +364,12 @@ def assign_stable_ids(entries: Sequence[dict[str, Any]]) -> list[dict[str, Any]]
         if len(group) == 1:
             group[0]["stableId"] = base
             continue
-        for ordinal, entry in enumerate(sorted(group, key=_source_sort_key), start=1):
+        locators = [_source_locator(entry) for entry in group]
+        if len(set(locators)) != len(locators):
+            raise BaselineError(
+                f"stable ID base {base!r} has an indistinguishable source locator"
+            )
+        for ordinal, entry in enumerate(sorted(group, key=_source_locator), start=1):
             entry["stableId"] = f"{base}::{ordinal:02d}"
 
     for entry in result:
@@ -440,6 +467,20 @@ def _normalise_surface(text: str, *, casefold: bool = True) -> str:
     return value.casefold() if casefold else value
 
 
+def _safe_slash_alternatives(text: str) -> list[str]:
+    if "/" not in text:
+        return []
+    alternatives = [_collapse_spaces(part) for part in text.split("/")]
+    has_explicit_separator = bool(re.search(r"\s+/\s+", text))
+    all_single_tokens = all(
+        alternative and len(alternative.split()) == 1
+        for alternative in alternatives
+    )
+    if not has_explicit_separator and not all_single_tokens:
+        return []
+    return alternatives
+
+
 def _surface_variants(text: str) -> set[str]:
     pending = {text}
     expanded = {text}
@@ -466,16 +507,10 @@ def _surface_variants(text: str) -> set[str]:
         normalized = _normalise_surface(value)
         if normalized:
             variants.add(normalized)
-        for alternative in value.split("/"):
+        for alternative in _safe_slash_alternatives(value):
             normalized_alternative = _normalise_surface(alternative)
-            if (
-                normalized_alternative
-                and normalized_alternative not in _OPTIONAL_FUNCTION_WORDS
-            ):
+            if normalized_alternative:
                 variants.add(normalized_alternative)
-        for preposition in (" to", " at", " for", " on", " in", " with"):
-            if normalized.endswith(preposition):
-                variants.add(normalized[: -len(preposition)].rstrip())
     return variants
 
 
@@ -615,9 +650,19 @@ def assemble_topic_cells(
         index = 0
         while index < len(column_cells):
             cell = dict(column_cells[index])
-            if cell["text"].endswith("/") and index + 1 < len(column_cells):
+            next_cell = column_cells[index + 1] if index + 1 < len(column_cells) else None
+            vertical_gap = (
+                float(next_cell["top"]) - float(cell["top"])
+                if next_cell is not None
+                else float("inf")
+            )
+            if (
+                cell["text"].endswith("/")
+                and next_cell is not None
+                and 0 < vertical_gap <= TOPIC_CONTINUATION_MAX_GAP
+            ):
                 cell["text"] = _collapse_spaces(
-                    f'{cell["text"]} {column_cells[index + 1]["text"]}'
+                    f'{cell["text"]} {next_cell["text"]}'
                 )
                 index += 1
             merged.append(cell)
@@ -719,16 +764,170 @@ def _sha256(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def _paths_alias(first: str | Path, second: str | Path) -> bool:
+    first_path = Path(first)
+    second_path = Path(second)
+    if first_path.resolve(strict=False) == second_path.resolve(strict=False):
+        return True
+    if first_path.exists() and second_path.exists():
+        try:
+            return os.path.samefile(first_path, second_path)
+        except OSError:
+            return False
+    return False
+
+
+def _validate_distinct_paths(
+    pdf_path: str | Path,
+    private_output: str | Path,
+    audit_output: str | Path,
+) -> None:
+    labelled_paths = (
+        ("source PDF", Path(pdf_path)),
+        ("private output", Path(private_output)),
+        ("audit output", Path(audit_output)),
+    )
+    for first_index, (first_label, first_path) in enumerate(labelled_paths):
+        for second_label, second_path in labelled_paths[first_index + 1 :]:
+            if _paths_alias(first_path, second_path):
+                raise BaselineError(
+                    f"path alias rejected: {first_label} and {second_label} "
+                    "must refer to different files"
+                )
+
+
+def _fsync_directory(directory: Path) -> None:
+    descriptor = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _prepare_json_temp(destination: Path, payload: Any) -> Path:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        dir=destination.parent,
+        prefix=f".{destination.name}.tmp-",
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        with temporary_path.open("r", encoding="utf-8") as handle:
+            json.load(handle)
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise
+    return temporary_path
+
+
+def _backup_path(destination: Path) -> Path:
+    return destination.parent / f".{destination.name}.bak-{uuid.uuid4().hex}"
+
+
+def _publish_json_transaction(
+    private_output: str | Path,
+    private_payload: Any,
+    audit_output: str | Path,
+    audit_payload: Any,
+) -> None:
+    """Publish both JSON files together, rolling back any partial replacement."""
+
+    private_path = Path(private_output)
+    audit_path = Path(audit_output)
+    if _paths_alias(private_path, audit_path):
+        raise BaselineError("path alias rejected: private and audit outputs must differ")
+
+    outputs = (
+        (private_path, private_payload),
+        (audit_path, audit_payload),
+    )
+    temporary_paths: dict[Path, Path] = {}
+    backup_paths: dict[Path, Path] = {}
+    existed_before = {destination: destination.exists() for destination, _ in outputs}
+    changed_directories = {destination.parent for destination, _ in outputs}
+
+    try:
+        for destination, payload in outputs:
+            temporary_paths[destination] = _prepare_json_temp(destination, payload)
+
+        for destination, _ in outputs:
+            if existed_before[destination]:
+                backup = _backup_path(destination)
+                os.replace(destination, backup)
+                backup_paths[destination] = backup
+
+        for destination, _ in outputs:
+            os.replace(temporary_paths[destination], destination)
+            temporary_paths.pop(destination)
+
+        for directory in changed_directories:
+            _fsync_directory(directory)
+        for backup in backup_paths.values():
+            backup.unlink()
+        backup_paths.clear()
+        for directory in changed_directories:
+            _fsync_directory(directory)
+    except BaseException as publish_error:
+        rollback_errors: list[str] = []
+        for destination, _ in reversed(outputs):
+            backup = backup_paths.get(destination)
+            try:
+                if backup is not None and backup.exists():
+                    os.replace(backup, destination)
+                elif not existed_before.get(destination, False) and destination.exists():
+                    destination.unlink()
+            except OSError as rollback_error:
+                rollback_errors.append(f"{destination}: {rollback_error}")
+        for temporary in temporary_paths.values():
+            temporary.unlink(missing_ok=True)
+        if not rollback_errors:
+            for backup in backup_paths.values():
+                backup.unlink(missing_ok=True)
+            for directory in changed_directories:
+                _fsync_directory(directory)
+            raise
+        raise BaselineError(
+            "JSON publish failed and rollback was incomplete; preserved backups: "
+            + "; ".join(rollback_errors)
+        ) from publish_error
+
+
 def _validate_document(document: dict[str, Any]) -> None:
     entries = document["entries"]
     topics = document["topics"]
+    headword_counts = Counter(entry["headwordNormalized"] for entry in entries)
+    duplicate_headwords = {
+        headword for headword, count in headword_counts.items() if count > 1
+    }
+    stable_ids = [entry.get("stableId") for entry in entries]
+    valid_stable_ids = [
+        stable_id
+        for stable_id in stable_ids
+        if isinstance(stable_id, str) and stable_id
+    ]
+    links = [link for topic in topics for link in topic["links"]]
+    status_counts = Counter(link.get("status") for link in links)
+    actual_status_counts = {
+        status: status_counts[status] for status in EXPECTED_TOPIC_STATUS_COUNTS
+    }
+    pos_addition_ids = sorted(
+        entry["stableId"] for entry in entries if entry["additionScope"] == "pos"
+    )
+    actual_digest = canonical_private_structure_digest(document)
     checks = [
         (len(entries), EXPECTED_ENTRY_ROWS, "alphabetical entry rows"),
         (
-            len({entry["headwordNormalized"] for entry in entries}),
+            len(headword_counts),
             EXPECTED_NORMALIZED_HEADWORDS,
             "normalized headword strings",
         ),
+        (len(valid_stable_ids), EXPECTED_ENTRY_ROWS, "non-empty stable IDs"),
+        (len(set(valid_stable_ids)), EXPECTED_ENTRY_ROWS, "unique stable IDs"),
         (
             document["greenRectangleCount"],
             EXPECTED_GREEN_RECTANGLES,
@@ -745,12 +944,38 @@ def _validate_document(document: dict[str, Any]) -> None:
             "POS additions",
         ),
         (len(topics), EXPECTED_TOPIC_TITLES, "topic titles"),
+        (len(links), EXPECTED_TOPIC_ITEMS, "topic items"),
     ]
     errors = [
         f"{label}: expected {expected}, got {actual}"
         for actual, expected, label in checks
         if actual != expected
     ]
+    if duplicate_headwords != EXPECTED_DUPLICATE_HEADWORDS:
+        errors.append(
+            "duplicate headwords: expected "
+            f"{sorted(EXPECTED_DUPLICATE_HEADWORDS)}, got {sorted(duplicate_headwords)}"
+        )
+    if pos_addition_ids != [EXPECTED_POS_ADDITION_STABLE_ID]:
+        errors.append(
+            "POS addition identity: expected "
+            f"{EXPECTED_POS_ADDITION_STABLE_ID!r}, got {pos_addition_ids}"
+        )
+    if actual_status_counts != EXPECTED_TOPIC_STATUS_COUNTS:
+        errors.append(
+            "topic status counts: expected "
+            f"{EXPECTED_TOPIC_STATUS_COUNTS}, got {actual_status_counts}"
+        )
+    if document.get("privateStructureSha256") != actual_digest:
+        errors.append(
+            "private structure digest field does not match the current document: "
+            f"expected {actual_digest}, got {document.get('privateStructureSha256')}"
+        )
+    if actual_digest != EXPECTED_PRIVATE_STRUCTURE_SHA256:
+        errors.append(
+            "private structure digest: expected "
+            f"{EXPECTED_PRIVATE_STRUCTURE_SHA256}, got {actual_digest}"
+        )
     if errors:
         raise BaselineError("; ".join(errors))
 
@@ -778,6 +1003,7 @@ def extract_document(pdf_path: str | Path) -> dict[str, Any]:
         "topics": topics,
         "greenRectangleCount": len(rectangles),
     }
+    document["privateStructureSha256"] = canonical_private_structure_digest(document)
     _validate_document(document)
     return document
 
@@ -801,6 +1027,24 @@ _ENTRY_PUBLIC_FIELDS = (
 
 def _public_entry(entry: dict[str, Any]) -> dict[str, Any]:
     return {field: entry.get(field) for field in _ENTRY_PUBLIC_FIELDS}
+
+
+def _private_document(document: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "source": document["source"],
+        "entries": [_public_entry(entry) for entry in document["entries"]],
+        "topics": document["topics"],
+    }
+
+
+def canonical_private_structure_digest(document: dict[str, Any]) -> str:
+    canonical = json.dumps(
+        _private_document(document),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
 
 
 def build_audit(document: dict[str, Any]) -> dict[str, Any]:
@@ -850,6 +1094,7 @@ def build_audit(document: dict[str, Any]) -> dict[str, Any]:
     ]
     return {
         "source": dict(document["source"]),
+        "privateStructureSha256": document["privateStructureSha256"],
         "alphabetical": {
             "pages": {"first": 4, "last": 23},
             "entryRows": len(entries),
@@ -876,15 +1121,6 @@ def build_audit(document: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _write_json(path: str | Path, payload: Any) -> None:
-    destination = Path(path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdf", required=True, help="local official PDF path")
@@ -895,15 +1131,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        _validate_distinct_paths(args.pdf, args.private_output, args.audit_output)
         document = extract_document(args.pdf)
-        private_document = {
-            "source": document["source"],
-            "entries": [_public_entry(entry) for entry in document["entries"]],
-            "topics": document["topics"],
-        }
+        private_document = _private_document(document)
         audit = build_audit(document)
-        _write_json(args.private_output, private_document)
-        _write_json(args.audit_output, audit)
+        _publish_json_transaction(
+            args.private_output,
+            private_document,
+            args.audit_output,
+            audit,
+        )
     except (BaselineError, OSError, ValueError) as error:
         parser.exit(1, f"error: {error}\n")
 

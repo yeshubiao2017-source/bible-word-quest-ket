@@ -1,6 +1,12 @@
+import copy
+import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
+from tools.vocab import extract_cambridge_a2 as extractor
 from tools.vocab.extract_cambridge_a2 import (
     apply_green_rectangles,
     assemble_topic_cells,
@@ -12,6 +18,164 @@ from tools.vocab.extract_cambridge_a2 import (
 
 
 OFFICIAL_PDF = "/tmp/bible-ket-research/a2-key-vocabulary-2025.pdf"
+
+
+class OutputPathSafetyTest(unittest.TestCase):
+    def assert_rejected_before_extract(
+        self, pdf: Path, private_output: Path, audit_output: Path
+    ):
+        source_before = pdf.read_bytes()
+        with mock.patch.object(
+            extractor,
+            "extract_document",
+            side_effect=AssertionError("extract must not run for aliased paths"),
+        ) as extract:
+            with self.assertRaises(SystemExit):
+                extractor.main(
+                    [
+                        "--pdf",
+                        str(pdf),
+                        "--private-output",
+                        str(private_output),
+                        "--audit-output",
+                        str(audit_output),
+                    ]
+                )
+        extract.assert_not_called()
+        self.assertEqual(pdf.read_bytes(), source_before)
+
+    def test_pdf_cannot_alias_either_output_by_resolved_path_or_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pdf = root / "source.pdf"
+            pdf.write_bytes(b"read-only source")
+            (root / "nested").mkdir()
+
+            with self.subTest(alias="resolved private path"):
+                self.assert_rejected_before_extract(
+                    pdf,
+                    root / "nested" / ".." / "source.pdf",
+                    root / "audit.json",
+                )
+
+            private_output = root / "private.json"
+            private_output.symlink_to(pdf)
+            with self.subTest(alias="private symlink"):
+                self.assert_rejected_before_extract(
+                    pdf, private_output, root / "audit.json"
+                )
+
+            audit_output = root / "audit-link.json"
+            audit_output.symlink_to(pdf)
+            with self.subTest(alias="audit symlink"):
+                self.assert_rejected_before_extract(
+                    pdf, root / "private-new.json", audit_output
+                )
+
+    def test_private_and_audit_outputs_cannot_be_the_same_path_or_hardlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pdf = root / "source.pdf"
+            pdf.write_bytes(b"read-only source")
+            same_output = root / "same.json"
+            with self.subTest(alias="same unresolved output"):
+                self.assert_rejected_before_extract(pdf, same_output, same_output)
+
+            private_output = root / "private.json"
+            audit_output = root / "audit.json"
+            private_output.write_bytes(b"old output")
+            try:
+                os.link(private_output, audit_output)
+            except OSError as error:
+                self.skipTest(f"hardlinks unavailable: {error}")
+            with self.subTest(alias="existing hardlink outputs"):
+                self.assert_rejected_before_extract(pdf, private_output, audit_output)
+
+
+class JsonTransactionTest(unittest.TestCase):
+    def test_success_publishes_two_reparseable_json_documents(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private_output = root / "private.json"
+            audit_output = root / "audit.json"
+
+            extractor._publish_json_transaction(
+                private_output,
+                {"entries": [{"stableId": "word::n"}]},
+                audit_output,
+                {"alphabetical": {"entryRows": 1}},
+            )
+
+            self.assertEqual(
+                json.loads(private_output.read_text(encoding="utf-8")),
+                {"entries": [{"stableId": "word::n"}]},
+            )
+            self.assertEqual(
+                json.loads(audit_output.read_text(encoding="utf-8")),
+                {"alphabetical": {"entryRows": 1}},
+            )
+            self.assertEqual(
+                sorted(path.name for path in root.iterdir()),
+                ["audit.json", "private.json"],
+            )
+
+    def test_second_publish_failure_rolls_both_outputs_back_without_temp_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private_output = root / "private.json"
+            audit_output = root / "audit.json"
+            private_output.write_bytes(b"OLD PRIVATE")
+            audit_output.write_bytes(b"OLD AUDIT")
+            real_replace = os.replace
+
+            def fail_second_temp_publish(source, destination):
+                if (
+                    Path(destination) == audit_output
+                    and ".tmp-" in Path(source).name
+                ):
+                    raise OSError("injected second publish failure")
+                return real_replace(source, destination)
+
+            with mock.patch.object(
+                extractor.os, "replace", side_effect=fail_second_temp_publish
+            ):
+                with self.assertRaisesRegex(OSError, "second publish failure"):
+                    extractor._publish_json_transaction(
+                        private_output,
+                        {"new": "private"},
+                        audit_output,
+                        {"new": "audit"},
+                    )
+
+            self.assertEqual(private_output.read_bytes(), b"OLD PRIVATE")
+            self.assertEqual(audit_output.read_bytes(), b"OLD AUDIT")
+            self.assertEqual(
+                sorted(path.name for path in root.iterdir()),
+                ["audit.json", "private.json"],
+            )
+
+    def test_temp_preparation_failure_does_not_remove_existing_outputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            private_output = root / "private.json"
+            audit_output = root / "audit.json"
+            private_output.write_bytes(b"OLD PRIVATE")
+            audit_output.write_bytes(b"OLD AUDIT")
+
+            with self.assertRaises(TypeError):
+                extractor._publish_json_transaction(
+                    private_output,
+                    {"new": "private"},
+                    audit_output,
+                    {"notJsonSerializable": object()},
+                )
+
+            self.assertEqual(private_output.read_bytes(), b"OLD PRIVATE")
+            self.assertEqual(audit_output.read_bytes(), b"OLD AUDIT")
+            self.assertEqual(
+                sorted(path.name for path in root.iterdir()),
+                ["audit.json", "private.json"],
+            )
 
 
 class ParseEntryLinesTest(unittest.TestCase):
@@ -119,6 +283,39 @@ class StableIdTest(unittest.TestCase):
         self.assertEqual(forward_by_row["test (n) second"], "test::n::02")
         self.assertEqual(forward_by_row["test (v)"], "test::v")
 
+    def test_duplicate_base_ids_sort_by_complete_bbox_locator(self):
+        def located_entry(x0):
+            return {
+                "headwordNormalized": "coat",
+                "posRaw": "n",
+                "posCodes": ["n"],
+                "sourcePage": 7,
+                "sourceColumn": "right",
+                "sourceRowText": "coat (n)",
+                "_lineBbox": [x0, 100.0, x0 + 40.0, 111.0],
+            }
+
+        right_first = assign_stable_ids([located_entry(360.0), located_entry(315.6)])
+        left_first = assign_stable_ids([located_entry(315.6), located_entry(360.0)])
+        for result in (right_first, left_first):
+            by_x = {entry["_lineBbox"][0]: entry["stableId"] for entry in result}
+            self.assertEqual(by_x[315.6], "coat::n::01")
+            self.assertEqual(by_x[360.0], "coat::n::02")
+
+    def test_duplicate_base_ids_reject_an_identical_source_locator(self):
+        entry = {
+            "headwordNormalized": "coat",
+            "posRaw": "n",
+            "posCodes": ["n"],
+            "sourcePage": 7,
+            "sourceColumn": "right",
+            "sourceRowText": "coat (n)",
+            "_lineBbox": [315.6, 100.0, 355.6, 111.0],
+        }
+
+        with self.assertRaisesRegex(extractor.BaselineError, "source locator"):
+            assign_stable_ids([entry, copy.deepcopy(entry)])
+
 
 class TopicCellTest(unittest.TestCase):
     def test_words_on_the_same_top_and_column_form_one_complete_cell(self):
@@ -180,6 +377,88 @@ class TopicCellTest(unittest.TestCase):
 
         self.assertEqual(link["status"], "matched")
         self.assertEqual(link["stableIds"], ["quarter::n"])
+
+    def test_compound_slash_and_trailing_preposition_do_not_create_aliases(self):
+        driving_entries = assign_stable_ids(
+            parse_entry_lines(
+                ["driving/driver’s licence (n)"], page=9, column="left"
+            )
+        )
+        self.assertEqual(
+            match_topic_item("driving", driving_entries)["status"], "unmatched"
+        )
+        self.assertEqual(
+            match_topic_item("driving/driver’s licence", driving_entries)["status"],
+            "matched",
+        )
+
+        look_entries = assign_stable_ids(
+            parse_entry_lines(["look (v)", "look for (phr v)"], page=13, column="left")
+        )
+        self.assertEqual(
+            match_topic_item("look", look_entries)["stableIds"], ["look::v"]
+        )
+        self.assertEqual(
+            match_topic_item("look", [look_entries[1]])["status"], "unmatched"
+        )
+
+    def test_safe_slash_aliases_still_map_independent_alternatives(self):
+        entries = assign_stable_ids(
+            parse_entry_lines(
+                ["ad (n)", "advertisement (n)", "metre (n)", "listen (to) (v)"],
+                page=10,
+                column="left",
+            )
+        )
+
+        ad_link = match_topic_item("ad / advertisement", entries)
+        self.assertEqual(ad_link["status"], "multiMapped")
+        self.assertEqual(ad_link["stableIds"], ["ad::n", "advertisement::n"])
+        self.assertEqual(match_topic_item("metre/meter", entries)["status"], "matched")
+        self.assertEqual(match_topic_item("listen to", entries)["status"], "matched")
+
+    def test_trailing_slash_cells_merge_only_at_the_next_topic_row(self):
+        near_cells = assemble_topic_cells(
+            [
+                {"text": "centimetre", "x0": 49.5, "top": 100.0},
+                {"text": "/", "x0": 105.0, "top": 100.0},
+                {"text": "centimeter", "x0": 49.5, "top": 114.5},
+                {"text": "/", "x0": 105.0, "top": 114.5},
+                {"text": "cm", "x0": 112.0, "top": 114.5},
+            ]
+        )
+        far_cells = assemble_topic_cells(
+            [
+                {"text": "centimetre", "x0": 49.5, "top": 100.0},
+                {"text": "/", "x0": 105.0, "top": 100.0},
+                {"text": "centimeter", "x0": 49.5, "top": 150.0},
+                {"text": "/", "x0": 105.0, "top": 150.0},
+                {"text": "cm", "x0": 112.0, "top": 150.0},
+            ]
+        )
+
+        self.assertEqual(
+            [cell["text"] for cell in near_cells],
+            ["centimetre / centimeter / cm"],
+        )
+        self.assertEqual(
+            [cell["text"] for cell in far_cells],
+            ["centimetre /", "centimeter / cm"],
+        )
+
+
+class SourceMetadataTest(unittest.TestCase):
+    def test_parser_loads_the_committed_manifest_as_its_single_metadata_source(self):
+        manifest_path = (
+            Path(extractor.__file__).resolve().parents[2]
+            / "data"
+            / "sources"
+            / "cambridge-a2-2025.json"
+        )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(extractor.load_source_metadata(), manifest)
+        self.assertEqual(extractor.SOURCE_METADATA, manifest)
 
 
 class GreenAdditionTest(unittest.TestCase):
@@ -259,6 +538,60 @@ class OfficialPdfRegressionTest(unittest.TestCase):
             with self.subTest(item=item):
                 self.assertIn(item, links_by_text)
                 self.assertNotEqual(links_by_text[item]["status"], "unmatched")
+
+    def test_official_topic_statuses_and_private_structure_digest_are_frozen(self):
+        audit = extractor.build_audit(self.document)
+        status_counts = {
+            status: audit["topics"][status]
+            for status in ("matched", "unmatched", "ambiguous", "multiMapped")
+        }
+
+        self.assertEqual(audit["topics"]["topicItems"], 1141)
+        self.assertEqual(status_counts, extractor.EXPECTED_TOPIC_STATUS_COUNTS)
+        self.assertEqual(
+            self.document["privateStructureSha256"],
+            extractor.EXPECTED_PRIVATE_STRUCTURE_SHA256,
+        )
+        self.assertEqual(
+            audit["privateStructureSha256"],
+            extractor.EXPECTED_PRIVATE_STRUCTURE_SHA256,
+        )
+
+    def test_content_baseline_rejects_a_green_identity_swap(self):
+        tampered = copy.deepcopy(self.document)
+        pos_addition = next(
+            entry for entry in tampered["entries"] if entry["additionScope"] == "pos"
+        )
+        entry_addition = next(
+            entry
+            for entry in tampered["entries"]
+            if entry["additionScope"] == "entry"
+        )
+        pos_addition["additionScope"] = "entry"
+        entry_addition["additionScope"] = "pos"
+
+        with self.assertRaises(extractor.BaselineError):
+            extractor._validate_document(tampered)
+
+    def test_content_baseline_rejects_a_topic_link_status_change(self):
+        tampered = copy.deepcopy(self.document)
+        link = next(
+            link
+            for topic in tampered["topics"]
+            for link in topic["links"]
+            if link["status"] == "matched"
+        )
+        link["status"] = "unmatched"
+
+        with self.assertRaises(extractor.BaselineError):
+            extractor._validate_document(tampered)
+
+    def test_content_baseline_rejects_a_duplicate_stable_id(self):
+        tampered = copy.deepcopy(self.document)
+        tampered["entries"][1]["stableId"] = tampered["entries"][0]["stableId"]
+
+        with self.assertRaises(extractor.BaselineError):
+            extractor._validate_document(tampered)
 
 
 if __name__ == "__main__":
