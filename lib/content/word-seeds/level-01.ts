@@ -1,7 +1,7 @@
 import { defineLevelSeeds } from "./define";
 
 export const LEVEL_01_SEEDS = defineLevelSeeds(1, [
-  ["a2-boat", "n", "a small vessel on water", "船", "Jesus got into the boat, and his disciples followed him.", "storm", "Matthew 8:23 · simplified"],
+  ["a2-boat", "n", "a small vessel on water", "船", "Jesus got into the boat, and his disciples followed him.", "storm", "Matthew 8:23 · simplified", [{ term: "disciples", meaningZh: "门徒" }]],
   ["a2-lake", "n", "a large area of water", "湖", "Jesus and his disciples went across the lake.", "storm", "Mark 4:35 · simplified"],
   ["a2-home", "n", "the place where someone lives", "家", "Mary and Martha welcomed Jesus into their home.", "martha", "Luke 10:38 · simplified"],
   ["a2-bread", "n", "food made from flour", "面包", "A boy had five small loaves of bread.", "feeding-five-thousand", "John 6:9 · simplified"],

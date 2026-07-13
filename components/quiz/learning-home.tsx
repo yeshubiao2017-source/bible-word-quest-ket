@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LEVELS } from "../../lib/content/levels";
+import { WORDS } from "../../lib/content/words";
 import { MASTERED_AT } from "../../lib/learning/levels";
 import type { ChildProfile } from "../../lib/learning/progress";
 import { LevelPath } from "./level-path";
@@ -26,8 +27,10 @@ export function LearningHome({
   onRetakePlacement,
   onSwitchProfile,
 }: LearningHomeProps): ReactNode {
-  const mastered = Object.values(profile.progress).filter(
-    (word) => word.meaning.mastery >= MASTERED_AT,
+  const catalogIds = new Set(WORDS.map(({ id }) => id));
+  const mastered = Object.entries(profile.progress).filter(
+    ([wordId, word]) =>
+      catalogIds.has(wordId) && word.meaning.mastery >= MASTERED_AT,
   ).length;
 
   return (
