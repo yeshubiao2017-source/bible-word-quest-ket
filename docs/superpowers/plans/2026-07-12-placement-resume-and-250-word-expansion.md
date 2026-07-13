@@ -4,6 +4,8 @@
 
 **Goal:** 把已验证的 50 词切片升级为新档案先看功能首页、50 题可返回续做、10 关共 250 个官方可追溯 A2 Key 词的本地正式验收版。
 
+**2026-07-13 进度：** Task 1–12 已完成并写入源码/文档；Task 13 的完整最终门禁与 Task 14 的候选、合并、正式浏览器验收待执行。历史步骤的 checkbox 保留原始执行记录，不再逐项回填，避免把计划草稿误作逐命令日志。
+
 **Architecture:** 浏览器状态升级为 version 3，并把未完成的 `PlacementSession` 与儿童档案原子保存在同一个 `localStorage` state 中。内容层拆为 10 个独立关卡 seed 文件，由统一构建器生成游戏词条；官方 PDF 只读下载到 Git 忽略目录，由 Python 坐标提取器生成私有完整索引和可提交审计摘要，项目只提交实际使用的 250 条映射。
 
 **Tech Stack:** Next.js 15、React 19、TypeScript、Tailwind CSS、Node test runner、Python 3.12、pdfplumber、pixi、Git worktree。
