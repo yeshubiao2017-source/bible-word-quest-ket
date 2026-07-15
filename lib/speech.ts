@@ -254,6 +254,7 @@ export function speakInOrder<TUtterance extends object = UtteranceLike>(
   if (firstUtterance === null) return audioUnavailable();
 
   let active = true;
+  let firstEnded = false;
   const notifyError = () => {
     if (!active) return;
     active = false;
@@ -264,7 +265,8 @@ export function speakInOrder<TUtterance extends object = UtteranceLike>(
     }
   };
   const speakSecond = () => {
-    if (!active) return;
+    if (!active || firstEnded) return;
+    firstEnded = true;
     const secondUtterance = createUtterance(secondText);
     if (
       secondUtterance === null ||

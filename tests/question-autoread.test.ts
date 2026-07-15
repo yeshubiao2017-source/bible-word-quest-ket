@@ -108,6 +108,112 @@ test("reader uses volatile dedupe only when the caller permits it", async () => 
   assert.equal(starts, 1);
 });
 
+test("reader degrades a synchronous unavailable sequence without retrying it", async () => {
+  const { createQuestionAutoReader } = await loadAutoRead();
+  const values = new Map<string, string>();
+  let starts = 0;
+  let unavailable = 0;
+  const reader = createQuestionAutoReader({
+    storage: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    },
+    createScope: () => "scope",
+    startSequence() {
+      starts += 1;
+      return { ok: false as const, reason: "AUDIO_UNAVAILABLE" as const };
+    },
+  });
+  const request = {
+    presentationKey: "round:scope:0:a2-boat",
+    sentence: "Jesus got into the boat.",
+    targetWord: "boat",
+    allowVolatile: true,
+    onUnavailable() {
+      unavailable += 1;
+    },
+  };
+
+  assert.deepEqual(reader.start(request), { started: false, persistent: true });
+  assert.deepEqual(reader.start(request), { started: false, persistent: true });
+  assert.equal(starts, 1);
+  assert.equal(unavailable, 1);
+});
+
+test("reader cancels an old speech sequence before its late context end", async () => {
+  const { createQuestionAutoReader } = await loadAutoRead();
+  const { speakInOrder } = await import("../lib/speech");
+  const values = new Map<string, string>();
+  const utterances: Array<{
+    text: string;
+    lang: string;
+    onend: (() => void) | null;
+    onerror: (() => void) | null;
+  }> = [];
+  class FakeUtterance {
+    readonly text: string;
+    lang = "";
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+
+    constructor(text: string) {
+      this.text = text;
+      utterances.push(this);
+    }
+  }
+  const calls: string[] = [];
+  const reader = createQuestionAutoReader({
+    storage: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    },
+    createScope: () => "scope",
+    startSequence({ sentence, targetWord, onError }: SequenceInput) {
+      return speakInOrder(
+        sentence,
+        targetWord,
+        {
+          synth: {
+            cancel: () => calls.push("cancel"),
+            speak: (utterance: FakeUtterance) =>
+              calls.push(`speak:${utterance.text}`),
+          },
+          Utterance: FakeUtterance,
+        },
+        onError,
+      );
+    },
+  });
+  const unavailable = () => assert.fail("current sequence should remain healthy");
+
+  reader.start({
+    presentationKey: "round:scope:0:a2-boat",
+    sentence: "Boat context.",
+    targetWord: "boat",
+    allowVolatile: true,
+    onUnavailable: unavailable,
+  });
+  reader.start({
+    presentationKey: "round:scope:1:a2-lake",
+    sentence: "Lake context.",
+    targetWord: "lake",
+    allowVolatile: true,
+    onUnavailable: unavailable,
+  });
+
+  utterances[0]?.onend?.();
+  utterances[1]?.onend?.();
+
+  assert.deepEqual(calls, [
+    "cancel",
+    "speak:Boat context.",
+    "cancel",
+    "cancel",
+    "speak:Lake context.",
+    "speak:lake",
+  ]);
+});
+
 test("placement scope survives resume and changes on restart", async () => {
   const { createQuestionAutoReader } = await loadAutoRead();
   const values = new Map<string, string>();

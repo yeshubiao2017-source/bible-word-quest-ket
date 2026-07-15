@@ -303,7 +303,7 @@ test("speech invocation is injectable and reports its voice", async () => {
 });
 
 test("missing speech APIs return a non-fatal result", async () => {
-  const { speakText } = await loadSpeech();
+  const { speakInOrder, speakText } = await loadSpeech();
   const unavailable = { ok: false, reason: "AUDIO_UNAVAILABLE" };
   class FakeUtterance {
     readonly text: string;
@@ -329,6 +329,10 @@ test("missing speech APIs return a non-fatal result", async () => {
       speakText("boat", unsafeSpeechOptions(options)),
       unavailable,
     );
+    assert.deepEqual(
+      speakInOrder("A context.", "boat", unsafeSpeechOptions(options)),
+      unavailable,
+    );
   }
 
   function ThrowingUtterance(): never {
@@ -345,7 +349,29 @@ test("missing speech APIs return a non-fatal result", async () => {
     unavailable,
   );
   assert.deepEqual(
+    speakInOrder(
+      "A context.",
+      "boat",
+      unsafeSpeechOptions({
+        synth: { speak() {} },
+        Utterance: ThrowingUtterance,
+      }),
+    ),
+    unavailable,
+  );
+  assert.deepEqual(
     speakText("boat", {
+      synth: {
+        speak(): never {
+          throw new Error("SPEAK_FAILED");
+        },
+      },
+      Utterance: FakeUtterance,
+    }),
+    unavailable,
+  );
+  assert.deepEqual(
+    speakInOrder("A context.", "boat", {
       synth: {
         speak(): never {
           throw new Error("SPEAK_FAILED");
@@ -598,4 +624,35 @@ test("cancelled sequence ignores a late context end event", async () => {
   utterances[0]?.onend?.();
 
   assert.deepEqual(calls, ["cancel", "speak:A context.", "cancel"]);
+});
+
+test("sequence starts its target word only once when context end repeats", async () => {
+  const { speakInOrder } = await loadSpeech();
+  const utterances: SequenceUtterance[] = [];
+  class SequenceUtterance {
+    readonly text: string;
+    lang = "";
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+
+    constructor(text: string) {
+      this.text = text;
+      utterances.push(this);
+    }
+  }
+  const calls: string[] = [];
+  const result = speakInOrder("A context.", "boat", {
+    synth: {
+      speak: (utterance: SequenceUtterance) =>
+        calls.push(`speak:${utterance.text}`),
+    },
+    Utterance: SequenceUtterance,
+  });
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  utterances[0]?.onend?.();
+  utterances[0]?.onend?.();
+
+  assert.deepEqual(calls, ["speak:A context.", "speak:boat"]);
 });
