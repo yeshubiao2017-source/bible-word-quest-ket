@@ -31,7 +31,7 @@
 - Modify: lib/content/validate.ts:60-71, 267-285
 - Modify: components/quiz/learning-question-card.tsx:83-108, 200-216
 
-- [ ] **Step 1: 写入失败断言**
+- [x] **Step 1: 写入失败断言**
 
 在 tests/ui.test.tsx 的 before markup 断言中，用下列断言替换“答题前不显示门徒”的旧断言：
 
@@ -58,7 +58,7 @@ assert.doesNotMatch(before, /boat：/);
 },
 ~~~
 
-- [ ] **Step 2: 确认失败**
+- [x] **Step 2: 确认失败**
 
 Run:
 
@@ -69,7 +69,7 @@ pixi run npm run test:ui
 
 Expected: content test 缺少新增错误；UI test 缺少答题前的“门徒”。
 
-- [ ] **Step 3: 实现最小内容与 UI 改动**
+- [x] **Step 3: 实现最小内容与 UI 改动**
 
 在 lib/content/validate.ts 添加严格完整匹配，不能复用允许词尾变形的 containsWholeAsciiWord：
 
@@ -93,7 +93,7 @@ if (gloss.term.toLowerCase() === word.toLowerCase()) {
 
 把现有 glosses 区块移到 bible-context section 内、reference 段落之后、answer-controls 之前。保留原有故事词语提示、dl、term/meaning markup 与 glosses.length 条件；答题反馈区不再渲染同一提示。
 
-- [ ] **Step 4: 确认通过**
+- [x] **Step 4: 确认通过**
 
 Run:
 
@@ -104,7 +104,7 @@ pixi run npm run test:ui
 
 Expected: 两个命令 PASS；boat 仍有四个中文选项，选择正确答案只提交一次。
 
-- [ ] **Step 5: 提交本切片**
+- [x] **Step 5: 提交本切片**
 
 ~~~bash
 git add lib/content/validate.ts components/quiz/learning-question-card.tsx tests/content.test.ts tests/ui.test.tsx
@@ -118,7 +118,7 @@ git commit -m "feat: 答题前显示情境词提示"
 - Modify: tests/speech.test.ts:1-26, 105-360
 - Modify: lib/speech.ts:1-197
 
-- [ ] **Step 1: 写入顺序和取消的失败测试**
+- [x] **Step 1: 写入顺序和取消的失败测试**
 
 在 tests/speech.test.ts 定义可手动触发事件的 fake：
 
@@ -140,7 +140,7 @@ class SequenceUtterance {
 
 新增取消测试：调用返回 sequence.cancel()，再触发第一句 onend，断言 target word 没有朗读。
 
-- [ ] **Step 2: 确认失败**
+- [x] **Step 2: 确认失败**
 
 Run:
 
@@ -150,7 +150,7 @@ pixi run npm run test:platform
 
 Expected: tests/speech.test.ts 因 speakInOrder 未导出而 FAIL；原有 speakText 测试继续提供兼容基线。
 
-- [ ] **Step 3: 实现只取消一次的 speakInOrder**
+- [x] **Step 3: 实现只取消一次的 speakInOrder**
 
 在 lib/speech.ts 导出：
 
@@ -171,7 +171,7 @@ export function speakInOrder<TUtterance extends object = UtteranceLike>(
 
 提取内部 utterance 准备函数，复用 readProperty、writeProperty 和英式 voice selection。speakInOrder 仅在开始时调用一次 synth.cancel；第一句 onend 在 active 为 true 时构造并朗读第二句；两句 onerror 在 active 时令序列失效并调用 onError。返回 cancel 必须先将 active 设为 false，再安全调用 synth.cancel。第二句前绝不再次 cancel。
 
-- [ ] **Step 4: 确认通过**
+- [x] **Step 4: 确认通过**
 
 Run:
 
@@ -181,7 +181,7 @@ pixi run npm run test:platform
 
 Expected: 新 sequence 测试、既有英式优先、hostile API 和手动单词朗读测试全部 PASS。
 
-- [ ] **Step 5: 提交本切片**
+- [x] **Step 5: 提交本切片**
 
 ~~~bash
 git add lib/speech.ts tests/speech.test.ts
@@ -195,7 +195,7 @@ git commit -m "feat: 支持顺序朗读情境句和单词"
 - Create: lib/question-autoread.ts
 - Create: tests/question-autoread.test.ts
 
-- [ ] **Step 1: 写入控制器的失败测试**
+- [x] **Step 1: 写入控制器的失败测试**
 
 测试使用可注入 startSequence 和 SessionStorageLike fake。验证：同一 presentationKey 第二次不启动；reader.cancel 后旧 sequence 的 completeFirst 不读旧单词；新 key 取消旧 sequence 且只完成新 sequence；当前 sequence 的失败回调只调用一次 onUnavailable，已失效 sequence 的失败回调不调用它；getItem 或 setItem 抛错时 allowVolatile 为 false 不启动、allowVolatile 为 true 在同一页面生命周期内仍只启动一次。
 
@@ -213,7 +213,7 @@ git commit -m "feat: 支持顺序朗读情境句和单词"
 }
 ~~~
 
-- [ ] **Step 2: 确认失败**
+- [x] **Step 2: 确认失败**
 
 Run:
 
@@ -223,7 +223,7 @@ pixi run npm exec -- tsx --test tests/question-autoread.test.ts
 
 Expected: FAIL，ERR_MODULE_NOT_FOUND 指向 ../lib/question-autoread。
 
-- [ ] **Step 3: 实现纯控制器与 placement scope 存取**
+- [x] **Step 3: 实现纯控制器与 placement scope 存取**
 
 创建 lib/question-autoread.ts 并导出：
 
@@ -262,7 +262,7 @@ export function createQuestionAutoReader(args: Readonly<{
 
 从 lib/speech.ts 导入 SpeechSequenceResult。createQuestionAutoReader 接收 storage、startSequence 和 createScope。seen key 使用 prefix + ":seen:" + presentationKey；测评 scope 使用 prefix + ":placement:" + profileId。placementScope 在 restart 为 false 时返回已存 scope，在 restart 为 true 时生成并覆盖为新 scope。start 先取消旧 sequence，再检查 memory set 和 storage，随后在朗读前写入 storage；storage 抛错时只允许 allowVolatile 为 true 的 memory 降级。若 startSequence 返回 ok 为 false，或当前 sequence 的 failure callback 触发，必须只对仍是 active run 调用 request.onUnavailable。
 
-- [ ] **Step 4: 确认通过**
+- [x] **Step 4: 确认通过**
 
 Run:
 
@@ -272,7 +272,7 @@ pixi run npm exec -- tsx --test tests/question-autoread.test.ts
 
 Expected: PASS；去重、旧 callback 失效、storage 降级和 restart 新 scope 均由 fake 注入证明。
 
-- [ ] **Step 5: 提交本切片**
+- [x] **Step 5: 提交本切片**
 
 ~~~bash
 git add lib/question-autoread.ts tests/question-autoread.test.ts
@@ -288,7 +288,7 @@ git commit -m "feat: 防止题目自动朗读重复和串题"
 - Modify: tests/question-autoread.test.ts
 - Modify: tests/ui.test.tsx:74-175
 
-- [ ] **Step 1: 写入 screen key 接线的失败测试**
+- [x] **Step 1: 写入 screen key 接线的失败测试**
 
 在 tests/question-autoread.test.ts 增加 questionPresentationKey 的精确失败断言：
 
@@ -305,7 +305,7 @@ assert.notEqual(
 
 保留 UI 断言：唯一手动按钮仍为 aria-label="朗读单词"，不存在 aria-label="朗读情境句"。
 
-- [ ] **Step 2: 确认失败**
+- [x] **Step 2: 确认失败**
 
 Run:
 
@@ -315,7 +315,7 @@ pixi run npm exec -- tsx --test tests/question-autoread.test.ts
 
 Expected: 因 questionPresentationKey 未导出而 FAIL。
 
-- [ ] **Step 3: 在页面以 effect 接入控制器**
+- [x] **Step 3: 在页面以 effect 接入控制器**
 
 在 lib/question-autoread.ts 导出：
 
@@ -338,7 +338,7 @@ export function questionPresentationKey(
 
 不得改动 recordAnswer、continuePlacement、advanceWordRound、localStorage key 或四选项即时判题逻辑。
 
-- [ ] **Step 4: 确认通过**
+- [x] **Step 4: 确认通过**
 
 Run:
 
@@ -350,7 +350,7 @@ pixi run npm run test:platform
 
 Expected: PASS；提示、按钮保留、语音顺序、取消和 storage 降级均受测。
 
-- [ ] **Step 5: 提交本切片**
+- [x] **Step 5: 提交本切片**
 
 ~~~bash
 git add components/quiz/bible-quiz.tsx lib/question-autoread.ts tests/ui.test.tsx tests/question-autoread.test.ts
@@ -364,7 +364,7 @@ git commit -m "feat: 题目出现时自动朗读"
 - Modify after verified release: docs/STATUS.md
 - Create after verified release: docs/handoffs/2026-07-15-sites-v2-after-autoread.md
 
-- [ ] **Step 1: 运行全量机械质量门**
+- [x] **Step 1: 运行全量机械质量门**
 
 Run:
 
@@ -379,7 +379,7 @@ git diff --check
 
 Expected: 所有命令退出码为 0；构建生成 dist/server/index.js；高危依赖审计为 0；差异无空白错误。
 
-- [ ] **Step 2: 隔离本地 Sites 真实浏览器复验**
+- [x] **Step 2: 隔离本地 Sites 真实浏览器复验**
 
 启动本工作树的生产预览，不触及 feature/ket-bible-mvp 的 3000 服务：
 
@@ -389,11 +389,11 @@ pixi run npm run start -- --port 3004
 
 在浏览器创建临时本地档案，进入 boat，确认 disciples：门徒在答案前，选择“船”立即显示正确反馈，继续下一题，快速返回并恢复同一测评题，刷新后重新进入该题。确认无白屏、横向滚动或新增 console error/warn。自动语音顺序以 Task 2–4 注入式测试为机械证据；浏览器只记录 API 可用或静默拦截的可观察事实。
 
-- [ ] **Step 3: 发布并在私有 Sites 地址复验**
+- [x] **Step 3: 发布并在私有 Sites 地址复验**
 
 先提交通过质量门的精确源码；使用 Sites hosting connector 打包当前 dist、保存一个版本并调用 deploy_private_site_version；轮询 get_deployment_status 至 succeeded。若 connector 只提供公开部署，停止并请求用户授权。发布后在私有 Sites 地址完成 boat 的提示、即时答题、继续并刷新恢复最小路径，并检查控制台没有应用 error/warn。不得将 localhost localStorage 当作线上数据，也不得发布到公开站点。
 
-- [ ] **Step 4: 记录事实并提交文档**
+- [x] **Step 4: 记录事实并提交文档**
 
 仅在 Step 1–3 通过后，在 docs/STATUS.md 增加 2026-07-15 记录：自动顺序测试、disciples：门徒答题前展示、取消/不可用降级、完整质量门、本地浏览器、私有 Sites 浏览器和新版本发布。创建 handoff，写明新发布提交、Sites Version 2、保留的 1a0532c 基线、服务/分支边界和下一步建议。
 

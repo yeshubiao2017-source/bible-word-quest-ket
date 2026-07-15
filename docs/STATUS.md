@@ -1,6 +1,18 @@
 # 当前状态
 
-更新时间：2026-07-13
+更新时间：2026-07-15
+
+## 2026-07-15｜Sites Version 2 自动朗读与情境词提示已发布
+
+- 候选分支 `codex/sites-private-test` 已从冻结记录 `1a0532c`（Sites Version 1 功能发布提交为 `439304d`）继续实现；正式本地服务所在 `feature/ket-bible-mvp` 与其 `3000` 端口均未改动。
+- 词义题出现时，自动朗读控制器会按“当前简化英文情境句 → 目标单词”顺序调用英式优先 Web Speech。题目呈现 key 由学习 scope、题型、索引与词 ID 组成；同一标签页内返回或刷新恢复同题不会再次自动尝试。手动“朗读单词”仍保留，并会取消当前自动序列。
+- `storyGlosses` 仍是唯一的情境词提示数据来源。`boat` 题在经文卡片内、答案前显示 `disciples：门徒`；内容校验同时拒绝不在情境句中的 gloss 和与目标词重复的 gloss。
+- 自动语音的注入式测试已覆盖情境句后接目标词、英式声音优先、重复 `onend`、快速切题后旧句迟到结束、API/构造器/`speak()` 不可用、存储失败和单题仅一次降级提示。浏览器自动播放的实际声音受策略影响，未把不可观察的播放结果写为成功。
+- 全量机械质量门：`pixi run npm test` 71 passed / 1 source-required audit skipped，`lint`、`typecheck`、`vinext build`、`npm audit --audit-level=high`（0 vulnerabilities）与 `git diff --check` 均通过。构建仍生成 `dist/server/index.js`；仅保留既有 vinext 路由分类提示与代理环境提示。
+- 在隔离的 `3004` 本地生产预览中完成档案创建、`boat` 的提示与即时答题、切至 `lake`、返回、刷新恢复和 iPad 尺寸无横向溢出检查；该浏览器不支持自动语音时显示一次非阻断提示，页面及答题流程正常，站点控制台无应用 error/warn。
+- 已将精确源码提交 `8b096d1` 推送到私有 Sites 源并保存为 Sites Version 2，私有部署状态为 `succeeded`：https://bible-word-quest-ket.yeshubiao2017.chatgpt.site 。私有访问策略仍为仅所有者、无群组；线上 Chrome 复验确认 `boat` 的提示、四个中文选项、点击“船”即时正确反馈、继续到 `lake`、返回/刷新/恢复和本地存储均正常，站点控制台无自身 error/warn。
+- 打包文件上传通道在本次发布时发生网络失败；随后以同一已推送源码提交保存 Version 2，由 Sites 平台成功构建并发布。该事实不影响 Version 2 的源码提交、私有访问范围或部署成功状态。
+- 线上浏览器为验收创建了本机档案“线上验收”；其进度仅存在该浏览器的该私有域名 `localStorage`，不会影响 `localhost` 或正式服务。
 
 ## 2026-07-13｜Sites 私有测试版已发布并通过用户测试
 
