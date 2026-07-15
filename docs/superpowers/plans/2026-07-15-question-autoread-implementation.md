@@ -218,7 +218,7 @@ git commit -m "feat: 支持顺序朗读情境句和单词"
 Run:
 
 ~~~bash
-pixi run tsx --test tests/question-autoread.test.ts
+pixi run npm exec -- tsx --test tests/question-autoread.test.ts
 ~~~
 
 Expected: FAIL，ERR_MODULE_NOT_FOUND 指向 ../lib/question-autoread。
@@ -267,7 +267,7 @@ export function createQuestionAutoReader(args: Readonly<{
 Run:
 
 ~~~bash
-pixi run tsx --test tests/question-autoread.test.ts
+pixi run npm exec -- tsx --test tests/question-autoread.test.ts
 ~~~
 
 Expected: PASS；去重、旧 callback 失效、storage 降级和 restart 新 scope 均由 fake 注入证明。
@@ -310,7 +310,7 @@ assert.notEqual(
 Run:
 
 ~~~bash
-pixi run tsx --test tests/question-autoread.test.ts
+pixi run npm exec -- tsx --test tests/question-autoread.test.ts
 ~~~
 
 Expected: 因 questionPresentationKey 未导出而 FAIL。
@@ -344,7 +344,7 @@ Run:
 
 ~~~bash
 pixi run npm run test:ui
-pixi run tsx --test tests/question-autoread.test.ts
+pixi run npm exec -- tsx --test tests/question-autoread.test.ts
 pixi run npm run test:platform
 ~~~
 
