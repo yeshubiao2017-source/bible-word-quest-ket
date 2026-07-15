@@ -131,3 +131,20 @@ test("placement scope survives resume and changes on restart", async () => {
   assert.deepEqual(resumed, initial);
   assert.deepEqual(restarted, { value: "scope-2", persistent: true });
 });
+
+test("presentation key distinguishes each screen position", async () => {
+  const { questionPresentationKey } = await loadAutoRead();
+
+  assert.equal(
+    questionPresentationKey("placement-scope", "placement", 0, "a2-boat"),
+    "placement-scope:placement:0:a2-boat",
+  );
+  assert.notEqual(
+    questionPresentationKey("placement-scope", "placement", 1, "a2-boat"),
+    questionPresentationKey("placement-scope", "placement", 0, "a2-boat"),
+  );
+  assert.notEqual(
+    questionPresentationKey("placement-scope", "round", 0, "a2-boat"),
+    questionPresentationKey("placement-scope", "placement", 0, "a2-boat"),
+  );
+});

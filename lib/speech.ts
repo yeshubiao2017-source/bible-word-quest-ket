@@ -27,16 +27,18 @@ export type SpeechOptions<
   Utterance?: UtteranceConstructor<TUtterance> | null;
 }>;
 
+export type AudioUnavailableResult = Readonly<{
+  ok: false;
+  reason: "AUDIO_UNAVAILABLE";
+}>;
+
 export type SpeakResult =
   | Readonly<{
       ok: true;
       voiceName: string | null;
       language: string;
     }>
-  | Readonly<{
-      ok: false;
-      reason: "AUDIO_UNAVAILABLE";
-    }>;
+  | AudioUnavailableResult;
 
 export type SpeechSequence = Readonly<{
   cancel(): void;
@@ -47,14 +49,11 @@ export type SpeechSequenceResult =
       ok: true;
       sequence: SpeechSequence;
     }>
-  | Readonly<{
-      ok: false;
-      reason: "AUDIO_UNAVAILABLE";
-    }>;
+  | AudioUnavailableResult;
 
 type UnknownMethod = (...arguments_: unknown[]) => unknown;
 
-function audioUnavailable(): SpeakResult {
+function audioUnavailable(): AudioUnavailableResult {
   return { ok: false, reason: "AUDIO_UNAVAILABLE" };
 }
 

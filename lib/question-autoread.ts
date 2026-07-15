@@ -80,6 +80,15 @@ function safeNotify(callback: () => void): void {
   }
 }
 
+export function questionPresentationKey(
+  scope: string,
+  screenKind: "placement" | "round",
+  index: number,
+  wordId: string,
+): string {
+  return [scope, screenKind, String(index), wordId].join(":");
+}
+
 export function createQuestionAutoReader({
   storage,
   startSequence,

@@ -1,9 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LEVELS } from "../../lib/content/levels";
 import { WORDS, type WordEntry } from "../../lib/content/words";
+import {
+  createQuestionAutoReader,
+  questionPresentationKey,
+  type QuestionAutoReader,
+} from "../../lib/question-autoread";
 import {
   isQuestionCorrect,
   makeMeaningQuestion,
@@ -40,7 +45,7 @@ import {
   startWordRound,
   type WordRound,
 } from "../../lib/learning/session";
-import { speakText } from "../../lib/speech";
+import { speakInOrder, speakText } from "../../lib/speech";
 import { createStore, type StorageLike } from "../../lib/storage";
 import { LearningHome } from "./learning-home";
 import { LearningQuestionCard } from "./learning-question-card";
@@ -56,6 +61,8 @@ type PlacementScreen = Readonly<{
   session: PlacementSession;
   word: WordEntry;
   question: MeaningQuestion;
+  autoReadScope: string;
+  allowVolatile: boolean;
 }>;
 
 type RoundScreen = Readonly<{
@@ -63,6 +70,7 @@ type RoundScreen = Readonly<{
   round: WordRound;
   word: WordEntry;
   question: MeaningQuestion;
+  autoReadScope: string;
 }>;
 
 type RoundResult = Readonly<{
@@ -107,23 +115,30 @@ function wordById(wordId: string): WordEntry {
   return word;
 }
 
-function placementScreen(session: PlacementSession): PlacementScreen {
+function placementScreen(
+  session: PlacementSession,
+  autoReadScope: string,
+  allowVolatile: boolean,
+): PlacementScreen {
   const word = wordById(currentPlacementWordId(session));
   return {
     kind: "placement",
     session,
     word,
     question: makeMeaningQuestion(word),
+    autoReadScope,
+    allowVolatile,
   };
 }
 
-function roundScreen(round: WordRound): RoundScreen {
+function roundScreen(round: WordRound, autoReadScope: string): RoundScreen {
   const word = wordById(currentRoundWordId(round));
   return {
     kind: "round",
     round,
     word,
     question: makeMeaningQuestion(word),
+    autoReadScope,
   };
 }
 
@@ -171,12 +186,13 @@ export function BibleQuiz() {
   const answeredRef = useRef(false);
   const stateRef = useRef<LearningState | null>(null);
   const storeRef = useRef<Store | null>(null);
+  const autoReaderRef = useRef<QuestionAutoReader | null>(null);
 
-  function addNotice(message: string) {
+  const addNotice = useCallback((message: string) => {
     setNotices((current) =>
       current.includes(message) ? current : [...current, message],
     );
-  }
+  }, []);
 
   function resetAnswer() {
     answeredRef.current = false;
@@ -195,6 +211,45 @@ export function BibleQuiz() {
       addNotice(SAVE_ERROR_NOTICE);
     }
   }
+
+  useEffect(() => {
+    let sessionStorage: Storage | null = null;
+    try {
+      sessionStorage = window.sessionStorage;
+    } catch {
+      sessionStorage = null;
+    }
+    autoReaderRef.current = createQuestionAutoReader({
+      storage: sessionStorage,
+      createScope: newProfileId,
+      startSequence({ sentence, targetWord, onError }) {
+        try {
+          if (
+            typeof window.speechSynthesis === "undefined" ||
+            typeof window.SpeechSynthesisUtterance === "undefined"
+          ) {
+            return { ok: false, reason: "AUDIO_UNAVAILABLE" };
+          }
+          return speakInOrder(
+            sentence,
+            targetWord,
+            {
+              synth: window.speechSynthesis,
+              Utterance: window.SpeechSynthesisUtterance,
+            },
+            onError,
+          );
+        } catch {
+          return { ok: false, reason: "AUDIO_UNAVAILABLE" };
+        }
+      },
+    });
+
+    return () => {
+      autoReaderRef.current?.cancel();
+      autoReaderRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -253,7 +308,53 @@ export function BibleQuiz() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [addNotice]);
+
+  let autoReadPresentationKey: string | null = null;
+  let autoReadSentence = "";
+  let autoReadTargetWord = "";
+  let autoReadAllowVolatile = false;
+  if (screen.kind === "placement") {
+    autoReadPresentationKey = questionPresentationKey(
+      screen.autoReadScope,
+      "placement",
+      screen.session.index,
+      screen.word.id,
+    );
+    autoReadSentence = screen.question.sentence;
+    autoReadTargetWord = screen.question.targetWord;
+    autoReadAllowVolatile = screen.allowVolatile;
+  } else if (screen.kind === "round") {
+    autoReadPresentationKey = questionPresentationKey(
+      screen.autoReadScope,
+      "round",
+      screen.round.index,
+      screen.word.id,
+    );
+    autoReadSentence = screen.question.sentence;
+    autoReadTargetWord = screen.question.targetWord;
+    autoReadAllowVolatile = true;
+  }
+
+  useEffect(() => {
+    if (autoReadPresentationKey === null) return;
+    const reader = autoReaderRef.current;
+    if (reader === null) return;
+    reader.start({
+      presentationKey: autoReadPresentationKey,
+      sentence: autoReadSentence,
+      targetWord: autoReadTargetWord,
+      allowVolatile: autoReadAllowVolatile,
+      onUnavailable: () => addNotice(AUDIO_NOTICE),
+    });
+    return () => reader.cancel();
+  }, [
+    addNotice,
+    autoReadAllowVolatile,
+    autoReadPresentationKey,
+    autoReadSentence,
+    autoReadTargetWord,
+  ]);
 
   if (learningState === null) return loadingShell;
   const profile = activeProfile(learningState);
@@ -300,15 +401,26 @@ export function BibleQuiz() {
     }
 
     try {
+      const resuming = !restart && currentProfile.placementSession !== null;
       const prepared = preparePlacement(
         current,
         currentProfile.id,
         LEVELS,
         restart,
       );
+      const scope = autoReaderRef.current?.placementScope(
+        currentProfile.id,
+        restart,
+      ) ?? { value: newProfileId(), persistent: false };
       if (prepared.state !== current) commit(prepared.state);
       resetAnswer();
-      setScreen(placementScreen(prepared.session));
+      setScreen(
+        placementScreen(
+          prepared.session,
+          scope.value,
+          !resuming || scope.persistent,
+        ),
+      );
     } catch (error) {
       setActionError(friendlyError(error));
     }
@@ -339,7 +451,9 @@ export function BibleQuiz() {
       ? buildChallengeWordIds(level.wordIds, currentProfile)
       : buildPracticeWordIds(level.wordIds, currentProfile);
     resetAnswer();
-    setScreen(roundScreen(startWordRound(levelId, wordIds, challenge)));
+    setScreen(
+      roundScreen(startWordRound(levelId, wordIds, challenge), newProfileId()),
+    );
   }
 
   function handleAnswer(answer: string) {
@@ -416,7 +530,11 @@ export function BibleQuiz() {
         setScreen(
           advanced.done
             ? { kind: "placement-result", summary: advanced.summary }
-            : placementScreen(advanced.session),
+            : placementScreen(
+                advanced.session,
+                screen.autoReadScope,
+                screen.allowVolatile,
+              ),
         );
       } catch (error) {
         setActionError(friendlyError(error));
@@ -428,7 +546,7 @@ export function BibleQuiz() {
       const advanced = advanceWordRound(screen.round, correct);
       resetAnswer();
       if (!advanced.done) {
-        setScreen(roundScreen(advanced.round));
+        setScreen(roundScreen(advanced.round, screen.autoReadScope));
         return;
       }
       const passed = advanced.challenge
@@ -446,6 +564,7 @@ export function BibleQuiz() {
   }
 
   function handleSpeak(text: string) {
+    autoReaderRef.current?.cancel();
     try {
       if (
         typeof window.speechSynthesis === "undefined" ||
