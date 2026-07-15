@@ -70,6 +70,15 @@ function containsWholeAsciiWord(text: string, word: string): boolean {
   return expression.test(text);
 }
 
+function containsExactWholeAsciiWord(text: string, term: string): boolean {
+  const escapedTerm = escapeRegularExpression(term);
+  const expression = new RegExp(
+    `(^|[^A-Za-z])${escapedTerm}($|[^A-Za-z])`,
+    "i",
+  );
+  return expression.test(text);
+}
+
 function inspectCatalog(input: unknown): string[] {
   const errors: string[] = [];
   if (!Array.isArray(input)) {
@@ -277,6 +286,23 @@ function inspectCatalog(input: unknown): string[] {
         ) {
           glossesAreValid = false;
           break;
+        }
+        if (
+          isNonEmptyString(word) &&
+          isNonEmptyString(contextSentence) &&
+          !containsExactWholeAsciiWord(contextSentence, gloss.term)
+        ) {
+          errors.push(
+            `${path}.storyGlosses[${glossIndex}].term must occur in contextSentence`,
+          );
+        }
+        if (
+          isNonEmptyString(word) &&
+          gloss.term.toLowerCase() === word.toLowerCase()
+        ) {
+          errors.push(
+            `${path}.storyGlosses[${glossIndex}].term must not equal word`,
+          );
         }
       }
     }

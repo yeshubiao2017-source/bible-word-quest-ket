@@ -260,6 +260,20 @@ test("validators report malformed data without throwing", async () => {
       input: catalogWith({ storyGlosses: [{ term: "", meaningZh: "门徒" }] }),
       expected: "catalog[0].storyGlosses must be an array of valid glosses",
     },
+    {
+      name: "gloss term absent from context",
+      input: catalogWith({
+        storyGlosses: [{ term: "apostles", meaningZh: "使徒" }],
+      }),
+      expected: "catalog[0].storyGlosses[0].term must occur in contextSentence",
+    },
+    {
+      name: "gloss repeats target word",
+      input: catalogWith({
+        storyGlosses: [{ term: "boat", meaningZh: "船" }],
+      }),
+      expected: "catalog[0].storyGlosses[0].term must not equal word",
+    },
   ];
 
   for (const { name, input, expected } of catalogCases) {

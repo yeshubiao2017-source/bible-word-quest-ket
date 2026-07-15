@@ -89,6 +89,19 @@ export function LearningQuestionCard({
           {contextSentence}
         </blockquote>
         <p className="mt-2 text-sm text-slate-600">{question.reference}</p>
+        {glosses.length > 0 ? (
+          <div className="mt-4 border-t border-slate-300 pt-3">
+            <h3 className="font-bold text-slate-800">故事词语提示</h3>
+            <dl className="mt-2 space-y-1">
+              {glosses.map((gloss) => (
+                <div key={`${gloss.term}-${gloss.meaningZh}`}>
+                  <dt className="inline font-bold">{gloss.term}</dt>
+                  <dd className="inline">：{gloss.meaningZh}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
       </section>
 
       <section className="space-y-3" aria-label="题目提示">
@@ -201,19 +214,6 @@ export function LearningQuestionCard({
             正确答案：{question.correctAnswer}
             {mode === "listening" ? `（${question.targetWord}）` : ""}
           </p>
-          {glosses.length > 0 ? (
-            <div className="mt-4 border-t border-slate-300 pt-3">
-              <h3 className="font-bold text-slate-800">故事词语提示</h3>
-              <dl className="mt-2 space-y-1">
-                {glosses.map((gloss) => (
-                  <div key={`${gloss.term}-${gloss.meaningZh}`}>
-                    <dt className="inline font-bold">{gloss.term}</dt>
-                    <dd className="inline">：{gloss.meaningZh}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ) : null}
         </section>
       ) : null}
 

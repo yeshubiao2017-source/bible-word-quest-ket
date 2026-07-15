@@ -117,7 +117,13 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   );
   assert.match(before, /Jesus got into the boat/);
   assert.match(before, /Matthew 8:23/);
-  assert.doesNotMatch(before, /门徒/);
+  assert.match(before, /故事词语提示/);
+  assert.match(before, /disciples/);
+  assert.match(before, /门徒/);
+  assert.ok(
+    before.indexOf("门徒") < before.indexOf('data-section="answer-controls"'),
+  );
+  assert.doesNotMatch(before, /boat：/);
   assert.doesNotMatch(before, /朗读情境句/);
   assert.doesNotMatch(before, /检查答案/);
   const contextSpeak = elements(beforeTree).find(
