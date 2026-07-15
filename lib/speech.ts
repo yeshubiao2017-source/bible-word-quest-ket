@@ -38,6 +38,20 @@ export type SpeakResult =
       reason: "AUDIO_UNAVAILABLE";
     }>;
 
+export type SpeechSequence = Readonly<{
+  cancel(): void;
+}>;
+
+export type SpeechSequenceResult =
+  | Readonly<{
+      ok: true;
+      sequence: SpeechSequence;
+    }>
+  | Readonly<{
+      ok: false;
+      reason: "AUDIO_UNAVAILABLE";
+    }>;
+
 type UnknownMethod = (...arguments_: unknown[]) => unknown;
 
 function audioUnavailable(): SpeakResult {
@@ -194,4 +208,116 @@ export function speakText<TUtterance extends object = UtteranceLike>(
   }
 
   return { ok: true, voiceName, language };
+}
+
+export function speakInOrder<TUtterance extends object = UtteranceLike>(
+  firstText: string,
+  secondText: string,
+  options: SpeechOptions<TUtterance> = {},
+  onError?: () => void,
+): SpeechSequenceResult {
+  const synth = readProperty(options, "synth");
+  const Utterance = readProperty(options, "Utterance");
+  const speak = readProperty(synth, "speak");
+  if (typeof speak !== "function" || typeof Utterance !== "function") {
+    return audioUnavailable();
+  }
+
+  let voices: unknown = [];
+  const getVoices = readProperty(synth, "getVoices");
+  if (typeof getVoices === "function") {
+    try {
+      voices = (getVoices as UnknownMethod).call(synth);
+    } catch {
+      voices = [];
+    }
+  }
+  const voiceCandidate = chooseEnglishVoiceCandidate(voices);
+  const voice = voiceCandidate?.voice ?? null;
+  const language = voiceCandidate?.language ?? "en-GB";
+
+  function createUtterance(text: string): TUtterance | null {
+    let utterance: TUtterance;
+    try {
+      const Constructor = Utterance as UtteranceConstructor<TUtterance>;
+      utterance = new Constructor(text);
+    } catch {
+      return null;
+    }
+    if (!writeProperty(utterance, "lang", language)) return null;
+    if (voice !== null && !writeProperty(utterance, "voice", voice)) {
+      return null;
+    }
+    return utterance;
+  }
+
+  const firstUtterance = createUtterance(firstText);
+  if (firstUtterance === null) return audioUnavailable();
+
+  let active = true;
+  const notifyError = () => {
+    if (!active) return;
+    active = false;
+    try {
+      onError?.();
+    } catch {
+      // A notification callback must not escape the audio boundary.
+    }
+  };
+  const speakSecond = () => {
+    if (!active) return;
+    const secondUtterance = createUtterance(secondText);
+    if (
+      secondUtterance === null ||
+      !writeProperty(secondUtterance, "onerror", notifyError)
+    ) {
+      notifyError();
+      return;
+    }
+    try {
+      (speak as UnknownMethod).call(synth, secondUtterance);
+    } catch {
+      notifyError();
+    }
+  };
+
+  if (
+    !writeProperty(firstUtterance, "onend", speakSecond) ||
+    !writeProperty(firstUtterance, "onerror", notifyError)
+  ) {
+    return audioUnavailable();
+  }
+
+  const cancel = readProperty(synth, "cancel");
+  if (typeof cancel === "function") {
+    try {
+      (cancel as UnknownMethod).call(synth);
+    } catch {
+      // A stale queue is preferable to losing the current sequence.
+    }
+  }
+
+  try {
+    (speak as UnknownMethod).call(synth, firstUtterance);
+  } catch {
+    active = false;
+    return audioUnavailable();
+  }
+
+  return {
+    ok: true,
+    sequence: {
+      cancel() {
+        if (!active) return;
+        active = false;
+        if (typeof cancel === "function") {
+          try {
+            (cancel as UnknownMethod).call(synth);
+          } catch {
+            // The active token still prevents a late callback from continuing.
+          }
+        }
+      },
+    },
+  };
 }

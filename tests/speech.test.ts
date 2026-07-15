@@ -520,3 +520,82 @@ test("missing speech APIs return a non-fatal result", async () => {
     unavailable,
   );
 });
+
+test("sequence reads context before word with the British voice", async () => {
+  const { speakInOrder } = await loadSpeech();
+  const utterances: SequenceUtterance[] = [];
+  class SequenceUtterance {
+    readonly text: string;
+    lang = "";
+    voice?: unknown;
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+
+    constructor(text: string) {
+      this.text = text;
+      utterances.push(this);
+    }
+  }
+  const britishVoice = { name: "UK", lang: "en-GB" };
+  const calls: string[] = [];
+  const synth = {
+    getVoices: () => [{ name: "US", lang: "en-US" }, britishVoice],
+    cancel: () => calls.push("cancel"),
+    speak: (utterance: SequenceUtterance) =>
+      calls.push(`speak:${utterance.text}`),
+  };
+
+  const result = speakInOrder(
+    "Jesus got into the boat.",
+    "boat",
+    { synth, Utterance: SequenceUtterance },
+  );
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.deepEqual(calls, ["cancel", "speak:Jesus got into the boat."]);
+  assert.equal(utterances[0]?.lang, "en-GB");
+  assert.strictEqual(utterances[0]?.voice, britishVoice);
+
+  utterances[0]?.onend?.();
+
+  assert.deepEqual(calls, [
+    "cancel",
+    "speak:Jesus got into the boat.",
+    "speak:boat",
+  ]);
+  assert.equal(utterances[1]?.lang, "en-GB");
+  assert.strictEqual(utterances[1]?.voice, britishVoice);
+});
+
+test("cancelled sequence ignores a late context end event", async () => {
+  const { speakInOrder } = await loadSpeech();
+  const utterances: SequenceUtterance[] = [];
+  class SequenceUtterance {
+    readonly text: string;
+    lang = "";
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+
+    constructor(text: string) {
+      this.text = text;
+      utterances.push(this);
+    }
+  }
+  const calls: string[] = [];
+  const result = speakInOrder("A context.", "boat", {
+    synth: {
+      cancel: () => calls.push("cancel"),
+      speak: (utterance: SequenceUtterance) =>
+        calls.push(`speak:${utterance.text}`),
+    },
+    Utterance: SequenceUtterance,
+  });
+
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  result.sequence.cancel();
+  utterances[0]?.onend?.();
+
+  assert.deepEqual(calls, ["cancel", "speak:A context.", "cancel"]);
+});
