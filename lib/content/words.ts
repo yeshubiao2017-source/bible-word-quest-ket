@@ -20,16 +20,45 @@ export type ListeningPassage = Readonly<{ id: string; title: string; text: strin
 const BOAT_PHONICS: PhonicsExercise = Object.freeze({ pattern: "b _ t", answer: "oa", options: Object.freeze(["oa", "oo", "ou"]), soundBlocks: Object.freeze(["b", "oa", "t"]) });
 const LEGACY_PHONICS = new Set(["a2-fish", "a2-sheep", "a2-home"]);
 
+type MeaningSeed = Readonly<{ meaningZh: string }>;
+
+export function buildMeaningChoices(
+  target: MeaningSeed,
+  levelSeeds: readonly MeaningSeed[],
+  catalog: readonly MeaningSeed[],
+): readonly [string, string, string, string] {
+  const choices = [target.meaningZh];
+  const seen = new Set(choices);
+  const targetIndex = levelSeeds.indexOf(target);
+  const orderedLevel =
+    targetIndex < 0
+      ? levelSeeds
+      : [
+          ...levelSeeds.slice(targetIndex + 1),
+          ...levelSeeds.slice(0, targetIndex),
+        ];
+  for (const candidate of [...orderedLevel, ...catalog]) {
+    if (!seen.has(candidate.meaningZh)) {
+      choices.push(candidate.meaningZh);
+      seen.add(candidate.meaningZh);
+    }
+    if (choices.length === 4) {
+      return Object.freeze(choices) as readonly [string, string, string, string];
+    }
+  }
+  throw new Error(`INSUFFICIENT_MEANING_CHOICES:${target.meaningZh}`);
+}
+
 function toEntry(levelId: number, index: number): WordEntry {
   const seeds = WORD_SEED_LEVELS[levelId - 1]!;
   const seed = seeds[index]!;
-  const choices = [seed.meaningZh, seeds[(index + 1) % 25]!.meaningZh, seeds[(index + 2) % 25]!.meaningZh, seeds[(index + 3) % 25]!.meaningZh] as const;
+  const choices = buildMeaningChoices(seed, seeds, ALL_WORD_SEEDS);
   return Object.freeze({
     ...seed, levelId, level: "a2" as const,
     difficulty: levelId === 1 ? "a2-easy" as const : "a2-standard" as const,
-    choicesZh: Object.freeze(choices),
+    choicesZh: choices,
     storyGlosses: Object.freeze(seed.storyGlosses ? [...seed.storyGlosses] : []),
-    acceptedSpellings: Object.freeze([seed.word]),
+    acceptedSpellings: seed.acceptedSpellings,
     phonics: seed.id === "a2-boat" ? BOAT_PHONICS : LEGACY_PHONICS.has(seed.id)
       ? Object.freeze({ pattern: "_", answer: seed.word, options: Object.freeze([seed.word, "x"]), soundBlocks: Object.freeze([seed.word]) }) : null,
   });

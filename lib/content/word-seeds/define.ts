@@ -1,9 +1,31 @@
 import rawSelection from "../../../data/game/cambridge-a2-250-selection.json";
-import { parseSelection } from "../selection";
-import type { WordSeed, WordSeedRow } from "./types";
+import rawFullSelection from "../../../data/game/cambridge-a2-full-selection.json";
+import { parseFullSelection, parseSelection } from "../selection";
+import type {
+  FullWordSeedRow,
+  StoryGlossSeed,
+  WordSeed,
+  WordSeedRow,
+} from "./types";
 
 const selection = parseSelection(rawSelection);
 const selectionById = new Map(selection.map((row) => [row.gameWordId, row]));
+const fullSelection = parseFullSelection(rawFullSelection);
+const fullSelectionByQuestionId = new Map(
+  fullSelection.map((row) => [row.gameQuestionId, row]),
+);
+
+function freezeGlosses(
+  rawGlosses?: readonly StoryGlossSeed[],
+): readonly StoryGlossSeed[] | undefined {
+  return rawGlosses
+    ? Object.freeze(
+        rawGlosses.map(({ term, meaningZh }) =>
+          Object.freeze({ term, meaningZh }),
+        ),
+      )
+    : undefined;
+}
 
 function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
   const [id, partOfSpeech, sense, meaningZh, contextSentence, storyId, reference, rawGlosses] = input;
@@ -11,13 +33,7 @@ function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
   if (!selectionRow || selectionRow.levelId !== levelId) {
     throw new Error(`WORD_SEED_SELECTION_MISMATCH:${id}`);
   }
-  const storyGlosses = rawGlosses
-    ? Object.freeze(
-        rawGlosses.map(({ term, meaningZh }) =>
-          Object.freeze({ term, meaningZh }),
-        ),
-      )
-    : undefined;
+  const storyGlosses = freezeGlosses(rawGlosses);
   return Object.freeze({
     id,
     cardId: id,
@@ -32,6 +48,7 @@ function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
     ...(storyGlosses ? { storyGlosses } : {}),
     sourceStableId: selectionRow.sourceStableId,
     coverageStatus: "matched" as const,
+    acceptedSpellings: Object.freeze([selectionRow.headwordDisplay.replace(" (to)", "")]),
     ...(selectionRow.placementRepresentative
       ? { placementRepresentative: true as const }
       : {}),
@@ -44,4 +61,72 @@ export function defineLevelSeeds(
 ): readonly WordSeed[] {
   if (inputs.length !== 25) throw new Error(`WORD_SEED_COUNT:${levelId}`);
   return Object.freeze(inputs.map((input) => freezeSeed(input, levelId)));
+}
+
+function freezeFullSeed(input: FullWordSeedRow, levelId: number): WordSeed {
+  const [
+    id,
+    cardId,
+    word,
+    partOfSpeech,
+    sense,
+    meaningZh,
+    contextSentence,
+    contextKind,
+    storyId,
+    reference,
+    rawGlosses,
+  ] = input;
+  const selectionRow = fullSelectionByQuestionId.get(id);
+  if (!selectionRow || selectionRow.levelId !== levelId) {
+    throw new Error(`WORD_SEED_SELECTION_MISMATCH:${id}`);
+  }
+  if (selectionRow.gameCardId !== cardId) {
+    throw new Error(`WORD_SEED_CARD_MISMATCH:${id}`);
+  }
+  if (selectionRow.spokenWord !== word) {
+    throw new Error(`WORD_SEED_WORD_MISMATCH:${id}`);
+  }
+  if (selectionRow.posRaw !== partOfSpeech) {
+    throw new Error(`WORD_SEED_POS_MISMATCH:${id}`);
+  }
+  const storyGlosses = freezeGlosses(rawGlosses);
+  return Object.freeze({
+    id,
+    cardId,
+    word,
+    partOfSpeech,
+    sense,
+    meaningZh,
+    contextSentence,
+    contextKind,
+    storyId,
+    reference,
+    ...(storyGlosses ? { storyGlosses } : {}),
+    sourceStableId: selectionRow.sourceStableId,
+    coverageStatus: "matched" as const,
+    acceptedSpellings: Object.freeze([...selectionRow.acceptedSpellings]),
+    ...(selectionRow.placementRepresentative
+      ? { placementRepresentative: true as const }
+      : {}),
+  });
+}
+
+export function defineFullLevelSeeds(
+  levelId: number,
+  expectedCardCount: number,
+  inputs: readonly FullWordSeedRow[],
+): readonly WordSeed[] {
+  const seeds = inputs.map((input) => freezeFullSeed(input, levelId));
+  const questionIds = new Set(seeds.map(({ id }) => id));
+  if (questionIds.size !== seeds.length) {
+    throw new Error(`WORD_SEED_DUPLICATE_QUESTION:${levelId}`);
+  }
+  const actualCardCount = new Set(seeds.map(({ cardId }) => cardId)).size;
+  if (actualCardCount !== expectedCardCount) {
+    throw new Error(
+      `WORD_SEED_CARD_COUNT:${levelId}:${actualCardCount}:${expectedCardCount}`,
+    );
+  }
+  return Object.freeze(seeds);
 }

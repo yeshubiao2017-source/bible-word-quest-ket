@@ -47,6 +47,31 @@ test("catalog has ten levels, 250 unique words, and four choices", async () => {
   }
 });
 
+test("choice builder fills three unique distractors across variable level sizes", async () => {
+  const { buildMeaningChoices } = await loadModules();
+  const level = Object.freeze([
+    Object.freeze({ meaningZh: "船" }),
+    Object.freeze({ meaningZh: "山" }),
+    Object.freeze({ meaningZh: "山" }),
+    Object.freeze({ meaningZh: "湖" }),
+  ]);
+  const catalog = Object.freeze([
+    ...level,
+    Object.freeze({ meaningZh: "房子" }),
+  ]);
+
+  assert.deepEqual(buildMeaningChoices(level[0]!, level, catalog), [
+    "船",
+    "山",
+    "湖",
+    "房子",
+  ]);
+  assert.throws(
+    () => buildMeaningChoices(level[0]!, level, level),
+    /INSUFFICIENT_MEANING_CHOICES:船/,
+  );
+});
+
 test("boat exposes the approved vowel-choice exercise", async () => {
   const { WORDS } = await loadModules();
   const boat = WORDS.find(({ id }) => id === "a2-boat");

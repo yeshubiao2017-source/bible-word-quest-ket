@@ -19,6 +19,7 @@ export type WordSeed = Readonly<{
   storyGlosses?: readonly StoryGlossSeed[];
   sourceStableId: string;
   coverageStatus: "matched";
+  acceptedSpellings: readonly string[];
   placementRepresentative?: true;
 }>;
 
@@ -28,6 +29,20 @@ export type WordSeedRow = readonly [
   sense: string,
   meaningZh: string,
   contextSentence: string,
+  storyId: string,
+  reference: string,
+  storyGlosses?: readonly StoryGlossSeed[],
+];
+
+export type FullWordSeedRow = readonly [
+  id: string,
+  cardId: string,
+  word: string,
+  partOfSpeech: string,
+  sense: string,
+  meaningZh: string,
+  contextSentence: string,
+  contextKind: ContextKind,
   storyId: string,
   reference: string,
   storyGlosses?: readonly StoryGlossSeed[],
