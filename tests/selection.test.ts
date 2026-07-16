@@ -155,6 +155,14 @@ test("package exposes a source-required selection audit", () => {
     packageJson.scripts?.["test:selection-source"],
     "REQUIRE_SELECTION_SOURCE=1 tsx --test tests/selection.test.ts",
   );
+  assert.equal(
+    packageJson.scripts?.["test:vocab-source"],
+    "python -m unittest discover -s tests_py",
+  );
+  assert.equal(
+    packageJson.scripts?.["test:full-source"],
+    "REQUIRE_SELECTION_SOURCE=1 tsx --test tests/selection.test.ts tests/full-curriculum.test.ts",
+  );
 });
 
 test(

@@ -280,7 +280,7 @@ assert.equal(questionIdForCard("a2-may", 2), "a2-may-n");
 
 ```bash
 pixi run npm run test:content
-pixi run tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
+pixi run npm exec -- tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
 ```
 
 - [ ] **Step 3: 扩展 seed 类型**
@@ -328,7 +328,7 @@ export function progressIdForQuestion(questionId: string): string;
 
 ```bash
 pixi run npm run test:content
-pixi run tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
+pixi run npm exec -- tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
 pixi run npm run typecheck
 git diff --check
 git add lib/content tests/content.test.ts tests/word-seeds.test.ts tests/full-curriculum.test.ts
@@ -359,7 +359,7 @@ git commit -m "feat: 支持单词卡多词义变体"
 - [ ] **Step 3: 每完成一关运行局部审计**
 
 ```bash
-pixi run tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
+pixi run npm exec -- tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
 ```
 
 Expected: 已完成关卡不再报告缺失；未完成关卡继续 RED，直到 level 20 全部完成。
@@ -384,7 +384,7 @@ git commit -m "feat: 完成 A2 大等级二课程内容"
 - [ ] **Step 1: 将审计目标扩到 level 30 并确认 RED**
 
 ```bash
-pixi run tsx --test tests/full-curriculum.test.ts
+pixi run npm exec -- tsx --test tests/full-curriculum.test.ts
 ```
 
 - [ ] **Step 2: 逐关创作 350 个 card 的全部题目变体**
@@ -417,7 +417,7 @@ git commit -m "feat: 完成 A2 大等级三课程内容"
 - [ ] **Step 1: 将审计目标扩到 level 40 并确认 RED**
 
 ```bash
-pixi run tsx --test tests/full-curriculum.test.ts
+pixi run npm exec -- tsx --test tests/full-curriculum.test.ts
 ```
 
 Expected: FAIL，明确列出 level 31–40 尚缺的 source stable IDs；不得把缺失内容降级成 skip。
@@ -454,7 +454,7 @@ git commit -m "feat: 完成 A2 大等级四课程内容"
 - [ ] **Step 1: 将审计目标扩到全部 49 关并确认 RED**
 
 ```bash
-pixi run tsx --test tests/full-curriculum.test.ts
+pixi run npm exec -- tsx --test tests/full-curriculum.test.ts
 ```
 
 Expected: FAIL，明确列出 level 41–49 尚缺的 source stable IDs；已经完成的 level 1–40 保持通过。
@@ -468,7 +468,7 @@ Expected: FAIL，明确列出 level 41–49 尚缺的 source stable IDs；已经
 ```bash
 pixi run npm run test:content
 pixi run npm run test:full-source
-pixi run tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
+pixi run npm exec -- tsx --test tests/word-seeds.test.ts tests/full-curriculum.test.ts
 pixi run npm run typecheck
 git diff --check
 ```
@@ -515,7 +515,7 @@ assert.equal(requiredChallengeCorrect(15), 12);
 - [ ] **Step 2: 运行测试确认 RED**
 
 ```bash
-pixi run tsx --test tests/bands.test.ts tests/levels.test.ts tests/session.test.ts
+pixi run npm exec -- tsx --test tests/bands.test.ts tests/levels.test.ts tests/session.test.ts
 ```
 
 - [ ] **Step 3: 实现大等级和 49 关装配**
@@ -539,7 +539,7 @@ type BandDefinition = Readonly<{
 - [ ] **Step 5: 运行测试并提交**
 
 ```bash
-pixi run tsx --test tests/bands.test.ts tests/levels.test.ts tests/session.test.ts
+pixi run npm exec -- tsx --test tests/bands.test.ts tests/levels.test.ts tests/session.test.ts
 pixi run npm run typecheck
 git add lib/content lib/learning tests/bands.test.ts tests/levels.test.ts tests/session.test.ts
 git commit -m "feat: 支持五个大等级和四十九关"
@@ -587,7 +587,7 @@ type PlacementSummaryV2 = Readonly<{
 - [ ] **Step 5: 运行测试并提交**
 
 ```bash
-pixi run tsx --test tests/placement.test.ts tests/placement-flow.test.ts tests/progress.test.ts tests/ui.test.tsx
+pixi run npm exec -- tsx --test tests/placement.test.ts tests/placement-flow.test.ts tests/progress.test.ts tests/ui.test.tsx
 pixi run npm run typecheck
 git add lib/learning components/quiz/placement-result.tsx tests
 git commit -m "feat: 按五个大等级进行水平测试"
@@ -616,7 +616,7 @@ git commit -m "feat: 按五个大等级进行水平测试"
 - [ ] **Step 4: 运行存储和进度测试并提交**
 
 ```bash
-pixi run tsx --test tests/storage.test.ts tests/progress.test.ts
+pixi run npm exec -- tsx --test tests/storage.test.ts tests/progress.test.ts
 pixi run npm run typecheck
 git add lib/storage.ts lib/learning/progress.ts tests/storage.test.ts tests/progress.test.ts
 git commit -m "feat: 迁移完整课程本机进度"
@@ -652,7 +652,7 @@ git commit -m "feat: 迁移完整课程本机进度"
 
 ```bash
 pixi run npm run test:ui
-pixi run tsx --test tests/question-autoread.test.ts tests/session.test.ts
+pixi run npm exec -- tsx --test tests/question-autoread.test.ts tests/session.test.ts
 pixi run npm run lint
 pixi run npm run typecheck
 git add components app/globals.css tests

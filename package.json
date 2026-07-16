@@ -14,6 +14,8 @@
         "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
         "test:content": "tsx --test tests/content.test.ts",
         "test:selection-source": "REQUIRE_SELECTION_SOURCE=1 tsx --test tests/selection.test.ts",
+        "test:vocab-source": "python -m unittest discover -s tests_py",
+        "test:full-source": "REQUIRE_SELECTION_SOURCE=1 tsx --test tests/selection.test.ts tests/full-curriculum.test.ts",
         "test:domain": "tsx --test tests/progress.test.ts tests/learning.test.ts",
         "test:platform": "tsx --test tests/storage.test.ts tests/speech.test.ts",
         "test:session": "tsx --test tests/session.test.ts",
