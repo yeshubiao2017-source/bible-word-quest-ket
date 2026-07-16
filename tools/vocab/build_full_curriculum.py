@@ -75,13 +75,53 @@ def slugify_headword(headword: str) -> str:
     return slug
 
 
-def _canonical_spoken_word(headword: str) -> str:
-    primary = headword.split("/", 1)[0].strip()
-    primary = re.sub(r"\(([^()]*)\)", lambda match: match.group(1), primary)
-    primary = re.sub(r"\s+", " ", primary).strip()
-    if not primary:
+_PARENTHETICAL_SPELLING_ALIASES = {"cm", "kg", "km", "tv", "£"}
+
+
+def _collapse_word_form(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def _segment_word_forms(segment: str) -> list[str]:
+    segment = segment.replace("’", "'").replace("‘", "'").strip()
+    embedded = re.compile(r"(?<=[A-Za-z])\(([A-Za-z]+)\)")
+    without_embedded = embedded.sub("", segment)
+    preferred = embedded.sub(lambda match: match.group(1), segment)
+    parenthetical = re.findall(r"\(([^()]*)\)", preferred)
+    preferred = _collapse_word_form(re.sub(r"\([^()]*\)", " ", preferred))
+    alternate = _collapse_word_form(
+        re.sub(r"\([^()]*\)", " ", without_embedded)
+    )
+
+    forms = [preferred]
+    if alternate and alternate != preferred:
+        forms.append(alternate)
+    for raw_alias in parenthetical:
+        alias = _collapse_word_form(raw_alias)
+        if (
+            alias.casefold() in _PARENTHETICAL_SPELLING_ALIASES
+            and alias not in forms
+        ):
+            forms.append(alias)
+    return [form for form in forms if form]
+
+
+def _word_forms(headword: str) -> tuple[str, list[str]]:
+    forms: list[str] = []
+    for segment_index, segment in enumerate(headword.split("/")):
+        segment_forms = _segment_word_forms(segment)
+        if segment_index > 0 and forms and " " in forms[0]:
+            prefix = forms[0].rsplit(" ", 1)[0]
+            segment_forms = [
+                f"{prefix} {form}" if " " not in form else form
+                for form in segment_forms
+            ]
+        for form in segment_forms:
+            if form not in forms:
+                forms.append(form)
+    if not forms:
         raise CurriculumError("EMPTY_SPOKEN_WORD")
-    return primary
+    return forms[0], forms
 
 
 def _source_order(entry: dict[str, Any]) -> tuple[Any, ...]:
@@ -327,14 +367,14 @@ def build_rows(
             else:
                 question_id = _allocate_question_id(card_id, used_question_ids)
             headword = str(entry["headwordDisplay"])
-            spoken_word = _canonical_spoken_word(headword)
+            spoken_word, accepted_spellings = _word_forms(headword)
             rows.append(
                 {
                     "gameCardId": card_id,
                     "gameQuestionId": question_id,
                     "headwordDisplay": headword,
                     "spokenWord": spoken_word,
-                    "acceptedSpellings": [spoken_word],
+                    "acceptedSpellings": accepted_spellings,
                     "posRaw": str(entry["posRaw"]),
                     "sourceStableId": stable_id,
                     "sourcePage": int(entry["sourcePage"]),

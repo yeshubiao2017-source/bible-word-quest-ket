@@ -56,6 +56,68 @@ class LevelCapacityTest(unittest.TestCase):
 
 
 class BuildRowsTest(unittest.TestCase):
+    def test_spoken_words_exclude_usage_notes_and_keep_real_spelling_variants(self):
+        master = {
+            "entries": [
+                entry("listen (to)::v", "listen (to)", "v"),
+                entry("kilogramme (kg)::n", "kilogramme (kg)", "n"),
+                entry("television (tv)::n", "television (TV)", "n"),
+                entry("yog(h)urt::n", "yog(h)urt", "n"),
+                entry(
+                    "driving/driver's licence::n",
+                    "driving/driver’s licence",
+                    "n",
+                ),
+                entry(
+                    "give somebody a call/ring::phrase",
+                    "give somebody a call/ring",
+                    "phrase",
+                ),
+                entry("poor thing/you::phrase", "poor thing/you", "phrase"),
+                entry("smart (clever)::adj", "smart (clever)", "adj"),
+            ],
+            "topics": [],
+        }
+
+        rows = build_rows(master, [])
+        forms = {
+            row["headwordDisplay"]: (
+                row["spokenWord"],
+                row["acceptedSpellings"],
+            )
+            for row in rows
+        }
+
+        self.assertEqual(forms["listen (to)"], ("listen", ["listen"]))
+        self.assertEqual(
+            forms["kilogramme (kg)"],
+            ("kilogramme", ["kilogramme", "kg"]),
+        )
+        self.assertEqual(
+            forms["television (TV)"],
+            ("television", ["television", "TV"]),
+        )
+        self.assertEqual(
+            forms["yog(h)urt"],
+            ("yoghurt", ["yoghurt", "yogurt"]),
+        )
+        self.assertEqual(
+            forms["driving/driver’s licence"],
+            ("driving", ["driving", "driver's licence"]),
+        )
+        self.assertEqual(
+            forms["give somebody a call/ring"],
+            (
+                "give somebody a call",
+                ["give somebody a call", "give somebody a ring"],
+            ),
+        )
+        self.assertEqual(
+            forms["poor thing/you"],
+            ("poor thing", ["poor thing", "poor you"]),
+        )
+        self.assertEqual(forms["smart (clever)"], ("smart", ["smart"]))
+
     def test_duplicate_headwords_share_a_card_and_keep_distinct_question_ids(self):
         master = {
             "entries": [

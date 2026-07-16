@@ -1747,9 +1747,9 @@
     "gameCardId": "a2-listen",
     "gameQuestionId": "a2-listen",
     "headwordDisplay": "listen (to)",
-    "spokenWord": "listen to",
+    "spokenWord": "listen",
     "acceptedSpellings": [
-      "listen to"
+      "listen"
     ],
     "posRaw": "v",
     "sourceStableId": "listen (to)::v",
@@ -4133,7 +4133,8 @@
     "headwordDisplay": "grand(d)ad",
     "spokenWord": "granddad",
     "acceptedSpellings": [
-      "granddad"
+      "granddad",
+      "grandad"
     ],
     "posRaw": "n",
     "sourceStableId": "grand(d)ad::n",
@@ -5653,7 +5654,8 @@
     "headwordDisplay": "examination/exam",
     "spokenWord": "examination",
     "acceptedSpellings": [
-      "examination"
+      "examination",
+      "exam"
     ],
     "posRaw": "n",
     "sourceStableId": "examination/exam::n",
@@ -5765,7 +5767,8 @@
     "headwordDisplay": "maths/mathematics",
     "spokenWord": "maths",
     "acceptedSpellings": [
-      "maths"
+      "maths",
+      "mathematics"
     ],
     "posRaw": "n",
     "sourceStableId": "maths/mathematics::n",
@@ -6917,7 +6920,8 @@
     "headwordDisplay": "barbecue/barbeque",
     "spokenWord": "barbecue",
     "acceptedSpellings": [
-      "barbecue"
+      "barbecue",
+      "barbeque"
     ],
     "posRaw": "n",
     "sourceStableId": "barbecue/barbeque::n",
@@ -6965,7 +6969,8 @@
     "headwordDisplay": "cafe/café",
     "spokenWord": "cafe",
     "acceptedSpellings": [
-      "cafe"
+      "cafe",
+      "café"
     ],
     "posRaw": "n",
     "sourceStableId": "cafe/café::n",
@@ -7381,7 +7386,8 @@
     "headwordDisplay": "yog(h)urt",
     "spokenWord": "yoghurt",
     "acceptedSpellings": [
-      "yoghurt"
+      "yoghurt",
+      "yogurt"
     ],
     "posRaw": "n",
     "sourceStableId": "yog(h)urt::n",
@@ -8675,9 +8681,9 @@
     "gameCardId": "a2-railway-station",
     "gameQuestionId": "a2-railway-station",
     "headwordDisplay": "railway (station)",
-    "spokenWord": "railway station",
+    "spokenWord": "railway",
     "acceptedSpellings": [
-      "railway station"
+      "railway"
     ],
     "posRaw": "n",
     "sourceStableId": "railway (station)::n",
@@ -12709,7 +12715,8 @@
     "headwordDisplay": "v/versus",
     "spokenWord": "v",
     "acceptedSpellings": [
-      "v"
+      "v",
+      "versus"
     ],
     "posRaw": "prep",
     "sourceStableId": "v/versus::prep",
@@ -13059,9 +13066,9 @@
     "gameCardId": "a2-laptop-computer",
     "gameQuestionId": "a2-laptop-computer",
     "headwordDisplay": "laptop (computer)",
-    "spokenWord": "laptop computer",
+    "spokenWord": "laptop",
     "acceptedSpellings": [
-      "laptop computer"
+      "laptop"
     ],
     "posRaw": "n",
     "sourceStableId": "laptop (computer)::n",
@@ -13091,9 +13098,9 @@
     "gameCardId": "a2-mobile-phone",
     "gameQuestionId": "a2-mobile-phone",
     "headwordDisplay": "mobile (phone)",
-    "spokenWord": "mobile phone",
+    "spokenWord": "mobile",
     "acceptedSpellings": [
-      "mobile phone"
+      "mobile"
     ],
     "posRaw": "n",
     "sourceStableId": "mobile (phone)::n",
@@ -13155,9 +13162,9 @@
     "gameCardId": "a2-pc-personal-computer",
     "gameQuestionId": "a2-pc-personal-computer",
     "headwordDisplay": "PC (personal computer)",
-    "spokenWord": "PC personal computer",
+    "spokenWord": "PC",
     "acceptedSpellings": [
-      "PC personal computer"
+      "PC"
     ],
     "posRaw": "n",
     "sourceStableId": "pc (personal computer)::n",
@@ -13189,7 +13196,8 @@
     "headwordDisplay": "photo(graph)",
     "spokenWord": "photograph",
     "acceptedSpellings": [
-      "photograph"
+      "photograph",
+      "photo"
     ],
     "posRaw": "n",
     "sourceStableId": "photo(graph)::n",
@@ -13267,9 +13275,10 @@
     "gameCardId": "a2-television-tv",
     "gameQuestionId": "a2-television-tv",
     "headwordDisplay": "television (TV)",
-    "spokenWord": "television TV",
+    "spokenWord": "television",
     "acceptedSpellings": [
-      "television TV"
+      "television",
+      "TV"
     ],
     "posRaw": "n",
     "sourceStableId": "television (tv)::n",
@@ -13333,7 +13342,8 @@
     "headwordDisplay": "at / @",
     "spokenWord": "at",
     "acceptedSpellings": [
-      "at"
+      "at",
+      "@"
     ],
     "posRaw": "prep",
     "sourceStableId": "at/@::prep",
@@ -14053,7 +14063,8 @@
     "headwordDisplay": "driving/driver’s licence",
     "spokenWord": "driving",
     "acceptedSpellings": [
-      "driving"
+      "driving",
+      "driver's licence"
     ],
     "posRaw": "n",
     "sourceStableId": "driving/driver's licence::n",
@@ -14915,9 +14926,10 @@
     "gameCardId": "a2-pound",
     "gameQuestionId": "a2-pound",
     "headwordDisplay": "pound (£)",
-    "spokenWord": "pound £",
+    "spokenWord": "pound",
     "acceptedSpellings": [
-      "pound £"
+      "pound",
+      "£"
     ],
     "posRaw": "n",
     "sourceStableId": "pound (£)::n",
@@ -15253,7 +15265,9 @@
     "headwordDisplay": "centimetre/centimeter (cm)",
     "spokenWord": "centimetre",
     "acceptedSpellings": [
-      "centimetre"
+      "centimetre",
+      "centimeter",
+      "cm"
     ],
     "posRaw": "n",
     "sourceStableId": "centimetre/centimeter (cm)::n",
@@ -15397,7 +15411,8 @@
     "headwordDisplay": "gram(me)",
     "spokenWord": "gramme",
     "acceptedSpellings": [
-      "gramme"
+      "gramme",
+      "gram"
     ],
     "posRaw": "n",
     "sourceStableId": "gram(me)::n",
@@ -15475,9 +15490,10 @@
     "gameCardId": "a2-kilometre-km",
     "gameQuestionId": "a2-kilometre-km",
     "headwordDisplay": "kilometre (km)",
-    "spokenWord": "kilometre km",
+    "spokenWord": "kilometre",
     "acceptedSpellings": [
-      "kilometre km"
+      "kilometre",
+      "km"
     ],
     "posRaw": "n",
     "sourceStableId": "kilometre (km)::n",
@@ -25685,7 +25701,8 @@
     "headwordDisplay": "a/an",
     "spokenWord": "a",
     "acceptedSpellings": [
-      "a"
+      "a",
+      "an"
     ],
     "posRaw": "det",
     "sourceStableId": "a/an::det",
@@ -25781,7 +25798,8 @@
     "headwordDisplay": "blond(e)",
     "spokenWord": "blonde",
     "acceptedSpellings": [
-      "blonde"
+      "blonde",
+      "blond"
     ],
     "posRaw": "adj",
     "sourceStableId": "blond(e)::adj",
@@ -25813,7 +25831,8 @@
     "headwordDisplay": "centre/center",
     "spokenWord": "centre",
     "acceptedSpellings": [
-      "centre"
+      "centre",
+      "center"
     ],
     "posRaw": "n",
     "sourceStableId": "centre/center::n",
@@ -26165,7 +26184,8 @@
     "headwordDisplay": "kid(s)",
     "spokenWord": "kids",
     "acceptedSpellings": [
-      "kids"
+      "kids",
+      "kid"
     ],
     "posRaw": "n",
     "sourceStableId": "kid(s)::n",
@@ -26293,7 +26313,8 @@
     "headwordDisplay": "OK/okay",
     "spokenWord": "OK",
     "acceptedSpellings": [
-      "OK"
+      "OK",
+      "okay"
     ],
     "posRaw": "exclam",
     "sourceStableId": "ok/okay::exclam",
@@ -26517,7 +26538,8 @@
     "headwordDisplay": "all right/alright",
     "spokenWord": "all right",
     "acceptedSpellings": [
-      "all right"
+      "all right",
+      "all alright"
     ],
     "posRaw": "adj, adv & exclam",
     "sourceStableId": "all right/alright::adj+adv+exclam",
@@ -26563,9 +26585,9 @@
     "gameCardId": "a2-as-well-as",
     "gameQuestionId": "a2-as-well-as",
     "headwordDisplay": "as well (as)",
-    "spokenWord": "as well as",
+    "spokenWord": "as well",
     "acceptedSpellings": [
-      "as well as"
+      "as well"
     ],
     "posRaw": "prep",
     "sourceStableId": "as well (as)::prep",
@@ -26627,9 +26649,9 @@
     "gameCardId": "a2-design-planning",
     "gameQuestionId": "a2-design-planning",
     "headwordDisplay": "design (PLANNING)",
-    "spokenWord": "design PLANNING",
+    "spokenWord": "design",
     "acceptedSpellings": [
-      "design PLANNING"
+      "design"
     ],
     "posRaw": "n",
     "sourceStableId": "design (planning)::n",
@@ -26643,9 +26665,9 @@
     "gameCardId": "a2-design-process",
     "gameQuestionId": "a2-design-process",
     "headwordDisplay": "design (PROCESS)",
-    "spokenWord": "design PROCESS",
+    "spokenWord": "design",
     "acceptedSpellings": [
-      "design PROCESS"
+      "design"
     ],
     "posRaw": "n",
     "sourceStableId": "design (process)::n",
@@ -26659,9 +26681,9 @@
     "gameCardId": "a2-design-drawing",
     "gameQuestionId": "a2-design-drawing",
     "headwordDisplay": "design (DRAWING)",
-    "spokenWord": "design DRAWING",
+    "spokenWord": "design",
     "acceptedSpellings": [
-      "design DRAWING"
+      "design"
     ],
     "posRaw": "n",
     "sourceStableId": "design (drawing)::n",
@@ -26691,9 +26713,9 @@
     "gameCardId": "a2-follow-social-media",
     "gameQuestionId": "a2-follow-social-media",
     "headwordDisplay": "follow (SOCIAL MEDIA)",
-    "spokenWord": "follow SOCIAL MEDIA",
+    "spokenWord": "follow",
     "acceptedSpellings": [
-      "follow SOCIAL MEDIA"
+      "follow"
     ],
     "posRaw": "v",
     "sourceStableId": "follow (social media)::v",
@@ -26867,9 +26889,10 @@
     "gameCardId": "a2-kilogramme-kg",
     "gameQuestionId": "a2-kilogramme-kg",
     "headwordDisplay": "kilogramme (kg)",
-    "spokenWord": "kilogramme kg",
+    "spokenWord": "kilogramme",
     "acceptedSpellings": [
-      "kilogramme kg"
+      "kilogramme",
+      "kg"
     ],
     "posRaw": "n",
     "sourceStableId": "kilogramme (kg)::n",
@@ -26883,9 +26906,9 @@
     "gameCardId": "a2-link-technology",
     "gameQuestionId": "a2-link-technology",
     "headwordDisplay": "link (technology)",
-    "spokenWord": "link technology",
+    "spokenWord": "link",
     "acceptedSpellings": [
-      "link technology"
+      "link"
     ],
     "posRaw": "n",
     "sourceStableId": "link (technology)::n",
@@ -26901,7 +26924,8 @@
     "headwordDisplay": "lots / a lot",
     "spokenWord": "lots",
     "acceptedSpellings": [
-      "lots"
+      "lots",
+      "a lot"
     ],
     "posRaw": "n",
     "sourceStableId": "lots/a lot::n",
@@ -26915,9 +26939,9 @@
     "gameCardId": "a2-make-sure-that",
     "gameQuestionId": "a2-make-sure-that",
     "headwordDisplay": "make sure (that)",
-    "spokenWord": "make sure that",
+    "spokenWord": "make sure",
     "acceptedSpellings": [
-      "make sure that"
+      "make sure"
     ],
     "posRaw": "v",
     "sourceStableId": "make sure (that)::v",
@@ -26947,9 +26971,9 @@
     "gameCardId": "a2-natural-not-artificial",
     "gameQuestionId": "a2-natural-not-artificial",
     "headwordDisplay": "natural (NOT ARTIFICIAL)",
-    "spokenWord": "natural NOT ARTIFICIAL",
+    "spokenWord": "natural",
     "acceptedSpellings": [
-      "natural NOT ARTIFICIAL"
+      "natural"
     ],
     "posRaw": "adj",
     "sourceStableId": "natural (not artificial)::adj",
@@ -26963,9 +26987,9 @@
     "gameCardId": "a2-of-course-not",
     "gameQuestionId": "a2-of-course-not",
     "headwordDisplay": "of course (not)",
-    "spokenWord": "of course not",
+    "spokenWord": "of course",
     "acceptedSpellings": [
-      "of course not"
+      "of course"
     ],
     "posRaw": "adv",
     "sourceStableId": "of course (not)::adv",
@@ -27011,9 +27035,9 @@
     "gameCardId": "a2-perform-entertain",
     "gameQuestionId": "a2-perform-entertain",
     "headwordDisplay": "perform (ENTERTAIN)",
-    "spokenWord": "perform ENTERTAIN",
+    "spokenWord": "perform",
     "acceptedSpellings": [
-      "perform ENTERTAIN"
+      "perform"
     ],
     "posRaw": "v",
     "sourceStableId": "perform (entertain)::v",
@@ -27027,9 +27051,9 @@
     "gameCardId": "a2-performance-entertainment",
     "gameQuestionId": "a2-performance-entertainment",
     "headwordDisplay": "performance (ENTERTAINMENT)",
-    "spokenWord": "performance ENTERTAINMENT",
+    "spokenWord": "performance",
     "acceptedSpellings": [
-      "performance ENTERTAINMENT"
+      "performance"
     ],
     "posRaw": "n",
     "sourceStableId": "performance (entertainment)::n",
@@ -27077,7 +27101,8 @@
     "headwordDisplay": "poor thing/you",
     "spokenWord": "poor thing",
     "acceptedSpellings": [
-      "poor thing"
+      "poor thing",
+      "poor you"
     ],
     "posRaw": "adj",
     "sourceStableId": "poor thing/you::adj",
@@ -27093,7 +27118,8 @@
     "headwordDisplay": "prefer / would prefer",
     "spokenWord": "prefer",
     "acceptedSpellings": [
-      "prefer"
+      "prefer",
+      "would prefer"
     ],
     "posRaw": "v",
     "sourceStableId": "prefer/would prefer::v",
@@ -27107,9 +27133,9 @@
     "gameCardId": "a2-relax-become-happy",
     "gameQuestionId": "a2-relax-become-happy",
     "headwordDisplay": "relax (become happy)",
-    "spokenWord": "relax become happy",
+    "spokenWord": "relax",
     "acceptedSpellings": [
-      "relax become happy"
+      "relax"
     ],
     "posRaw": "v",
     "sourceStableId": "relax (become happy)::v",
@@ -27139,9 +27165,9 @@
     "gameCardId": "a2-share-digitally",
     "gameQuestionId": "a2-share-digitally",
     "headwordDisplay": "share (digitally)",
-    "spokenWord": "share digitally",
+    "spokenWord": "share",
     "acceptedSpellings": [
-      "share digitally"
+      "share"
     ],
     "posRaw": "v",
     "sourceStableId": "share (digitally)::v",
@@ -27171,9 +27197,9 @@
     "gameCardId": "a2-smart-stylish",
     "gameQuestionId": "a2-smart-stylish",
     "headwordDisplay": "smart (stylish)",
-    "spokenWord": "smart stylish",
+    "spokenWord": "smart",
     "acceptedSpellings": [
-      "smart stylish"
+      "smart"
     ],
     "posRaw": "adj",
     "sourceStableId": "smart (stylish)::adj",
@@ -27187,9 +27213,9 @@
     "gameCardId": "a2-smart-clever",
     "gameQuestionId": "a2-smart-clever",
     "headwordDisplay": "smart (clever)",
-    "spokenWord": "smart clever",
+    "spokenWord": "smart",
     "acceptedSpellings": [
-      "smart clever"
+      "smart"
     ],
     "posRaw": "adj",
     "sourceStableId": "smart (clever)::adj",
@@ -27235,9 +27261,9 @@
     "gameCardId": "a2-tune-music",
     "gameQuestionId": "a2-tune-music",
     "headwordDisplay": "tune (music)",
-    "spokenWord": "tune music",
+    "spokenWord": "tune",
     "acceptedSpellings": [
-      "tune music"
+      "tune"
     ],
     "posRaw": "n",
     "sourceStableId": "tune (music)::n",
@@ -27267,9 +27293,9 @@
     "gameCardId": "a2-will-ll",
     "gameQuestionId": "a2-will-ll",
     "headwordDisplay": "will ('ll)",
-    "spokenWord": "will 'll",
+    "spokenWord": "will",
     "acceptedSpellings": [
-      "will 'll"
+      "will"
     ],
     "posRaw": "mv",
     "sourceStableId": "will ('ll)::modal-v",
@@ -27397,7 +27423,8 @@
     "headwordDisplay": "give somebody a call/ring",
     "spokenWord": "give somebody a call",
     "acceptedSpellings": [
-      "give somebody a call"
+      "give somebody a call",
+      "give somebody a ring"
     ],
     "posRaw": "v",
     "sourceStableId": "give somebody a call/ring::v",
@@ -27523,9 +27550,9 @@
     "gameCardId": "a2-train-transitive-and-intransitive",
     "gameQuestionId": "a2-train-transitive-and-intransitive",
     "headwordDisplay": "train (transitive and intransitive)",
-    "spokenWord": "train transitive and intransitive",
+    "spokenWord": "train",
     "acceptedSpellings": [
-      "train transitive and intransitive"
+      "train"
     ],
     "posRaw": "v",
     "sourceStableId": "train (transitive and intransitive)::v",
@@ -27539,9 +27566,9 @@
     "gameCardId": "a2-training-transitive-and-intransitive",
     "gameQuestionId": "a2-training-transitive-and-intransitive",
     "headwordDisplay": "training (transitive and intransitive)",
-    "spokenWord": "training transitive and intransitive",
+    "spokenWord": "training",
     "acceptedSpellings": [
-      "training transitive and intransitive"
+      "training"
     ],
     "posRaw": "n",
     "sourceStableId": "training (transitive and intransitive)::n",
