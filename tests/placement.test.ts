@@ -13,16 +13,17 @@ const hasMessage = (expected: string) => (error: unknown): boolean =>
 
 function placementSessionFixture(prefix = "word") {
   return {
+    version: 2,
     wordIds: Array.from(
       { length: 50 },
       (_, index) => `${prefix}-${index + 1}`,
     ),
     index: 17,
-    levelScores: [5, 4, 3, 2, 0, 0, 0, 0, 0, 0],
+    bandScores: [8, 4, 0, 0, 0],
   };
 }
 
-test("placement uses all fifty words once and scores each level", async () => {
+test("placement uses ten unique questions from each band and scores five bands", async () => {
   const {
     LEVELS,
     advancePlacement,
@@ -34,23 +35,24 @@ test("placement uses all fifty words once and scores each level", async () => {
   const ids = buildPlacementWordIds(LEVELS);
   assert.equal(ids.length, 50);
   assert.equal(new Set(ids).size, 50);
-  assert.deepEqual(ids.slice(0, 5), LEVELS[0].placementWordIds);
-  assert.deepEqual(ids.slice(45), LEVELS[9].placementWordIds);
+  assert.deepEqual(ids.slice(0, 10), LEVELS.slice(0, 10).flatMap(({ placementWordIds }) => placementWordIds));
+  assert.deepEqual(ids.slice(40), LEVELS.slice(40).flatMap(({ placementWordIds }) => placementWordIds));
   assert.ok(Object.isFrozen(ids));
 
   let session: PlacementSession = startPlacement(LEVELS);
   assert.deepEqual(session, {
+    version: 2,
     wordIds: ids,
     index: 0,
-    levelScores: Array(10).fill(0),
+    bandScores: Array(5).fill(0),
   });
   assert.ok(Object.isFrozen(session));
-  assert.ok(Object.isFrozen(session.levelScores));
+  assert.ok(Object.isFrozen(session.bandScores));
   assert.equal(currentPlacementWordId(session), ids[0]);
 
-  const answers = Array.from({ length: 50 }, (_, index) => index % 5 !== 4);
+  const answers = Array.from({ length: 50 }, (_, index) => index % 10 < 8);
   let completed:
-    | Readonly<{ levelScores: readonly number[]; recommendedLevelId: number }>
+    | Readonly<{ bandScores: readonly number[]; recommendedBandId: number; recommendedLevelId: number }>
     | undefined;
   for (const answer of answers) {
     const snapshot: PlacementSession = structuredClone(session);
@@ -65,19 +67,21 @@ test("placement uses all fifty words once and scores each level", async () => {
 
   assert.deepEqual(completed, {
     done: true,
-    levelScores: Array(10).fill(4),
-    recommendedLevelId: 10,
+    bandScores: Array(5).fill(8),
+    recommendedBandId: 5,
+    recommendedLevelId: 41,
   });
 });
 
-test("recommendation finds sustained weakness and ignores isolated dips", async () => {
-  const { recommendLevel } = await loadPlacement();
+test("recommendation uses the first weak band and its first, fourth, or seventh level", async () => {
+  const { recommendPlacement } = await loadPlacement();
 
-  assert.equal(recommendLevel([0, 0, 5, 5, 5, 5, 5, 5, 5, 5]), 1);
-  assert.equal(recommendLevel([5, 5, 3, 2, 5, 5, 5, 5, 5, 5]), 3);
-  assert.equal(recommendLevel([5, 3, 5, 5, 5, 5, 5, 5, 5, 5]), 10);
-  assert.equal(recommendLevel([5, 5, 5, 5, 5, 5, 5, 5, 5, 2]), 10);
-  assert.equal(recommendLevel(Array(10).fill(5)), 10);
+  assert.deepEqual(recommendPlacement([0, 10, 10, 10, 10]), { recommendedBandId: 1, recommendedLevelId: 1 });
+  assert.deepEqual(recommendPlacement([4, 10, 10, 10, 10]), { recommendedBandId: 1, recommendedLevelId: 4 });
+  assert.deepEqual(recommendPlacement([7, 10, 10, 10, 10]), { recommendedBandId: 1, recommendedLevelId: 7 });
+  assert.deepEqual(recommendPlacement([8, 0, 10, 10, 10]), { recommendedBandId: 2, recommendedLevelId: 11 });
+  assert.deepEqual(recommendPlacement([8, 8, 8, 8, 7]), { recommendedBandId: 5, recommendedLevelId: 47 });
+  assert.deepEqual(recommendPlacement([10, 9, 8, 8, 8]), { recommendedBandId: 5, recommendedLevelId: 41 });
 });
 
 test("placement session parser returns an isolated frozen copy", async () => {
@@ -90,14 +94,14 @@ test("placement session parser returns an isolated frozen copy", async () => {
   assert.deepEqual(parsed, expected);
   assert.notStrictEqual(parsed, input);
   assert.notStrictEqual(parsed?.wordIds, input.wordIds);
-  assert.notStrictEqual(parsed?.levelScores, input.levelScores);
+  assert.notStrictEqual(parsed?.bandScores, input.bandScores);
   assert.ok(Object.isFrozen(parsed));
   assert.ok(Object.isFrozen(parsed?.wordIds));
-  assert.ok(Object.isFrozen(parsed?.levelScores));
+  assert.ok(Object.isFrozen(parsed?.bandScores));
 
   input.index = 49;
   input.wordIds[0] = "mutated-word";
-  input.levelScores[0] = 0;
+  input.bandScores[0] = 0;
   assert.deepEqual(parsed, expected);
   assert.equal(parsePlacementSession(null), null);
 });
@@ -105,8 +109,14 @@ test("placement session parser returns an isolated frozen copy", async () => {
 test("placement session parser reads each field once", async () => {
   const { parsePlacementSession } = await loadPlacement();
   const snapshot = placementSessionFixture();
-  const reads = { wordIds: 0, index: 0, levelScores: 0 };
+  const reads = { version: 0, wordIds: 0, index: 0, bandScores: 0 };
   const session = Object.defineProperties({}, {
+    version: {
+      get() {
+        reads.version += 1;
+        return reads.version === 1 ? snapshot.version : 1;
+      },
+    },
     wordIds: {
       get() {
         reads.wordIds += 1;
@@ -119,16 +129,16 @@ test("placement session parser reads each field once", async () => {
         return reads.index === 1 ? snapshot.index : 50;
       },
     },
-    levelScores: {
+    bandScores: {
       get() {
-        reads.levelScores += 1;
-        return reads.levelScores === 1 ? snapshot.levelScores : [6];
+        reads.bandScores += 1;
+        return reads.bandScores === 1 ? snapshot.bandScores : [11];
       },
     },
   });
 
   assert.deepEqual(parsePlacementSession(session), snapshot);
-  assert.deepEqual(reads, { wordIds: 1, index: 1, levelScores: 1 });
+  assert.deepEqual(reads, { version: 1, wordIds: 1, index: 1, bandScores: 1 });
 });
 
 test("placement session parser rejects malformed and inherited fields", async () => {
@@ -145,18 +155,21 @@ test("placement session parser rejects malformed and inherited fields", async ()
   };
   inheritedWordIdsPrototype[0] = valid.wordIds[0]!;
   Object.setPrototypeOf(inheritedWordIds, inheritedWordIdsPrototype);
-  const sparseScores = [...valid.levelScores];
+  const sparseScores = [...valid.bandScores];
   delete sparseScores[0];
   const inheritedSession = Object.create(valid) as unknown;
   const inheritedIndex = Object.assign(Object.create({ index: valid.index }), {
     wordIds: valid.wordIds,
-    levelScores: valid.levelScores,
+    version: valid.version,
+    bandScores: valid.bandScores,
   }) as unknown;
   const malformed: ReadonlyArray<readonly [string, unknown]> = [
     ["undefined", undefined],
     ["primitive", "session"],
     ["array", []],
-    ["missing index", { wordIds: valid.wordIds, levelScores: valid.levelScores }],
+    ["missing version", { wordIds: valid.wordIds, index: valid.index, bandScores: valid.bandScores }],
+    ["old version", { ...valid, version: 1 }],
+    ["missing index", { version: 2, wordIds: valid.wordIds, bandScores: valid.bandScores }],
     ["inherited session", inheritedSession],
     ["inherited index", inheritedIndex],
     ["forty-nine words", { ...valid, wordIds: valid.wordIds.slice(0, 49) }],
@@ -170,14 +183,14 @@ test("placement session parser rejects malformed and inherited fields", async ()
     ["negative index", { ...valid, index: -1 }],
     ["index at fifty", { ...valid, index: 50 }],
     ["fractional index", { ...valid, index: 1.5 }],
-    ["nine scores", { ...valid, levelScores: valid.levelScores.slice(0, 9) }],
-    ["sparse scores", { ...valid, levelScores: sparseScores }],
-    ["negative score", { ...valid, levelScores: [-1, ...valid.levelScores.slice(1)] }],
-    ["score above five", { ...valid, levelScores: [6, ...valid.levelScores.slice(1)] }],
-    ["fractional score", { ...valid, levelScores: [0.5, ...valid.levelScores.slice(1)] }],
-    ["score before any answer", { ...valid, index: 0, levelScores: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] }],
-    ["score in unopened level", { ...valid, index: 5, levelScores: [5, 1, 0, 0, 0, 0, 0, 0, 0, 0] }],
-    ["score above answered count", { ...valid, index: 7, levelScores: [5, 3, 0, 0, 0, 0, 0, 0, 0, 0] }],
+    ["four scores", { ...valid, bandScores: valid.bandScores.slice(0, 4) }],
+    ["sparse scores", { ...valid, bandScores: sparseScores }],
+    ["negative score", { ...valid, bandScores: [-1, ...valid.bandScores.slice(1)] }],
+    ["score above ten", { ...valid, bandScores: [11, ...valid.bandScores.slice(1)] }],
+    ["fractional score", { ...valid, bandScores: [0.5, ...valid.bandScores.slice(1)] }],
+    ["score before any answer", { ...valid, index: 0, bandScores: [1, 0, 0, 0, 0] }],
+    ["score in unopened band", { ...valid, index: 10, bandScores: [8, 1, 0, 0, 0] }],
+    ["score above answered count", { ...valid, index: 7, bandScores: [8, 0, 0, 0, 0] }],
   ];
 
   for (const [name, value] of malformed) {
@@ -247,19 +260,27 @@ test("placement rejects malformed runtime state", async () => {
   const {
     LEVELS,
     advancePlacement,
+    buildPlacementWordIds,
     currentPlacementWordId,
-    recommendLevel,
+    recommendPlacement,
     startPlacement,
   } = await loadPlacement();
   const session = startPlacement(LEVELS);
+  const sparseLevels = structuredClone(LEVELS);
+  delete (sparseLevels[0]!.placementWordIds as string[])[0];
 
   assert.throws(
-    () => recommendLevel([5, 5]),
-    hasMessage("INVALID_LEVEL_SCORES"),
+    () => buildPlacementWordIds(sparseLevels),
+    hasMessage("INVALID_PLACEMENT_LEVELS"),
+  );
+
+  assert.throws(
+    () => recommendPlacement([10, 10]),
+    hasMessage("INVALID_BAND_SCORES"),
   );
   assert.throws(
-    () => recommendLevel([5, 5, 5, 5, 5, 5, 5, 5, 5, 6]),
-    hasMessage("INVALID_LEVEL_SCORES"),
+    () => recommendPlacement([10, 10, 10, 10, 11]),
+    hasMessage("INVALID_BAND_SCORES"),
   );
   assert.throws(
     () => advancePlacement(session, "yes" as never),

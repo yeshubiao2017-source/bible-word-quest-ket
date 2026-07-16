@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LEVELS } from "../../lib/content/levels";
-import { WORDS } from "../../lib/content/words";
+import { WORD_CARD_INDEX } from "../../lib/content/words";
 import { MASTERED_AT } from "../../lib/learning/levels";
 import type { ChildProfile } from "../../lib/learning/progress";
 import { LevelPath } from "./level-path";
@@ -27,7 +27,7 @@ export function LearningHome({
   onRetakePlacement,
   onSwitchProfile,
 }: LearningHomeProps): ReactNode {
-  const catalogIds = new Set(WORDS.map(({ id }) => id));
+  const catalogIds = new Set(WORD_CARD_INDEX.byCardId.keys());
   const mastered = Object.entries(profile.progress).filter(
     ([wordId, word]) =>
       catalogIds.has(wordId) && word.meaning.mastery >= MASTERED_AT,
@@ -51,6 +51,11 @@ export function LearningHome({
 
       {profile.placement === null ? (
         <>
+          {profile.legacyPlacement ? (
+            <p className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-center font-bold text-amber-950">
+              旧版测评记录已保留。请完成新版 5 大等级测评，获取新的起始关卡建议。
+            </p>
+          ) : null}
           <section
             className="grid gap-3 sm:grid-cols-3"
             aria-label="学习功能概览"
@@ -59,7 +64,7 @@ export function LearningHome({
               50 题分层测评
             </p>
             <p className="rounded-2xl border-2 border-sky-200 bg-white p-4 text-center font-bold text-sky-900">
-              10 关词义闯关
+              5 个大等级 · 49 关
             </p>
             <p className="rounded-2xl border-2 border-amber-200 bg-white p-4 text-center font-bold text-amber-900">
               进度只保存在这台设备
@@ -108,6 +113,11 @@ export function LearningHome({
         </>
       ) : (
         <>
+          {profile.crowns.includes(49) ? (
+            <p className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-center text-lg font-black text-amber-950">
+              👑 完整课程已完成！49 关全部通关。
+            </p>
+          ) : null}
           <p className="rounded-2xl bg-white p-4 text-center font-bold text-emerald-900">
             上次测评推荐第 {profile.placement.recommendedLevelId} 关
           </p>

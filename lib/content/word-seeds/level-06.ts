@@ -26,4 +26,6 @@ export const LEVEL_06_SEEDS = defineLevelSeeds(6, [
   ["a2-happen", "v", "to take place", "发生", "The angel explained what would happen to Mary.", "angel-mary", "Luke 1:35 · simplified"],
   ["a2-plan", "n", "an idea for what to do", "计划", "Joseph made a plan to save grain.", "joseph-egypt", "Genesis 41:33–36 · simplified"],
   ["a2-word", "n", "a unit of language", "单词", "Jesus spoke a kind word to the woman.", "samaritan-woman", "John 4:26 · simplified"],
+] as const, [
+  ["a2-visit-n", "a2-visit", "visit", "n", "an occasion when someone goes to see a person or place", "一次拜访", "Our visit to the care home brought joy to the residents.", "faith-life", "service-visit", "Faith-life context · original"],
 ] as const);

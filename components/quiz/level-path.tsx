@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { LevelDefinition } from "../../lib/content/levels";
+import { BANDS, bandForLevel } from "../../lib/learning/bands";
 import {
   MASTERED_AT,
   canOpenChallenge,
@@ -17,7 +18,7 @@ export type LevelPathProps = Readonly<{
   onStartChallenge(levelId: number): void;
 }>;
 
-function statusForLevel(
+export function levelStatusFor(
   level: LevelDefinition,
   profile: ChildProfile,
 ): LevelStatus {
@@ -57,40 +58,94 @@ export function LevelPath({
   onOpenLevel,
   onStartChallenge,
 }: LevelPathProps): ReactNode {
+  const [expandedBandId, setExpandedBandId] = useState<number | null>(
+    bandForLevel(profile.unlockedThrough).id,
+  );
+
   return (
-    <section aria-label="KET单词关卡" className="space-y-3">
-      {levels.map((level, index) => {
-        const status = statusForLevel(level, profile);
-        const locked = status === "locked";
-        const challenge = status === "challenge";
+    <section aria-label="KET单词关卡" className="space-y-4">
+      {BANDS.map((band) => {
+        const bandLevels = band.levelIds.map((levelId) => levels[levelId - 1]!);
+        const expanded = expandedBandId === band.id;
+        const current = band.levelIds.includes(profile.unlockedThrough);
+        const crowned = band.levelIds.filter((levelId) =>
+          profile.crowns.includes(levelId)).length;
+        const panelId = `band-${band.id}-levels`;
         return (
-          <div
-            key={level.id}
-            className={`flex ${index % 2 === 0 ? "justify-start" : "justify-end"}`}
+          <section
+            key={band.id}
+            data-band-id={band.id}
+            data-band-current={current}
+            className="overflow-hidden rounded-3xl border-2 border-emerald-200 bg-emerald-50 shadow-[0_5px_0_#a7f3d0]"
           >
             <button
               type="button"
-              data-level-id={level.id}
-              data-level-status={status}
-              disabled={locked}
-              className="min-h-20 w-[86%] rounded-3xl border-2 border-emerald-300 bg-white p-4 text-left shadow-[0_5px_0_#a7f3d0] transition enabled:active:translate-y-1 enabled:active:shadow-none disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none sm:w-[72%]"
+              className="flex min-h-16 w-full items-center gap-3 px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-emerald-700"
+              aria-expanded={expanded}
+              aria-controls={panelId}
               onClick={() =>
-                challenge
-                  ? onStartChallenge(level.id)
-                  : onOpenLevel(level.id)
+                setExpandedBandId((openBandId) =>
+                  openBandId === band.id ? null : band.id,
+                )
               }
             >
-              <span className="mr-3 text-2xl" aria-hidden="true">
-                {statusIcon[status]}
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-black text-emerald-800">
+                {band.id}
               </span>
-              <span className="font-black text-slate-900">
-                第 {level.id} 关 · {level.title}
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-black text-slate-900">
+                  大等级 {band.id} · {band.title}
+                </span>
+                <span className="mt-0.5 block text-sm font-bold text-emerald-800">
+                  第 {band.levelIds[0]}–{band.levelIds.at(-1)} 关 · 已获 {crowned} 个皇冠
+                </span>
               </span>
-              <span className="mt-1 block pl-10 text-sm font-bold text-emerald-700">
-                {statusLabel[status]} · {level.wordIds.length} 个词
+              <span className="text-xl font-black text-emerald-800" aria-hidden="true">
+                {expanded ? "−" : "+"}
               </span>
             </button>
-          </div>
+
+            <div
+              id={panelId}
+              hidden={!expanded}
+              className="space-y-3 border-t-2 border-emerald-200 bg-amber-50 p-4"
+            >
+              {bandLevels.map((level) => {
+                const status = levelStatusFor(level, profile);
+                const locked = status === "locked";
+                const challenge = status === "challenge";
+                return (
+                  <div
+                    key={level.id}
+                    className={`flex ${level.id % 2 === 1 ? "justify-start" : "justify-end"}`}
+                  >
+                    <button
+                      type="button"
+                      data-level-id={level.id}
+                      data-level-status={status}
+                      disabled={locked}
+                      className="min-h-20 w-[90%] rounded-3xl border-2 border-emerald-300 bg-white p-4 text-left shadow-[0_5px_0_#a7f3d0] transition enabled:active:translate-y-1 enabled:active:shadow-none disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none sm:w-[78%]"
+                      onClick={() =>
+                        challenge
+                          ? onStartChallenge(level.id)
+                          : onOpenLevel(level.id)
+                      }
+                    >
+                      <span className="mr-3 text-2xl" aria-hidden="true">
+                        {statusIcon[status]}
+                      </span>
+                      <span className="font-black text-slate-900">
+                        第 {level.id} 关 · {level.title}
+                      </span>
+                      <span className="mt-1 block pl-10 text-sm font-bold text-emerald-700">
+                        {statusLabel[status]} · {level.wordIds.length} 个词
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         );
       })}
     </section>

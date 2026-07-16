@@ -26,6 +26,9 @@ function profileStatus(profile: ChildProfile): string {
   if (profile.placement) {
     return `进入关卡 · 推荐第 ${profile.placement.recommendedLevelId} 关`;
   }
+  if (profile.legacyPlacement) {
+    return "旧版测评已保存 · 开始新版测评";
+  }
   return "查看功能并开始测评";
 }
 
@@ -63,7 +66,7 @@ export function ProfileScreen({
           50 题分层测评
         </p>
         <p className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 text-center font-bold text-sky-900">
-          10 关词义闯关
+          5 个大等级 · 49 关
         </p>
         <p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-center font-bold text-amber-900">
           进度只保存在这台设备

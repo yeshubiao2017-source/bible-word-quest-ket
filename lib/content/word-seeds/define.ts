@@ -30,14 +30,21 @@ function freezeGlosses(
 function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
   const [id, partOfSpeech, sense, meaningZh, contextSentence, storyId, reference, rawGlosses] = input;
   const selectionRow = selectionById.get(id);
-  if (!selectionRow || selectionRow.levelId !== levelId) {
+  const fullSelectionRow = fullSelectionByQuestionId.get(id);
+  if (
+    !selectionRow ||
+    !fullSelectionRow ||
+    selectionRow.levelId !== levelId ||
+    fullSelectionRow.levelId !== levelId ||
+    fullSelectionRow.sourceStableId !== selectionRow.sourceStableId
+  ) {
     throw new Error(`WORD_SEED_SELECTION_MISMATCH:${id}`);
   }
   const storyGlosses = freezeGlosses(rawGlosses);
   return Object.freeze({
     id,
-    cardId: id,
-    word: selectionRow.headwordDisplay.replace(" (to)", ""),
+    cardId: fullSelectionRow.gameCardId,
+    word: fullSelectionRow.spokenWord,
     partOfSpeech,
     sense,
     meaningZh,
@@ -48,8 +55,8 @@ function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
     ...(storyGlosses ? { storyGlosses } : {}),
     sourceStableId: selectionRow.sourceStableId,
     coverageStatus: "matched" as const,
-    acceptedSpellings: Object.freeze([selectionRow.headwordDisplay.replace(" (to)", "")]),
-    ...(selectionRow.placementRepresentative
+    acceptedSpellings: Object.freeze([...fullSelectionRow.acceptedSpellings]),
+    ...(fullSelectionRow.placementRepresentative
       ? { placementRepresentative: true as const }
       : {}),
   });
@@ -58,9 +65,18 @@ function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
 export function defineLevelSeeds(
   levelId: number,
   inputs: readonly WordSeedRow[],
+  extraInputs: readonly FullWordSeedRow[] = [],
 ): readonly WordSeed[] {
   if (inputs.length !== 25) throw new Error(`WORD_SEED_COUNT:${levelId}`);
-  return Object.freeze(inputs.map((input) => freezeSeed(input, levelId)));
+  const seeds = [
+    ...inputs.map((input) => freezeSeed(input, levelId)),
+    ...extraInputs.map((input) => freezeFullSeed(input, levelId)),
+  ];
+  const cardCount = new Set(seeds.map(({ cardId }) => cardId)).size;
+  if (cardCount !== 25) {
+    throw new Error(`WORD_SEED_CARD_COUNT:${levelId}:${cardCount}:25`);
+  }
+  return Object.freeze(seeds);
 }
 
 function freezeFullSeed(input: FullWordSeedRow, levelId: number): WordSeed {

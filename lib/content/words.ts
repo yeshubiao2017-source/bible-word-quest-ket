@@ -1,4 +1,5 @@
 import { ALL_WORD_SEEDS, WORD_SEED_LEVELS } from "./word-seeds";
+import { buildCardIndex } from "./card-index";
 
 export type Difficulty = "a2-easy" | "a2-standard" | "b1-challenge";
 export type Level = "a2" | "b1";
@@ -67,6 +68,8 @@ function toEntry(levelId: number, index: number): WordEntry {
 export const WORDS: readonly WordEntry[] = Object.freeze(
   WORD_SEED_LEVELS.flatMap((seeds, levelIndex) => seeds.map((_, index) => toEntry(levelIndex + 1, index))),
 );
+
+export const WORD_CARD_INDEX = buildCardIndex(WORDS);
 
 export const LISTENING_PASSAGE: ListeningPassage = Object.freeze({
   id: "storm-listening-1", title: "Jesus Calms the Storm",

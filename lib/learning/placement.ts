@@ -1,12 +1,25 @@
 import type { LevelDefinition } from "../content/levels";
+import { BANDS, type BandDefinition } from "./bands";
+
+export type BandScores = readonly [number, number, number, number, number];
 
 export type PlacementSession = Readonly<{
+  version: 2;
   wordIds: readonly string[];
   index: number;
-  levelScores: readonly number[];
+  bandScores: BandScores;
 }>;
 
 export type PlacementSummary = Readonly<{
+  version: 2;
+  totalScore: number;
+  bandScores: BandScores;
+  recommendedBandId: BandDefinition["id"];
+  recommendedLevelId: number;
+  completedAt: string;
+}>;
+
+export type LegacyPlacementSummary = Readonly<{
   totalScore: number;
   levelScores: readonly number[];
   recommendedLevelId: number;
@@ -38,39 +51,50 @@ function isValidWordIds(value: unknown): value is readonly string[] {
   );
 }
 
-function isValidScores(value: unknown): value is readonly number[] {
+function isDenseCanonicalStringArray(value: unknown): value is readonly string[] {
+  if (!Array.isArray(value)) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    if (!Object.hasOwn(value, index) || !isCanonicalString(value[index])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isValidScores(value: unknown): value is BandScores {
   return hasOwnValidArrayEntries(
     value,
-    10,
+    5,
     (score) =>
       Number.isSafeInteger(score) &&
       (score as number) >= 0 &&
-      (score as number) <= 5,
+      (score as number) <= 10,
   );
 }
 
 function hasPossibleScoreProgress(
   index: number,
-  levelScores: readonly number[],
+  bandScores: BandScores,
 ): boolean {
-  return levelScores.every((score, levelIndex) => {
-    const completedInLevel = Math.min(
-      5,
-      Math.max(0, index - levelIndex * 5),
+  return bandScores.every((score, bandIndex) => {
+    const completedInBand = Math.min(
+      10,
+      Math.max(0, index - bandIndex * 10),
     );
-    return score <= completedInLevel;
+    return score <= completedInBand;
   });
 }
 
 function freezeSession(
   wordIds: readonly string[],
   index: number,
-  levelScores: readonly number[],
+  bandScores: BandScores,
 ): PlacementSession {
   return Object.freeze({
+    version: 2 as const,
     wordIds: Object.freeze([...wordIds]),
     index,
-    levelScores: Object.freeze([...levelScores]),
+    bandScores: Object.freeze([...bandScores]) as BandScores,
   });
 }
 
@@ -83,24 +107,27 @@ export function parsePlacementSession(value: unknown): PlacementSession | null {
     if (
       !Object.hasOwn(candidate, "wordIds") ||
       !Object.hasOwn(candidate, "index") ||
-      !Object.hasOwn(candidate, "levelScores")
+      !Object.hasOwn(candidate, "version") ||
+      !Object.hasOwn(candidate, "bandScores")
     ) {
       return null;
     }
+    const version = candidate.version;
     const wordIds = candidate.wordIds;
     const index = candidate.index;
-    const levelScores = candidate.levelScores;
+    const bandScores = candidate.bandScores;
     if (
+      version !== 2 ||
       !isValidWordIds(wordIds) ||
       !Number.isSafeInteger(index) ||
       (index as number) < 0 ||
       (index as number) >= 50 ||
-      !isValidScores(levelScores) ||
-      !hasPossibleScoreProgress(index as number, levelScores)
+      !isValidScores(bandScores) ||
+      !hasPossibleScoreProgress(index as number, bandScores)
     ) {
       return null;
     }
-    return freezeSession(wordIds, index as number, levelScores);
+    return freezeSession(wordIds, index as number, bandScores);
   } catch {
     return null;
   }
@@ -129,7 +156,7 @@ function validateSession(session: unknown): PlacementSession {
 export function buildPlacementWordIds(
   levels: readonly LevelDefinition[],
 ): readonly string[] {
-  if (!Array.isArray(levels) || levels.length !== 10) {
+  if (!Array.isArray(levels) || levels.length !== 49) {
     throw new Error("INVALID_PLACEMENT_LEVELS");
   }
   const wordIds: string[] = [];
@@ -138,15 +165,27 @@ export function buildPlacementWordIds(
     if (
       !level ||
       level.id !== index + 1 ||
-      !hasOwnValidArrayEntries(level.wordIds, 25, isCanonicalString) ||
-      !hasOwnValidArrayEntries(level.placementWordIds, 5, isCanonicalString) ||
-      !level.placementWordIds.every((wordId: string) => level.wordIds.includes(wordId))
+      !Array.isArray(level.wordIds) ||
+      level.wordIds.length === 0 ||
+      !isDenseCanonicalStringArray(level.wordIds) ||
+      new Set(level.wordIds).size !== level.wordIds.length ||
+      !isDenseCanonicalStringArray(level.placementWordIds)
     ) {
       throw new Error("INVALID_PLACEMENT_LEVELS");
     }
     wordIds.push(...level.placementWordIds);
   }
-  if (new Set(wordIds).size !== 50) {
+  const bandWordCounts = BANDS.map(({ levelIds }) =>
+    levelIds.reduce(
+      (count, levelId) => count + levels[levelId - 1]!.placementWordIds.length,
+      0,
+    ),
+  );
+  if (
+    bandWordCounts.some((count) => count !== 10) ||
+    wordIds.length !== 50 ||
+    new Set(wordIds).size !== 50
+  ) {
     throw new Error("INVALID_PLACEMENT_LEVELS");
   }
   return Object.freeze(wordIds);
@@ -155,7 +194,11 @@ export function buildPlacementWordIds(
 export function startPlacement(
   levels: readonly LevelDefinition[],
 ): PlacementSession {
-  return freezeSession(buildPlacementWordIds(levels), 0, Array(10).fill(0));
+  return freezeSession(
+    buildPlacementWordIds(levels),
+    0,
+    [0, 0, 0, 0, 0],
+  );
 }
 
 export function currentPlacementWordId(session: PlacementSession): string {
@@ -163,16 +206,28 @@ export function currentPlacementWordId(session: PlacementSession): string {
   return validated.wordIds[validated.index]!;
 }
 
-export function recommendLevel(levelScores: readonly number[]): number {
-  if (!isValidScores(levelScores)) {
-    throw new Error("INVALID_LEVEL_SCORES");
+export function recommendPlacement(
+  bandScores: readonly number[],
+): Readonly<{
+  recommendedBandId: BandDefinition["id"];
+  recommendedLevelId: number;
+}> {
+  if (!isValidScores(bandScores)) {
+    throw new Error("INVALID_BAND_SCORES");
   }
-  for (let index = 0; index < levelScores.length - 1; index += 1) {
-    if (levelScores[index]! < 4 && levelScores[index + 1]! < 4) {
-      return index + 1;
+  for (let index = 0; index < bandScores.length; index += 1) {
+    const score = bandScores[index]!;
+    if (score < 8) {
+      const recommendedBandId = (index + 1) as BandDefinition["id"];
+      const firstLevelId = BANDS[index]!.levelIds[0]!;
+      const anchorOffset = score >= 7 ? 6 : score >= 4 ? 3 : 0;
+      return Object.freeze({
+        recommendedBandId,
+        recommendedLevelId: firstLevelId + anchorOffset,
+      });
     }
   }
-  return 10;
+  return Object.freeze({ recommendedBandId: 5, recommendedLevelId: 41 });
 }
 
 export function advancePlacement(
@@ -182,7 +237,8 @@ export function advancePlacement(
   | Readonly<{ done: false; session: PlacementSession }>
   | Readonly<{
       done: true;
-      levelScores: readonly number[];
+      bandScores: BandScores;
+      recommendedBandId: BandDefinition["id"];
       recommendedLevelId: number;
     }> {
   const validated = validateSession(session);
@@ -190,17 +246,18 @@ export function advancePlacement(
     throw new Error("INVALID_PLACEMENT_ANSWER");
   }
 
-  const scores = [...validated.levelScores];
+  const scores = [...validated.bandScores] as [number, number, number, number, number];
   if (correct) {
-    const levelIndex = Math.floor(validated.index / 5);
-    scores[levelIndex] = scores[levelIndex]! + 1;
+    const bandIndex = Math.floor(validated.index / 10);
+    scores[bandIndex] = scores[bandIndex]! + 1;
   }
-  const frozenScores = Object.freeze(scores);
+  const frozenScores = Object.freeze(scores) as BandScores;
   if (validated.index === validated.wordIds.length - 1) {
+    const recommendation = recommendPlacement(frozenScores);
     return Object.freeze({
       done: true as const,
-      levelScores: frozenScores,
-      recommendedLevelId: recommendLevel(frozenScores),
+      bandScores: frozenScores,
+      ...recommendation,
     });
   }
   return Object.freeze({

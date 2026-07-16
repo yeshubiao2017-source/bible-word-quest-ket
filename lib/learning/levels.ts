@@ -1,3 +1,8 @@
+import {
+  questionIdForCard,
+  type CardIndex,
+  type CardVariant,
+} from "../content/card-index";
 import type { ChildProfile, TrackProgress } from "./progress";
 
 export const MASTERED_AT = 2;
@@ -158,4 +163,21 @@ export function buildChallengeWordIds(
     rng,
   ).slice(0, count - weak.length);
   return Object.freeze([...weak, ...remaining]);
+}
+
+export function resolveQuestionIds<T extends CardVariant>(
+  cardIds: readonly string[],
+  profile: ChildProfile,
+  cardIndex: CardIndex<T>,
+): readonly string[] {
+  validateWordIds(cardIds);
+  return Object.freeze(
+    cardIds.map((cardId) =>
+      questionIdForCard(
+        cardIndex,
+        cardId,
+        meaningProgress(profile, cardId).attempts,
+      ),
+    ),
+  );
 }

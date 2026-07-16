@@ -73,6 +73,7 @@ class BuildRowsTest(unittest.TestCase):
                     "give somebody a call/ring",
                     "phrase",
                 ),
+                entry("lots/a lot::phrase", "lots / a lot", "phrase"),
                 entry("poor thing/you::phrase", "poor thing/you", "phrase"),
                 entry("smart (clever)::adj", "smart (clever)", "adj"),
             ],
@@ -103,7 +104,10 @@ class BuildRowsTest(unittest.TestCase):
         )
         self.assertEqual(
             forms["driving/driver’s licence"],
-            ("driving", ["driving", "driver's licence"]),
+            (
+                "driving licence",
+                ["driving licence", "driver's licence"],
+            ),
         )
         self.assertEqual(
             forms["give somebody a call/ring"],
@@ -111,6 +115,10 @@ class BuildRowsTest(unittest.TestCase):
                 "give somebody a call",
                 ["give somebody a call", "give somebody a ring"],
             ),
+        )
+        self.assertEqual(
+            forms["lots / a lot"],
+            ("lots", ["lots", "a lot"]),
         )
         self.assertEqual(
             forms["poor thing/you"],

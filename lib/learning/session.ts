@@ -236,7 +236,7 @@ function validateWordRound(round: unknown): WordRound {
   if (
     !Number.isSafeInteger(candidate.levelId) ||
     (candidate.levelId as number) < 1 ||
-    (candidate.levelId as number) > 10 ||
+    (candidate.levelId as number) > 49 ||
     !Array.isArray(candidate.wordIds) ||
     candidate.wordIds.length < 1 ||
     candidate.wordIds.some(
@@ -280,7 +280,9 @@ export function startWordRound(
   wordIds: readonly string[],
   challenge: boolean,
 ): WordRound {
-  return freezeWordRound(levelId, wordIds, 0, 0, challenge);
+  return validateWordRound(
+    freezeWordRound(levelId, wordIds, 0, 0, challenge),
+  );
 }
 
 export function currentRoundWordId(round: WordRound): string {

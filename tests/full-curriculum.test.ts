@@ -3,6 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { parseFullSelection } from "../lib/content/selection";
+import {
+  ALL_WORD_SEEDS,
+  WORD_SEED_LEVELS,
+} from "../lib/content/word-seeds";
 
 const fullSelectionPath = resolve(
   "data/game/cambridge-a2-full-selection.json",
@@ -64,6 +68,60 @@ test("full selection maps 1727 source rows to 1722 cards across 49 levels", () =
     ...Array<number>(8).fill(50),
     22,
   ]);
+});
+
+test("runtime seeds cover every selected question and card across all 49 levels", () => {
+  const selection = loadFullSelection();
+  const selectionByQuestionId = new Map(
+    selection.map((row) => [row.gameQuestionId, row]),
+  );
+
+  assert.equal(WORD_SEED_LEVELS.length, 49);
+  assert.equal(ALL_WORD_SEEDS.length, 1727);
+  assert.equal(new Set(ALL_WORD_SEEDS.map(({ id }) => id)).size, 1727);
+  assert.equal(new Set(ALL_WORD_SEEDS.map(({ cardId }) => cardId)).size, 1722);
+  assert.deepEqual(
+    WORD_SEED_LEVELS.map(
+      (seeds) => new Set(seeds.map(({ cardId }) => cardId)).size,
+    ),
+    [
+      ...Array<number>(10).fill(25),
+      ...Array<number>(10).fill(30),
+      ...Array<number>(10).fill(35),
+      ...Array<number>(10).fill(40),
+      ...Array<number>(8).fill(50),
+      22,
+    ],
+  );
+
+  for (const seed of ALL_WORD_SEEDS) {
+    const row = selectionByQuestionId.get(seed.id);
+    assert.ok(row, seed.id);
+    assert.equal(seed.cardId, row.gameCardId, seed.id);
+    assert.equal(seed.word, row.spokenWord, seed.id);
+    if (row.levelId > 10 || seed.id === "a2-visit-n") {
+      assert.equal(seed.partOfSpeech, row.posRaw, seed.id);
+    }
+    assert.equal(seed.sourceStableId, row.sourceStableId, seed.id);
+    assert.deepEqual(seed.acceptedSpellings, row.acceptedSpellings, seed.id);
+    assert.equal(
+      seed.placementRepresentative === true,
+      row.placementRepresentative,
+      seed.id,
+    );
+    assert.ok(
+      seed.contextSentence.toLocaleLowerCase("en").includes(
+        seed.word.toLocaleLowerCase("en"),
+      ),
+      `${seed.id} context must contain ${seed.word}`,
+    );
+    assert.doesNotMatch(seed.contextSentence, /\bthe word\b/i, seed.id);
+    if (seed.contextKind === "bible-story") {
+      assert.match(seed.reference, / · simplified$/, seed.id);
+    } else {
+      assert.equal(seed.reference, "Faith-life context · original", seed.id);
+    }
+  }
 });
 
 test("full selection keeps exactly ten placement questions in each band", () => {

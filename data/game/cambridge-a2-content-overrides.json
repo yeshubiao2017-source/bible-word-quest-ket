@@ -1,0 +1,1625 @@
+{
+  "coat::n::01": {
+    "sense": "clothing worn over other clothes outdoors",
+    "meaningZh": "外套",
+    "contextSentence": "Mia wore her coat to church on a cold morning."
+  },
+  "coat::n::02": {
+    "sense": "a layer that covers a surface",
+    "meaningZh": "覆盖层",
+    "contextSentence": "The family put a fresh coat of paint on the old chair."
+  },
+  "congratulations!::exclam": {
+    "sense": "an expression used to praise someone's success",
+    "meaningZh": "祝贺",
+    "contextSentence": "Mia said, “congratulations!” when her friend finished the project."
+  },
+  "dvd player::n": {
+    "sense": "a machine that plays DVDs",
+    "meaningZh": "DVD 播放机",
+    "contextSentence": "The family used a DVD player to watch a film together."
+  },
+  "get fit::v": {
+    "sense": "to become healthy and strong through exercise",
+    "meaningZh": "变得健康强壮",
+    "contextSentence": "Mia walks with her family each week to get fit."
+  },
+  "guess what?::v": {
+    "sense": "an expression used before sharing surprising news",
+    "meaningZh": "你猜怎么着",
+    "contextSentence": "Mia said, “Guess what?” before sharing her good news."
+  },
+  "it::n": {
+    "sense": "information technology",
+    "meaningZh": "信息技术",
+    "contextSentence": "Mia studies IT so she can use computers safely."
+  },
+  "it::pron": {
+    "sense": "a pronoun used for a thing or animal already mentioned",
+    "meaningZh": "它",
+    "contextSentence": "Mia found the lost book and returned it to her friend."
+  },
+  "may::modal-v": {
+    "sense": "used to say that something is possible or permitted",
+    "meaningZh": "可能；可以",
+    "contextSentence": "Mia may help at the family activity this afternoon."
+  },
+  "may::n": {
+    "sense": "the fifth month of the year",
+    "meaningZh": "五月",
+    "contextSentence": "The family picnic will be in May."
+  },
+  "miss::n": {
+    "sense": "a title for an unmarried woman",
+    "meaningZh": "小姐",
+    "contextSentence": "Miss Green welcomes the children at church."
+  },
+  "miss::v": {
+    "sense": "to be too late to catch transport",
+    "meaningZh": "错过",
+    "contextSentence": "Mia did not want to miss the bus to school."
+  },
+  "oh dear!::exclam": {
+    "sense": "an expression of worry or disappointment",
+    "meaningZh": "哎呀",
+    "contextSentence": "Mia said, “oh dear!” when she dropped the box."
+  },
+  "poor thing/you::adj": {
+    "sense": "an expression showing sympathy for someone",
+    "meaningZh": "真可怜",
+    "contextSentence": "Mia said, “poor thing,” when she saw the tired kitten."
+  },
+  "social media::n": {
+    "sense": "websites and apps used to share messages and media",
+    "meaningZh": "社交媒体",
+    "contextSentence": "The family has rules for using social media safely."
+  },
+  "tourist information centre::n": {
+    "sense": "a place where visitors get local travel information",
+    "meaningZh": "游客信息中心",
+    "contextSentence": "The family asked for a map at the tourist information centre."
+  },
+  "yeah!::exclam": {
+    "sense": "an informal expression meaning yes",
+    "meaningZh": "是的；好啊",
+    "contextSentence": "Mia said, “Yeah!” when her friend invited her to join."
+  },
+  "advanced::adj": {
+    "sense": "at a higher or more difficult level",
+    "meaningZh": "高级的"
+  },
+  "apartment::n": {
+    "sense": "a set of rooms used as a home",
+    "meaningZh": "公寓"
+  },
+  "appointment::n": {
+    "sense": "an arranged time to meet someone",
+    "meaningZh": "预约；约会"
+  },
+  "bath::n": {
+    "sense": "the act of washing the whole body in water",
+    "meaningZh": "洗澡"
+  },
+  "bin::n": {
+    "sense": "a container for rubbish",
+    "meaningZh": "垃圾桶"
+  },
+  "board::n": {
+    "sense": "a flat surface used for writing or notices",
+    "meaningZh": "板；写字板"
+  },
+  "break::n+v": {
+    "sense": "to damage something or a short period of rest",
+    "meaningZh": "打破；休息"
+  },
+  "butter::n": {
+    "sense": "a soft yellow food made from milk",
+    "meaningZh": "黄油"
+  },
+  "can::n+modal-v": {
+    "sense": "a metal container or a modal verb showing ability",
+    "meaningZh": "罐；能够"
+  },
+  "chicken::n": {
+    "sense": "a farm bird or its meat used as food",
+    "meaningZh": "鸡；鸡肉"
+  },
+  "coach::n": {
+    "sense": "a person who trains a sports team or learner",
+    "meaningZh": "教练"
+  },
+  "cola::n": {
+    "sense": "a sweet brown fizzy drink",
+    "meaningZh": "可乐"
+  },
+  "cook::n+v": {
+    "sense": "a person who prepares food or the act of preparing food",
+    "meaningZh": "厨师；烹饪"
+  },
+  "cooker::n": {
+    "sense": "a kitchen appliance used for cooking food",
+    "meaningZh": "炉灶"
+  },
+  "cream::adj+n": {
+    "sense": "the thick pale part of milk or its pale colour",
+    "meaningZh": "奶油；奶油色"
+  },
+  "cupboard::n": {
+    "sense": "a cabinet with shelves for storing things",
+    "meaningZh": "橱柜"
+  },
+  "curry::n": {
+    "sense": "a dish cooked with hot spices",
+    "meaningZh": "咖喱"
+  },
+  "curtain::n": {
+    "sense": "cloth hung at a window for privacy or shade",
+    "meaningZh": "窗帘"
+  },
+  "disco::n": {
+    "sense": "a place or event where people dance to recorded music",
+    "meaningZh": "迪斯科舞会；舞厅"
+  },
+  "eraser::n": {
+    "sense": "an object used to remove pencil marks",
+    "meaningZh": "橡皮擦"
+  },
+  "flat::n": {
+    "sense": "a set of rooms used as a home",
+    "meaningZh": "公寓"
+  },
+  "gas::n": {
+    "sense": "fuel in a form like air, used for heating or cooking",
+    "meaningZh": "燃气；气体"
+  },
+  "glass::n+adj": {
+    "sense": "a drinking container or material made from glass",
+    "meaningZh": "玻璃杯；玻璃的"
+  },
+  "guest-house::n": {
+    "sense": "a small place where visitors pay to stay",
+    "meaningZh": "家庭旅馆；招待所"
+  },
+  "instructions::n-pl": {
+    "sense": "information that explains what to do",
+    "meaningZh": "说明；指示"
+  },
+  "juice::n": {
+    "sense": "a drink made from fruit or vegetables",
+    "meaningZh": "果汁"
+  },
+  "light::n+adj": {
+    "sense": "a lamp or brightness that lets people see",
+    "meaningZh": "灯；光"
+  },
+  "lift::n": {
+    "sense": "a machine that carries people between floors",
+    "meaningZh": "电梯"
+  },
+  "live::v": {
+    "sense": "to have your home in a place",
+    "meaningZh": "居住；生活"
+  },
+  "main course::n": {
+    "sense": "the largest or most important dish in a meal",
+    "meaningZh": "主菜"
+  },
+  "mark::n": {
+    "sense": "a score given for school work",
+    "meaningZh": "分数；记号"
+  },
+  "ms::n": {
+    "sense": "a title used before a woman's family name",
+    "meaningZh": "女士"
+  },
+  "mum::n": {
+    "sense": "an informal word for mother",
+    "meaningZh": "妈妈"
+  },
+  "mushroom::n": {
+    "sense": "a fungus with a round top that can be eaten",
+    "meaningZh": "蘑菇"
+  },
+  "orange::adj+n": {
+    "sense": "a round citrus fruit or its colour",
+    "meaningZh": "橙子；橙色的"
+  },
+  "park::n+v": {
+    "sense": "a public green area or the act of leaving a vehicle",
+    "meaningZh": "公园；停车"
+  },
+  "past::prep+n": {
+    "sense": "beyond a place or the time before now",
+    "meaningZh": "经过；过去"
+  },
+  "playground::n": {
+    "sense": "an outdoor area where children play",
+    "meaningZh": "操场；游乐场"
+  },
+  "practise::v": {
+    "sense": "to repeat an activity to improve at it",
+    "meaningZh": "练习"
+  },
+  "practice::n": {
+    "sense": "regular activity done to improve a skill",
+    "meaningZh": "练习"
+  },
+  "project::n": {
+    "sense": "a planned piece of work or study",
+    "meaningZh": "项目；课题"
+  },
+  "railway (station)::n": {
+    "sense": "a system of tracks used by trains",
+    "meaningZh": "铁路"
+  },
+  "roast::v+adj": {
+    "sense": "to cook food with dry heat or food cooked this way",
+    "meaningZh": "烘烤；烤制的"
+  },
+  "roundabout::n": {
+    "sense": "a circular road junction",
+    "meaningZh": "环岛"
+  },
+  "ruler::n": {
+    "sense": "a straight tool used for measuring or drawing lines",
+    "meaningZh": "尺子"
+  },
+  "sauce::n": {
+    "sense": "a liquid served with food to add flavour",
+    "meaningZh": "酱汁"
+  },
+  "shower::n": {
+    "sense": "a device or act of washing under falling water",
+    "meaningZh": "淋浴；淋浴器"
+  },
+  "sink::n": {
+    "sense": "a fixed basin used for washing dishes or hands",
+    "meaningZh": "水槽"
+  },
+  "square::n+adj": {
+    "sense": "an open area in a town, often surrounded by buildings",
+    "meaningZh": "广场"
+  },
+  "stay::v": {
+    "sense": "to remain in a place for a period of time",
+    "meaningZh": "停留"
+  },
+  "studies::n-pl": {
+    "sense": "school or university learning activities",
+    "meaningZh": "学业；学习"
+  },
+  "sweet::n+adj": {
+    "sense": "a small sugary food or having a sugar-like taste",
+    "meaningZh": "糖果；甜的"
+  },
+  "term::n": {
+    "sense": "one of the periods in a school year",
+    "meaningZh": "学期"
+  },
+  "underground::n+adj": {
+    "sense": "a city railway below the ground",
+    "meaningZh": "地铁；地下的"
+  },
+  "wash up::phr-v": {
+    "sense": "to wash plates, cups and cooking tools after a meal",
+    "meaningZh": "洗餐具"
+  },
+  "weekday::n": {
+    "sense": "a day from Monday to Friday",
+    "meaningZh": "工作日"
+  },
+  "act::v": {
+    "sense": "to perform a character in a play or film",
+    "meaningZh": "表演；扮演"
+  },
+  "bat::n": {
+    "sense": "a piece of sports equipment used to hit a ball",
+    "meaningZh": "球棒；球拍"
+  },
+  "blouse::n": {
+    "sense": "a shirt worn by a woman or girl",
+    "meaningZh": "女式衬衫"
+  },
+  "camp::v": {
+    "sense": "to stay in a tent for a short time",
+    "meaningZh": "露营"
+  },
+  "cap::n": {
+    "sense": "a soft hat with a front part that gives shade",
+    "meaningZh": "便帽"
+  },
+  "case::n": {
+    "sense": "a container used to carry or protect things",
+    "meaningZh": "箱子；盒子"
+  },
+  "cd::n": {
+    "sense": "a compact disc used to store music or data",
+    "meaningZh": "光盘"
+  },
+  "chemist::n": {
+    "sense": "a person who prepares and sells medicines",
+    "meaningZh": "药剂师"
+  },
+  "clean::adj+v": {
+    "sense": "not dirty or the act of removing dirt",
+    "meaningZh": "干净的；清洁"
+  },
+  "click::n+v": {
+    "sense": "to press a mouse button or make a short sharp sound",
+    "meaningZh": "点击；咔哒声"
+  },
+  "cost::n+v": {
+    "sense": "the price of something or to have a particular price",
+    "meaningZh": "费用；花费"
+  },
+  "costume::n": {
+    "sense": "clothes worn to look like a character",
+    "meaningZh": "戏服；装扮"
+  },
+  "cricket::n": {
+    "sense": "a sport played with a bat and ball by two teams",
+    "meaningZh": "板球"
+  },
+  "customer::n": {
+    "sense": "a person who buys goods or services",
+    "meaningZh": "顾客"
+  },
+  "delayed::adj": {
+    "sense": "happening later than planned",
+    "meaningZh": "延误的"
+  },
+  "digital::adj": {
+    "sense": "using computer technology or electronic signals",
+    "meaningZh": "数字的；数码的"
+  },
+  "download::n+v": {
+    "sense": "to copy data from the internet to a device",
+    "meaningZh": "下载"
+  },
+  "dr::n": {
+    "sense": "a title used before a doctor's name",
+    "meaningZh": "医生；博士（称谓）"
+  },
+  "draw::v": {
+    "sense": "to make a picture with a pencil or pen",
+    "meaningZh": "画；绘制"
+  },
+  "dress::n+v": {
+    "sense": "a one-piece item of clothing or the act of putting on clothes",
+    "meaningZh": "连衣裙；穿衣"
+  },
+  "driving/driver's licence::n": {
+    "sense": "an official document that allows someone to drive",
+    "meaningZh": "驾驶执照"
+  },
+  "email::n+v": {
+    "sense": "an electronic message or the act of sending one",
+    "meaningZh": "电子邮件；发邮件"
+  },
+  "exercise::n+v": {
+    "sense": "physical activity done to stay healthy",
+    "meaningZh": "锻炼；练习"
+  },
+  "exhibition::n": {
+    "sense": "a public show of art or interesting objects",
+    "meaningZh": "展览"
+  },
+  "fashion::n": {
+    "sense": "a popular style of clothes or appearance",
+    "meaningZh": "时尚"
+  },
+  "file::n": {
+    "sense": "a collection of information stored on a computer",
+    "meaningZh": "文件"
+  },
+  "film::n+v": {
+    "sense": "a movie or the act of recording moving pictures",
+    "meaningZh": "电影；拍摄"
+  },
+  "fit::adj": {
+    "sense": "healthy and strong, especially through exercise",
+    "meaningZh": "健康强壮的"
+  },
+  "fun::adj+n": {
+    "sense": "enjoyment or something enjoyable",
+    "meaningZh": "乐趣；有趣的"
+  },
+  "game::n": {
+    "sense": "an activity or sport played for enjoyment",
+    "meaningZh": "游戏；比赛"
+  },
+  "goal::n": {
+    "sense": "a point scored in sport or something you aim to achieve",
+    "meaningZh": "进球；目标"
+  },
+  "hoodie::n": {
+    "sense": "a casual top with a hood",
+    "meaningZh": "连帽衫"
+  },
+  "instrument::n": {
+    "sense": "an object used to make music",
+    "meaningZh": "乐器"
+  },
+  "jeans::n-pl": {
+    "sense": "trousers made from strong blue cotton cloth",
+    "meaningZh": "牛仔裤"
+  },
+  "jewellery::n": {
+    "sense": "decorative objects worn on the body",
+    "meaningZh": "珠宝首饰"
+  },
+  "jumper::n": {
+    "sense": "a warm knitted top worn over other clothes",
+    "meaningZh": "套头毛衣"
+  },
+  "laptop (computer)::n": {
+    "sense": "a small computer that can be carried",
+    "meaningZh": "笔记本电脑"
+  },
+  "mobile (phone)::n": {
+    "sense": "a portable telephone",
+    "meaningZh": "手机"
+  },
+  "mouse::n": {
+    "sense": "a small device used to control a computer pointer",
+    "meaningZh": "鼠标"
+  },
+  "pain::n": {
+    "sense": "an unpleasant physical feeling caused by injury or illness",
+    "meaningZh": "疼痛"
+  },
+  "paint::v+n": {
+    "sense": "to make a picture with paint or coloured liquid used for painting",
+    "meaningZh": "绘画；油漆"
+  },
+  "party::n": {
+    "sense": "a social event where people celebrate together",
+    "meaningZh": "聚会"
+  },
+  "phone::v+n": {
+    "sense": "a telephone or the act of calling someone",
+    "meaningZh": "电话；打电话"
+  },
+  "player::n": {
+    "sense": "a person who takes part in a game or sport",
+    "meaningZh": "运动员；选手"
+  },
+  "pool::n": {
+    "sense": "a swimming pool",
+    "meaningZh": "游泳池"
+  },
+  "pop::n": {
+    "sense": "popular modern music",
+    "meaningZh": "流行音乐"
+  },
+  "printer::n": {
+    "sense": "a machine that puts computer text or pictures on paper",
+    "meaningZh": "打印机"
+  },
+  "quiz::n": {
+    "sense": "a short test or question game",
+    "meaningZh": "小测验；问答游戏"
+  },
+  "race::n+v": {
+    "sense": "a competition to see who is fastest",
+    "meaningZh": "比赛；赛跑"
+  },
+  "radio::n": {
+    "sense": "a device or service for listening to broadcast programmes",
+    "meaningZh": "收音机；广播"
+  },
+  "rain::n+v": {
+    "sense": "water falling from clouds or the act of falling as rain",
+    "meaningZh": "雨；下雨"
+  },
+  "rest::n+v": {
+    "sense": "a period of relaxing or the act of relaxing",
+    "meaningZh": "休息"
+  },
+  "ride::n+v": {
+    "sense": "to travel on a bicycle, horse or similar vehicle",
+    "meaningZh": "骑；乘坐"
+  },
+  "riding::n": {
+    "sense": "the activity of travelling on a horse or bicycle",
+    "meaningZh": "骑马；骑行"
+  },
+  "ring::n+v": {
+    "sense": "a piece of jewellery for a finger or the act of making a bell sound",
+    "meaningZh": "戒指；响铃"
+  },
+  "rock::n": {
+    "sense": "a style of popular music with a strong beat",
+    "meaningZh": "摇滚乐"
+  },
+  "screen::n": {
+    "sense": "the flat part of a device that shows pictures or text",
+    "meaningZh": "屏幕"
+  },
+  "seat::n": {
+    "sense": "a place designed for someone to sit",
+    "meaningZh": "座位"
+  },
+  "skateboard::n": {
+    "sense": "a short board with wheels used for riding",
+    "meaningZh": "滑板"
+  },
+  "snow::n+v": {
+    "sense": "soft white ice falling from the sky or the act of falling as snow",
+    "meaningZh": "雪；下雪"
+  },
+  "space::n": {
+    "sense": "the area beyond Earth where stars and planets are found",
+    "meaningZh": "太空"
+  },
+  "star::n+v": {
+    "sense": "a bright object seen in the night sky or a leading performer",
+    "meaningZh": "星星；主演"
+  },
+  "surfboarding::n": {
+    "sense": "the sport of riding waves on a surfboard",
+    "meaningZh": "冲浪"
+  },
+  "swim::v+n": {
+    "sense": "to move through water or an occasion of swimming",
+    "meaningZh": "游泳"
+  },
+  "telephone::n+v": {
+    "sense": "a phone or the act of calling someone",
+    "meaningZh": "电话；打电话"
+  },
+  "text::n+v": {
+    "sense": "a written message or the act of sending one by phone",
+    "meaningZh": "短信；发短信"
+  },
+  "tie::n": {
+    "sense": "a long narrow piece of cloth worn around the neck",
+    "meaningZh": "领带"
+  },
+  "tour::n": {
+    "sense": "a journey made to visit several places",
+    "meaningZh": "游览；旅行"
+  },
+  "tram::n": {
+    "sense": "a vehicle that runs on rails along city streets",
+    "meaningZh": "有轨电车"
+  },
+  "v/versus::prep": {
+    "sense": "used to show that two people or teams are against each other",
+    "meaningZh": "对；与……相比"
+  },
+  "watch::n+v": {
+    "sense": "a small timepiece worn on the wrist or the act of looking carefully",
+    "meaningZh": "手表；观看"
+  },
+  "web::n": {
+    "sense": "the World Wide Web on the internet",
+    "meaningZh": "网络"
+  },
+  "album::n": {
+    "sense": "a book or digital collection of photographs or music",
+    "meaningZh": "相册；专辑"
+  },
+  "band::n": {
+    "sense": "a group of musicians who play together",
+    "meaningZh": "乐队"
+  },
+  "bill::n": {
+    "sense": "a written statement showing how much money is owed",
+    "meaningZh": "账单"
+  },
+  "born::v": {
+    "sense": "brought into life by birth",
+    "meaningZh": "出生"
+  },
+  "boring::adj": {
+    "sense": "not interesting",
+    "meaningZh": "无聊的"
+  },
+  "brilliant::adj": {
+    "sense": "extremely good or clever",
+    "meaningZh": "出色的；聪明的"
+  },
+  "businesswoman::n": {
+    "sense": "a woman who works in business",
+    "meaningZh": "女商人"
+  },
+  "cash::n+v": {
+    "sense": "money in coins or notes",
+    "meaningZh": "现金"
+  },
+  "cycle::v": {
+    "sense": "to ride a bicycle",
+    "meaningZh": "骑自行车"
+  },
+  "degree::n": {
+    "sense": "a university qualification or a unit of temperature",
+    "meaningZh": "学位；度"
+  },
+  "dive::v": {
+    "sense": "to jump into water head first or swim underwater",
+    "meaningZh": "跳水；潜水"
+  },
+  "drop::v": {
+    "sense": "to let something fall",
+    "meaningZh": "掉下；使落下"
+  },
+  "fail::v": {
+    "sense": "to be unsuccessful or not pass a test",
+    "meaningZh": "失败；不及格"
+  },
+  "fix::v": {
+    "sense": "to repair something that is broken",
+    "meaningZh": "修理"
+  },
+  "form::n": {
+    "sense": "a printed or online document with spaces for information",
+    "meaningZh": "表格"
+  },
+  "grade::n": {
+    "sense": "a mark showing the quality of school work",
+    "meaningZh": "成绩；等级"
+  },
+  "great::adj": {
+    "sense": "very good or important",
+    "meaningZh": "很棒的；重要的"
+  },
+  "guide::n": {
+    "sense": "a person who shows visitors around a place",
+    "meaningZh": "导游；向导"
+  },
+  "gym::n": {
+    "sense": "a place where people exercise or play indoor sport",
+    "meaningZh": "体育馆；健身房"
+  },
+  "hurry::v": {
+    "sense": "to move or do something quickly",
+    "meaningZh": "赶紧；匆忙"
+  },
+  "id::n": {
+    "sense": "a document or card that proves who someone is",
+    "meaningZh": "身份证明"
+  },
+  "just::adv": {
+    "sense": "only or a very short time ago",
+    "meaningZh": "只是；刚刚"
+  },
+  "least::adv": {
+    "sense": "to the smallest degree or amount",
+    "meaningZh": "最少；最低程度"
+  },
+  "mind::v": {
+    "sense": "to be bothered by something",
+    "meaningZh": "介意"
+  },
+  "now::adv": {
+    "sense": "at the present time",
+    "meaningZh": "现在"
+  },
+  "off::adv": {
+    "sense": "away from a place or not operating",
+    "meaningZh": "离开；关闭"
+  },
+  "order::n+v": {
+    "sense": "a request for goods or food, or the act of making that request",
+    "meaningZh": "订单；点餐"
+  },
+  "out::adv": {
+    "sense": "away from the inside of a place",
+    "meaningZh": "在外；出去"
+  },
+  "pence::n": {
+    "sense": "the plural form of penny, a British unit of money",
+    "meaningZh": "便士（复数）"
+  },
+  "point::v": {
+    "sense": "to show a direction or object with a finger",
+    "meaningZh": "指向"
+  },
+  "pound (£)::n": {
+    "sense": "a British unit of money or a unit of weight",
+    "meaningZh": "英镑；磅"
+  },
+  "rap::n": {
+    "sense": "a style of music with spoken words and a strong rhythm",
+    "meaningZh": "说唱音乐"
+  },
+  "scary::adj": {
+    "sense": "frightening",
+    "meaningZh": "可怕的"
+  },
+  "serve::v": {
+    "sense": "to help a customer or bring food to someone",
+    "meaningZh": "服务；上菜"
+  },
+  "set::n": {
+    "sense": "a group of similar things that belong together",
+    "meaningZh": "一套；一组"
+  },
+  "smoke::v": {
+    "sense": "to breathe in smoke from a cigarette",
+    "meaningZh": "吸烟"
+  },
+  "sound::v": {
+    "sense": "to seem in a particular way when heard or described",
+    "meaningZh": "听起来"
+  },
+  "stage::n": {
+    "sense": "a raised area where performers act or play music",
+    "meaningZh": "舞台"
+  },
+  "stamp::n": {
+    "sense": "a small piece of paper paid for and put on a letter",
+    "meaningZh": "邮票"
+  },
+  "steal::v": {
+    "sense": "to take something that belongs to another person",
+    "meaningZh": "偷窃"
+  },
+  "still::adv": {
+    "sense": "continuing up to the present time",
+    "meaningZh": "仍然"
+  },
+  "stuff::n": {
+    "sense": "things or materials whose exact name is not important",
+    "meaningZh": "东西；材料"
+  },
+  "total::adj+n": {
+    "sense": "the complete amount or number",
+    "meaningZh": "总计；全部的"
+  },
+  "unhappy::n": {
+    "sense": "not happy or pleased",
+    "meaningZh": "不开心的"
+  },
+  "very::adv": {
+    "sense": "used to make an adjective or adverb stronger",
+    "meaningZh": "非常"
+  },
+  "action::adj": {
+    "sense": "describing a film or story with exciting events",
+    "meaningZh": "动作的"
+  },
+  "around::adv+prep": {
+    "sense": "on every side of something or in different places nearby",
+    "meaningZh": "在周围；到处"
+  },
+  "awesome::adj": {
+    "sense": "extremely good or impressive",
+    "meaningZh": "很棒的"
+  },
+  "become::v": {
+    "sense": "to begin to be something",
+    "meaningZh": "变得；成为"
+  },
+  "channel::n": {
+    "sense": "a television or radio station",
+    "meaningZh": "频道"
+  },
+  "colour::n+v": {
+    "sense": "a colour or the act of adding colour to a picture",
+    "meaningZh": "颜色；涂色"
+  },
+  "contact::n+v": {
+    "sense": "communication with someone or the act of communicating",
+    "meaningZh": "联系"
+  },
+  "enough::adv+det+pron": {
+    "sense": "as much or as many as needed",
+    "meaningZh": "足够"
+  },
+  "except::conj+prep": {
+    "sense": "not including someone or something",
+    "meaningZh": "除……之外"
+  },
+  "extinct::adj": {
+    "sense": "no longer existing as a living species",
+    "meaningZh": "灭绝的"
+  },
+  "gallery::n": {
+    "sense": "a place where paintings or other art are shown",
+    "meaningZh": "美术馆；画廊"
+  },
+  "ground::n": {
+    "sense": "the surface of the earth",
+    "meaningZh": "地面"
+  },
+  "horror::adj": {
+    "sense": "describing a story or film intended to frighten people",
+    "meaningZh": "恐怖的"
+  },
+  "matter::n+v": {
+    "sense": "a subject or situation, or to be important",
+    "meaningZh": "事情；要紧"
+  },
+  "notice::n": {
+    "sense": "a written sign or announcement that gives information",
+    "meaningZh": "通知；告示"
+  },
+  "pardon::exclam": {
+    "sense": "an expression used to ask someone to repeat something",
+    "meaningZh": "请再说一遍；抱歉"
+  },
+  "partner::n": {
+    "sense": "a person who does an activity with another person",
+    "meaningZh": "伙伴；搭档"
+  },
+  "please::v+exclam": {
+    "sense": "a polite expression used when asking for something",
+    "meaningZh": "请"
+  },
+  "popular::adj": {
+    "sense": "liked or enjoyed by many people",
+    "meaningZh": "受欢迎的"
+  },
+  "present::n": {
+    "sense": "something given to someone as a gift",
+    "meaningZh": "礼物"
+  },
+  "program::n": {
+    "sense": "a television, radio or computer programme",
+    "meaningZh": "节目；程序"
+  },
+  "really::adv": {
+    "sense": "in fact or used to make a statement stronger",
+    "meaningZh": "真的；非常"
+  },
+  "repeat::v": {
+    "sense": "to say or do something again",
+    "meaningZh": "重复"
+  },
+  "review::n": {
+    "sense": "a report giving an opinion or a period of looking again at learning",
+    "meaningZh": "评论；复习"
+  },
+  "running::n": {
+    "sense": "the activity or sport of running",
+    "meaningZh": "跑步"
+  },
+  "scooter::n": {
+    "sense": "a small two-wheeled vehicle ridden while standing",
+    "meaningZh": "踏板车"
+  },
+  "several::det+pron": {
+    "sense": "more than two but not many",
+    "meaningZh": "几个；若干"
+  },
+  "shampoo::n+v": {
+    "sense": "liquid used to wash hair or the act of washing it",
+    "meaningZh": "洗发水；洗头"
+  },
+  "single::adj": {
+    "sense": "only one or not married",
+    "meaningZh": "单个的；单身的"
+  },
+  "speaker::n": {
+    "sense": "a person who speaks or a device that produces sound",
+    "meaningZh": "说话者；扬声器"
+  },
+  "striped::adj": {
+    "sense": "having a pattern of long narrow lines",
+    "meaningZh": "有条纹的"
+  },
+  "stripes::n": {
+    "sense": "long narrow lines of colour",
+    "meaningZh": "条纹"
+  },
+  "theirs::pron": {
+    "sense": "the one or ones that belong to them",
+    "meaningZh": "他们的东西"
+  },
+  "trainer::n": {
+    "sense": "a sports shoe or a person who trains others",
+    "meaningZh": "运动鞋；教练"
+  },
+  "trouble::n": {
+    "sense": "problems or difficulty",
+    "meaningZh": "麻烦；困难"
+  },
+  "upload::v": {
+    "sense": "to copy a file from a device to the internet",
+    "meaningZh": "上传"
+  },
+  "variety::n": {
+    "sense": "a collection of different types of things",
+    "meaningZh": "种类；多样性"
+  },
+  "would::modal-v": {
+    "sense": "used for imagined situations, polite requests or past habits",
+    "meaningZh": "会；将会"
+  },
+  "a/an::det": {
+    "sense": "an indefinite article used before a singular noun",
+    "meaningZh": "一个（不定冠词）"
+  },
+  "accommodation::n": {
+    "sense": "a place where someone can stay",
+    "meaningZh": "住宿；住处"
+  },
+  "afterwards::adv": {
+    "sense": "after an event or time already mentioned",
+    "meaningZh": "之后；后来"
+  },
+  "blond(e)::adj": {
+    "sense": "having pale yellow or golden hair",
+    "meaningZh": "金发的"
+  },
+  "break down::phr-v": {
+    "sense": "to stop working because of a fault",
+    "meaningZh": "出故障"
+  },
+  "bring back::v": {
+    "sense": "to return with someone or something",
+    "meaningZh": "带回来"
+  },
+  "by the way::prep-phr": {
+    "sense": "an expression used to add a new or extra comment",
+    "meaningZh": "顺便说一下"
+  },
+  "celebrity::n": {
+    "sense": "a famous person",
+    "meaningZh": "名人"
+  },
+  "certainly::adv": {
+    "sense": "used to show that something is definite or to agree politely",
+    "meaningZh": "当然；肯定地"
+  },
+  "character::n": {
+    "sense": "a person in a story or a person's qualities",
+    "meaningZh": "角色；性格"
+  },
+  "creature::n": {
+    "sense": "a living animal or being",
+    "meaningZh": "生物；动物"
+  },
+  "crossing::n": {
+    "sense": "a place where people can safely cross a road",
+    "meaningZh": "人行横道；交叉口"
+  },
+  "design (drawing)::n": {
+    "sense": "a drawing that shows how something should look",
+    "meaningZh": "设计图"
+  },
+  "design (planning)::n": {
+    "sense": "the planning of how something will look or work",
+    "meaningZh": "设计；规划"
+  },
+  "design (process)::n": {
+    "sense": "the process of planning how something will look or work",
+    "meaningZh": "设计过程"
+  },
+  "directions::n": {
+    "sense": "instructions that explain how to reach a place",
+    "meaningZh": "路线指引；说明"
+  },
+  "fall over::phr-v": {
+    "sense": "to lose balance and fall to the ground",
+    "meaningZh": "跌倒"
+  },
+  "fast food::n": {
+    "sense": "food prepared and served very quickly",
+    "meaningZh": "快餐"
+  },
+  "feelings::n": {
+    "sense": "emotions such as happiness, sadness or worry",
+    "meaningZh": "感受；情绪"
+  },
+  "fill in::phr-v": {
+    "sense": "to write the required information in a form",
+    "meaningZh": "填写"
+  },
+  "find out::phr-v": {
+    "sense": "to discover information",
+    "meaningZh": "查明；弄清"
+  },
+  "follow (social media)::v": {
+    "sense": "to choose to receive a person's or group's social media posts",
+    "meaningZh": "关注"
+  },
+  "get off::phr-v": {
+    "sense": "to leave a bus, train or other vehicle",
+    "meaningZh": "下车"
+  },
+  "get on::phr-v": {
+    "sense": "to enter a bus, train or other vehicle",
+    "meaningZh": "上车"
+  },
+  "give somebody a call/ring::v": {
+    "sense": "to telephone someone",
+    "meaningZh": "给某人打电话",
+    "contextSentence": "Mia will give somebody a call when she needs to speak with them."
+  },
+  "grow up::phr-v": {
+    "sense": "to develop from a child into an adult",
+    "meaningZh": "长大"
+  },
+  "headphones::n": {
+    "sense": "a device worn over or in the ears for listening",
+    "meaningZh": "耳机"
+  },
+  "identification::n": {
+    "sense": "an official document that proves who someone is",
+    "meaningZh": "身份证明"
+  },
+  "immediately::adv": {
+    "sense": "without waiting or delay",
+    "meaningZh": "立即；马上"
+  },
+  "kid(s)::n": {
+    "sense": "a child or young person",
+    "meaningZh": "孩子"
+  },
+  "link (technology)::n": {
+    "sense": "a connection that opens another web page or digital resource",
+    "meaningZh": "链接"
+  },
+  "look out::phr-v": {
+    "sense": "to be careful because there may be danger",
+    "meaningZh": "小心；当心"
+  },
+  "make sure (that)::v": {
+    "sense": "to check that something is true or has been done",
+    "meaningZh": "确保"
+  },
+  "make-up::n": {
+    "sense": "coloured products put on the face",
+    "meaningZh": "化妆品"
+  },
+  "microphone::n": {
+    "sense": "a device used to make a voice or sound louder or record it",
+    "meaningZh": "麦克风"
+  },
+  "next to::prep": {
+    "sense": "beside or very near someone or something",
+    "meaningZh": "紧挨着；在旁边"
+  },
+  "painting::n": {
+    "sense": "a picture made with paint",
+    "meaningZh": "绘画；画作"
+  },
+  "perform (entertain)::v": {
+    "sense": "to entertain people by acting, singing or playing music",
+    "meaningZh": "表演"
+  },
+  "performance (entertainment)::n": {
+    "sense": "an event where people act, sing or play music for an audience",
+    "meaningZh": "演出；表演"
+  },
+  "pick up::phr-v": {
+    "sense": "to lift something or collect someone",
+    "meaningZh": "捡起；接人"
+  },
+  "put on::phr-v": {
+    "sense": "to place clothes on the body",
+    "meaningZh": "穿上"
+  },
+  "relax (become happy)::v": {
+    "sense": "to rest and become calm or happy",
+    "meaningZh": "放松"
+  },
+  "right hand::adj": {
+    "sense": "on or relating to the right side",
+    "meaningZh": "右手边的"
+  },
+  "share (digitally)::v": {
+    "sense": "to send digital information so other people can see it",
+    "meaningZh": "分享"
+  },
+  "shopping centre::n": {
+    "sense": "a large building or area containing many shops",
+    "meaningZh": "购物中心"
+  },
+  "smart (clever)::adj": {
+    "sense": "clever and able to learn quickly",
+    "meaningZh": "聪明的"
+  },
+  "smart (stylish)::adj": {
+    "sense": "neat and stylish in appearance",
+    "meaningZh": "时髦整洁的"
+  },
+  "spelling::n": {
+    "sense": "the correct order of letters in a word",
+    "meaningZh": "拼写"
+  },
+  "take off::phr-v": {
+    "sense": "to remove clothes or to leave the ground in an aircraft",
+    "meaningZh": "脱下；起飞"
+  },
+  "take part::v": {
+    "sense": "to join an activity",
+    "meaningZh": "参加"
+  },
+  "text message::n": {
+    "sense": "a short written message sent by phone",
+    "meaningZh": "短信"
+  },
+  "transport::n": {
+    "sense": "vehicles and systems used to move people or goods",
+    "meaningZh": "交通；运输"
+  },
+  "unfortunately::adj": {
+    "sense": "used to say that something is unlucky or disappointing",
+    "meaningZh": "不幸地；可惜",
+    "contextSentence": "Unfortunately, Mia could not join the family activity."
+  },
+  "upstairs::adv": {
+    "sense": "on or towards a higher floor of a building",
+    "meaningZh": "在楼上；上楼"
+  },
+  "vocabulary::n": {
+    "sense": "the words known or used by a person or language",
+    "meaningZh": "词汇"
+  },
+  "work out::phr-v": {
+    "sense": "to exercise or find the answer to a problem",
+    "meaningZh": "锻炼；算出"
+  },
+  "turn off::phr-v": {
+    "sense": "to stop a machine, light or device from operating",
+    "meaningZh": "关掉"
+  },
+  "turn on::phr-v": {
+    "sense": "to start a machine, light or device",
+    "meaningZh": "打开"
+  },
+  "writing::n": {
+    "sense": "the activity of creating written words or texts",
+    "meaningZh": "写作；书写"
+  },
+  "a few::det+adj+pron": {
+    "sense": "a small number of people or things",
+    "meaningZh": "几个；少数"
+  },
+  "alarm clock::n": {
+    "sense": "a clock that makes a sound to wake someone",
+    "meaningZh": "闹钟"
+  },
+  "all kinds of::det+pron": {
+    "sense": "many different types of something",
+    "meaningZh": "各种各样的"
+  },
+  "all right/alright::adj+adv+exclam": {
+    "sense": "safe, acceptable or satisfactory",
+    "meaningZh": "没问题；好的"
+  },
+  "all sorts of::det+pron": {
+    "sense": "many different types of something",
+    "meaningZh": "各种各样的"
+  },
+  "all the time::det": {
+    "sense": "continuously or very often",
+    "meaningZh": "一直；始终"
+  },
+  "apartment building::n": {
+    "sense": "a building containing several apartments",
+    "meaningZh": "公寓楼"
+  },
+  "app::n": {
+    "sense": "a computer program designed for a phone or device",
+    "meaningZh": "应用程序"
+  },
+  "as well (as)::prep": {
+    "sense": "in addition to someone or something",
+    "meaningZh": "以及；也"
+  },
+  "as well::adv": {
+    "sense": "also or in addition",
+    "meaningZh": "也；还"
+  },
+  "at all::prep-phr": {
+    "sense": "in any way, usually used in questions or negatives",
+    "meaningZh": "根本；完全"
+  },
+  "bathing suit::n": {
+    "sense": "clothes worn for swimming",
+    "meaningZh": "泳衣"
+  },
+  "because of::prep-phr": {
+    "sense": "as a result of someone or something",
+    "meaningZh": "因为；由于"
+  },
+  "board game::n": {
+    "sense": "a game played on a board with pieces",
+    "meaningZh": "棋盘游戏"
+  },
+  "bus station::n": {
+    "sense": "a place where buses begin or end journeys",
+    "meaningZh": "汽车站"
+  },
+  "bus stop::n": {
+    "sense": "a marked place where buses stop for passengers",
+    "meaningZh": "公交车站"
+  },
+  "business person::n": {
+    "sense": "a person who works in business",
+    "meaningZh": "商务人士"
+  },
+  "by accident::prep-phr": {
+    "sense": "without planning or intending to do something",
+    "meaningZh": "偶然；意外地"
+  },
+  "by post::prep-phr": {
+    "sense": "sent through the postal service",
+    "meaningZh": "通过邮寄"
+  },
+  "car park::n": {
+    "sense": "an area where cars can be left",
+    "meaningZh": "停车场"
+  },
+  "cd player::n": {
+    "sense": "a machine that plays compact discs",
+    "meaningZh": "CD 播放机"
+  },
+  "cell phone::n": {
+    "sense": "a portable telephone",
+    "meaningZh": "手机"
+  },
+  "chatroom::n": {
+    "sense": "an online place where people exchange messages",
+    "meaningZh": "聊天室"
+  },
+  "city centre::n": {
+    "sense": "the central part of a city",
+    "meaningZh": "市中心"
+  },
+  "close to::prep-phr": {
+    "sense": "near someone or something",
+    "meaningZh": "靠近"
+  },
+  "come back::v": {
+    "sense": "to return to a place",
+    "meaningZh": "回来"
+  },
+  "credit card::n": {
+    "sense": "a card used to pay with borrowed money",
+    "meaningZh": "信用卡"
+  },
+  "department store::n": {
+    "sense": "a large shop divided into sections selling different goods",
+    "meaningZh": "百货商店"
+  },
+  "digital camera::n": {
+    "sense": "a camera that stores photographs electronically",
+    "meaningZh": "数码相机"
+  },
+  "dining room::n": {
+    "sense": "a room where people eat meals",
+    "meaningZh": "餐厅"
+  },
+  "each other::pron": {
+    "sense": "used when two or more people do the same thing to one another",
+    "meaningZh": "彼此"
+  },
+  "first name::n": {
+    "sense": "the personal name given before a family name",
+    "meaningZh": "名字"
+  },
+  "first of all::adv": {
+    "sense": "before doing or saying anything else",
+    "meaningZh": "首先"
+  },
+  "football player::n": {
+    "sense": "a person who plays football",
+    "meaningZh": "足球运动员"
+  },
+  "for sale::n": {
+    "sense": "available for someone to buy",
+    "meaningZh": "待售"
+  },
+  "french fries::n": {
+    "sense": "thin pieces of potato cooked in hot oil",
+    "meaningZh": "炸薯条"
+  },
+  "gas station::n": {
+    "sense": "a place where vehicles can be filled with fuel",
+    "meaningZh": "加油站"
+  },
+  "get back::v": {
+    "sense": "to return to a place",
+    "meaningZh": "回来"
+  },
+  "get dressed::v": {
+    "sense": "to put clothes on",
+    "meaningZh": "穿好衣服"
+  },
+  "get married::v": {
+    "sense": "to become someone's husband or wife",
+    "meaningZh": "结婚"
+  },
+  "get up::phr-v": {
+    "sense": "to leave bed after sleeping or rise to a standing position",
+    "meaningZh": "起床；起身"
+  },
+  "give back::v": {
+    "sense": "to return something to its owner",
+    "meaningZh": "归还"
+  },
+  "go out::phr-v": {
+    "sense": "to leave home for a social activity",
+    "meaningZh": "外出"
+  },
+  "good afternoon::exclam": {
+    "sense": "a greeting used in the afternoon",
+    "meaningZh": "下午好"
+  },
+  "good evening::exclam": {
+    "sense": "a greeting used in the evening",
+    "meaningZh": "晚上好"
+  },
+  "good morning::exclam": {
+    "sense": "a greeting used in the morning",
+    "meaningZh": "早上好"
+  },
+  "good night::exclam": {
+    "sense": "an expression used when leaving or going to bed at night",
+    "meaningZh": "晚安"
+  },
+  "grocery store::n": {
+    "sense": "a shop that sells food and everyday household goods",
+    "meaningZh": "杂货店"
+  },
+  "have got to::modal-v": {
+    "sense": "used to say that something is necessary",
+    "meaningZh": "必须；不得不"
+  },
+  "have to::modal-v": {
+    "sense": "used to say that something is necessary",
+    "meaningZh": "必须；不得不"
+  },
+  "headteacher::n": {
+    "sense": "the teacher in charge of a school",
+    "meaningZh": "校长"
+  },
+  "hip hop::n": {
+    "sense": "a style of music and culture with rap and strong rhythms",
+    "meaningZh": "嘻哈音乐"
+  },
+  "ice cream::n": {
+    "sense": "a sweet frozen food made from milk or cream",
+    "meaningZh": "冰淇淋"
+  },
+  "ice skating::n": {
+    "sense": "the activity of moving on ice using skates",
+    "meaningZh": "滑冰"
+  },
+  "id card::n": {
+    "sense": "a card that proves who someone is",
+    "meaningZh": "身份证"
+  },
+  "in front of::prep-phr": {
+    "sense": "in a position ahead of someone or something",
+    "meaningZh": "在……前面"
+  },
+  "instead of::prep": {
+    "sense": "in place of someone or something else",
+    "meaningZh": "代替；而不是"
+  },
+  "lie down::phr-v": {
+    "sense": "to put the body into a flat resting position",
+    "meaningZh": "躺下"
+  },
+  "living room::n": {
+    "sense": "a room where people sit and relax at home",
+    "meaningZh": "客厅"
+  },
+  "look at::phr-v": {
+    "sense": "to direct the eyes towards someone or something",
+    "meaningZh": "看；查看"
+  },
+  "look for::phr-v": {
+    "sense": "to try to find someone or something",
+    "meaningZh": "寻找"
+  },
+  "mineral water::n": {
+    "sense": "water from a natural source containing minerals",
+    "meaningZh": "矿泉水"
+  },
+  "movie star::n": {
+    "sense": "a famous actor who appears in films",
+    "meaningZh": "电影明星"
+  },
+  "movie theater::n": {
+    "sense": "a building where people watch films",
+    "meaningZh": "电影院"
+  },
+  "no one::pron": {
+    "sense": "not any person",
+    "meaningZh": "没有人"
+  },
+  "of course (not)::adv": {
+    "sense": "used to show that something is obvious or certain",
+    "meaningZh": "当然"
+  },
+  "ourselves::pron": {
+    "sense": "the reflexive form of we",
+    "meaningZh": "我们自己"
+  },
+  "out of::prep": {
+    "sense": "from inside to outside a place or container",
+    "meaningZh": "从……里面出来"
+  },
+  "parking lot::n": {
+    "sense": "an area where cars can be left",
+    "meaningZh": "停车场"
+  },
+  "pencil case::n": {
+    "sense": "a small container for pencils and pens",
+    "meaningZh": "铅笔盒"
+  },
+  "penfriend::n": {
+    "sense": "a friend known through exchanging letters or messages",
+    "meaningZh": "笔友"
+  },
+  "petrol station::n": {
+    "sense": "a place where vehicles can be filled with fuel",
+    "meaningZh": "加油站"
+  },
+  "polar bear::n": {
+    "sense": "a large white bear that lives in the Arctic",
+    "meaningZh": "北极熊"
+  },
+  "police car::n": {
+    "sense": "a vehicle used by police officers",
+    "meaningZh": "警车"
+  },
+  "police officer::n": {
+    "sense": "a member of the police force",
+    "meaningZh": "警察"
+  },
+  "police station::n": {
+    "sense": "a building where police officers work",
+    "meaningZh": "警察局"
+  },
+  "shop assistant::n": {
+    "sense": "a person who helps customers in a shop",
+    "meaningZh": "店员"
+  },
+  "sit down::phr-v": {
+    "sense": "to move into a sitting position",
+    "meaningZh": "坐下"
+  },
+  "sitting room::n": {
+    "sense": "a room where people sit and relax at home",
+    "meaningZh": "起居室"
+  },
+  "sports centre::n": {
+    "sense": "a building with facilities for different sports",
+    "meaningZh": "体育中心"
+  },
+  "stomach ache::n": {
+    "sense": "pain in the stomach",
+    "meaningZh": "胃痛"
+  },
+  "swimming costume::n": {
+    "sense": "clothes worn for swimming",
+    "meaningZh": "泳衣"
+  },
+  "swimming pool::n": {
+    "sense": "a large pool designed for swimming",
+    "meaningZh": "游泳池"
+  },
+  "table tennis::n": {
+    "sense": "a game played across a table with small bats and a light ball",
+    "meaningZh": "乒乓球"
+  },
+  "tennis player::n": {
+    "sense": "a person who plays tennis",
+    "meaningZh": "网球运动员"
+  },
+  "thank you::exclam": {
+    "sense": "an expression used to show thanks",
+    "meaningZh": "谢谢"
+  },
+  "tidy up::v": {
+    "sense": "to make a place neat by putting things away",
+    "meaningZh": "整理；收拾"
+  },
+  "tour guide::n": {
+    "sense": "a person who shows visitors around a place",
+    "meaningZh": "导游"
+  },
+  "traffic light::n": {
+    "sense": "a set of coloured lights that controls road traffic",
+    "meaningZh": "交通信号灯"
+  },
+  "try on::phr-v": {
+    "sense": "to put on clothes briefly to check the size or appearance",
+    "meaningZh": "试穿"
+  },
+  "video game::n": {
+    "sense": "an electronic game played on a screen",
+    "meaningZh": "电子游戏"
+  },
+  "wake up::phr-v": {
+    "sense": "to stop sleeping",
+    "meaningZh": "醒来"
+  },
+  "washing machine::n": {
+    "sense": "a machine used to wash clothes",
+    "meaningZh": "洗衣机"
+  },
+  "web page::n": {
+    "sense": "one page of information on a website",
+    "meaningZh": "网页"
+  },
+  "well known::adj": {
+    "sense": "known by many people",
+    "meaningZh": "著名的；众所周知的"
+  },
+  "working hours::n": {
+    "sense": "the hours during which someone works or a business is open",
+    "meaningZh": "工作时间"
+  },
+  "write down::phr-v": {
+    "sense": "to record information on paper or in a device",
+    "meaningZh": "写下；记录"
+  },
+  "banana::n": {
+    "sense": "a long curved yellow fruit",
+    "meaningZh": "香蕉"
+  },
+  "bean::n": {
+    "sense": "an edible seed from a climbing plant",
+    "meaningZh": "豆子"
+  },
+  "burger::n": {
+    "sense": "a round flat piece of food served inside a bread roll",
+    "meaningZh": "汉堡包"
+  },
+  "centre/center::n": {
+    "sense": "the middle point or central part of a place",
+    "meaningZh": "中心"
+  },
+  "dog::n": {
+    "sense": "a common animal often kept as a pet",
+    "meaningZh": "狗"
+  },
+  "grape::n": {
+    "sense": "a small round green or purple fruit",
+    "meaningZh": "葡萄"
+  },
+  "grey::adj+n": {
+    "sense": "the colour between black and white",
+    "meaningZh": "灰色；灰色的"
+  },
+  "housewife::n": {
+    "sense": "a woman whose main work is managing her home",
+    "meaningZh": "家庭主妇"
+  },
+  "match::n": {
+    "sense": "a sports game between two people or teams",
+    "meaningZh": "比赛"
+  },
+  "melon::n": {
+    "sense": "a large round fruit with sweet flesh",
+    "meaningZh": "甜瓜"
+  },
+  "north::n+adj+adv": {
+    "sense": "the direction opposite south",
+    "meaningZh": "北方；向北"
+  },
+  "oh::exclam": {
+    "sense": "an expression used for surprise, understanding or emotion",
+    "meaningZh": "哦"
+  },
+  "ok/okay::exclam": {
+    "sense": "an expression used to agree or say something is satisfactory",
+    "meaningZh": "好；可以"
+  },
+  "or::conj": {
+    "sense": "used to connect alternatives",
+    "meaningZh": "或者"
+  },
+  "rabbit::n": {
+    "sense": "a small animal with long ears and a short tail",
+    "meaningZh": "兔子"
+  },
+  "south::n+adj+adv": {
+    "sense": "the direction opposite north",
+    "meaningZh": "南方；向南"
+  },
+  "zero::n": {
+    "sense": "the number 0",
+    "meaningZh": "零"
+  }
+}

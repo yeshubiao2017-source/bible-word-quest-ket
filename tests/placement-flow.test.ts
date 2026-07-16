@@ -26,9 +26,11 @@ import {
 const CREATED_AT = "2026-07-12T12:00:00Z";
 const COMPLETED_AT = "2026-07-12T13:00:00Z";
 const SUMMARY: PlacementSummary = {
+  version: 2,
   totalScore: 37,
-  levelScores: [5, 5, 5, 5, 4, 4, 3, 2, 2, 2],
-  recommendedLevelId: 6,
+  bandScores: [10, 9, 8, 7, 3],
+  recommendedBandId: 4,
+  recommendedLevelId: 37,
   completedAt: "2026-07-11T13:00:00Z",
 };
 
@@ -97,12 +99,13 @@ test("reconcile keeps compatible drafts and clears only incompatible drafts", ()
   state = setPlacementSummary(state, "outdated", SUMMARY);
   state = awardCrown(state, "outdated", 1);
   const outdatedDraft: PlacementSession = {
+    version: 2,
     wordIds: Array.from(
       { length: 50 },
       (_, index) => `old-word-${index + 1}`,
     ),
     index: 2,
-    levelScores: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    bandScores: [1, 0, 0, 0, 0],
   };
   state = setPlacementSession(state, "outdated", outdatedDraft);
 
@@ -218,7 +221,7 @@ test("continue persists each advance and atomically completes the placement", ()
 
   assert.deepEqual(prepared.state, beforeContinue);
   assert.equal(session.index, 3);
-  assert.deepEqual(session.levelScores, [2, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(session.bandScores, [2, 0, 0, 0, 0]);
   assert.strictEqual(state.profiles.ester?.placementSession, session);
 
   while (session.index < 49) {
@@ -244,9 +247,12 @@ test("continue persists each advance and atomically completes the placement", ()
   if (!completed.done) assert.fail("placement did not complete");
   assert.equal(completed.summary.totalScore, 2);
   assert.deepEqual(
-    completed.summary.levelScores,
-    [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    completed.summary.bandScores,
+    [2, 0, 0, 0, 0],
   );
+  assert.equal(completed.summary.version, 2);
+  assert.equal(completed.summary.recommendedBandId, 1);
+  assert.equal(completed.summary.recommendedLevelId, 1);
   assert.equal(completed.summary.completedAt, COMPLETED_AT);
   assert.deepEqual(
     completed.state.profiles.ester?.placement,

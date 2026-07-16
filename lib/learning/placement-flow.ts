@@ -130,11 +130,13 @@ export function continuePlacement(
   }
 
   const summary: PlacementSummary = {
-    totalScore: advanced.levelScores.reduce(
+    version: 2,
+    totalScore: advanced.bandScores.reduce(
       (sum, score) => sum + score,
       0,
     ),
-    levelScores: advanced.levelScores,
+    bandScores: advanced.bandScores,
+    recommendedBandId: advanced.recommendedBandId,
     recommendedLevelId: advanced.recommendedLevelId,
     completedAt,
   };

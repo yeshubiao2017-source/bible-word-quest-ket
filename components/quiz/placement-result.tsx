@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { PlacementSummary } from "../../lib/learning/placement";
+import { BANDS } from "../../lib/learning/bands";
 
 export type PlacementResultProps = Readonly<{
   summary: PlacementSummary;
@@ -25,20 +26,20 @@ export function PlacementResult({
           {summary.totalScore} / 50
         </h1>
         <p className="mt-3 text-xl font-extrabold text-emerald-800">
-          推荐从第 {summary.recommendedLevelId} 关开始
+          推荐大等级 {summary.recommendedBandId} · 从第 {summary.recommendedLevelId} 关开始
         </p>
       </header>
 
-      <section className="rounded-3xl bg-amber-50 p-5" aria-label="各关测评成绩">
+      <section className="rounded-3xl bg-amber-50 p-5" aria-label="各大等级测评成绩">
         <h2 className="mb-3 text-lg font-extrabold text-slate-900">分层成绩</h2>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {summary.levelScores.map((score, index) => (
+          {summary.bandScores.map((score, index) => (
             <li
               key={index + 1}
               className="rounded-2xl border border-amber-200 bg-white p-3 text-center font-bold text-slate-800"
             >
-              第 {index + 1} 关
-              <span className="mt-1 block text-emerald-700">{score} / 5</span>
+              大等级 {BANDS[index]!.id} · {BANDS[index]!.title}
+              <span className="mt-1 block text-emerald-700">{score} / 10</span>
             </li>
           ))}
         </ol>

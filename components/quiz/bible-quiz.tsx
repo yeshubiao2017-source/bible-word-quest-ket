@@ -2,8 +2,9 @@
 
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { progressIdForQuestion } from "../../lib/content/card-index";
 import { LEVELS } from "../../lib/content/levels";
-import { WORDS, type WordEntry } from "../../lib/content/words";
+import { WORDS, WORD_CARD_INDEX, type WordEntry } from "../../lib/content/words";
 import {
   createQuestionAutoReader,
   questionPresentationKey,
@@ -18,6 +19,7 @@ import {
   buildChallengeWordIds,
   buildPracticeWordIds,
   passedChallenge,
+  resolveQuestionIds,
 } from "../../lib/learning/levels";
 import {
   currentPlacementWordId,
@@ -447,12 +449,20 @@ export function BibleQuiz() {
       setActionError(friendlyError(new Error("LEVEL_LOCKED")));
       return;
     }
-    const wordIds = challenge
+    const cardIds = challenge
       ? buildChallengeWordIds(level.wordIds, currentProfile)
       : buildPracticeWordIds(level.wordIds, currentProfile);
+    const questionIds = resolveQuestionIds(
+      cardIds,
+      currentProfile,
+      WORD_CARD_INDEX,
+    );
     resetAnswer();
     setScreen(
-      roundScreen(startWordRound(levelId, wordIds, challenge), newProfileId()),
+      roundScreen(
+        startWordRound(levelId, questionIds, challenge),
+        newProfileId(),
+      ),
     );
   }
 
@@ -486,7 +496,7 @@ export function BibleQuiz() {
         commit(
           recordAnswer(current, {
             profileId: currentProfile.id,
-            wordId: screen.word.id,
+            wordId: progressIdForQuestion(WORD_CARD_INDEX, screen.word.id),
             track: "meaning",
             correct: isCorrect,
             answeredAt: new Date().toISOString(),

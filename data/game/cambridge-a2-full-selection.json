@@ -14061,9 +14061,9 @@
     "gameCardId": "a2-driving-driver-s-licence",
     "gameQuestionId": "a2-driving-driver-s-licence",
     "headwordDisplay": "driving/driver’s licence",
-    "spokenWord": "driving",
+    "spokenWord": "driving licence",
     "acceptedSpellings": [
-      "driving",
+      "driving licence",
       "driver's licence"
     ],
     "posRaw": "n",

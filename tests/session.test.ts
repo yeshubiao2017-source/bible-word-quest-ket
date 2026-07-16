@@ -347,3 +347,13 @@ test("word rounds advance without repeating ids and return a final score", async
     challenge: false,
   });
 });
+
+test("word rounds accept the final curriculum level and reject out-of-range levels", async () => {
+  const { startWordRound } = await loadSession();
+
+  assert.equal(startWordRound(49, ["a2-final"], false).levelId, 49);
+  assert.throws(
+    () => startWordRound(50, ["a2-final"], false),
+    hasMessage("INVALID_WORD_ROUND"),
+  );
+});

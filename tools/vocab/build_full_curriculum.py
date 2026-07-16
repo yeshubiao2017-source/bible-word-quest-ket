@@ -108,8 +108,21 @@ def _segment_word_forms(segment: str) -> list[str]:
 
 def _word_forms(headword: str) -> tuple[str, list[str]]:
     forms: list[str] = []
-    for segment_index, segment in enumerate(headword.split("/")):
-        segment_forms = _segment_word_forms(segment)
+    segment_groups = [
+        _segment_word_forms(segment) for segment in headword.split("/")
+    ]
+    if len(segment_groups) > 1 and segment_groups[0] and segment_groups[1]:
+        first = segment_groups[0][0]
+        second = segment_groups[1][0]
+        if " " not in first and " " in second:
+            shared_noun = second.rsplit(" ", 1)[1]
+            if (
+                first.casefold() == "driving"
+                and shared_noun.casefold() == "licence"
+            ):
+                segment_groups[0][0] = f"{first} {shared_noun}"
+
+    for segment_index, segment_forms in enumerate(segment_groups):
         if segment_index > 0 and forms and " " in forms[0]:
             prefix = forms[0].rsplit(" ", 1)[0]
             segment_forms = [

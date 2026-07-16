@@ -253,4 +253,8 @@ test("presentation key distinguishes each screen position", async () => {
     questionPresentationKey("placement-scope", "round", 0, "a2-boat"),
     questionPresentationKey("placement-scope", "placement", 0, "a2-boat"),
   );
+  assert.notEqual(
+    questionPresentationKey("round-scope", "round", 0, "a2-visit"),
+    questionPresentationKey("round-scope", "round", 0, "a2-visit-n"),
+  );
 });

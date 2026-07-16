@@ -157,9 +157,9 @@ function inspectCatalog(input: unknown): string[] {
     if (
       !Number.isSafeInteger(levelId) ||
       (levelId as number) < 1 ||
-      (levelId as number) > 10
+      (levelId as number) > 49
     ) {
-      errors.push(`${path}.levelId must be an integer from 1 to 10`);
+      errors.push(`${path}.levelId must be an integer from 1 to 49`);
     }
 
     const { choicesZh } = candidate;
@@ -341,19 +341,28 @@ function inspectLevels(levels: unknown, words: unknown): string[] {
   if (!Array.isArray(words)) return ["words must be an array"];
 
   const errors: string[] = [];
-  if (levels.length !== 10) {
-    errors.push("levels must contain exactly 10 levels");
+  if (levels.length !== 49) {
+    errors.push("levels must contain exactly 49 levels");
   }
 
-  const wordsById = new Map<string, number>();
+  const questionsById = new Map<string, Readonly<{ cardId: string; levelId: number }>>();
+  const cardsById = new Map<string, number>();
   for (let index = 0; index < words.length; index += 1) {
     const candidate = words[index];
     if (
       isRecord(candidate) &&
       isNonEmptyString(candidate.id) &&
+      isNonEmptyString(candidate.cardId) &&
       Number.isSafeInteger(candidate.levelId)
     ) {
-      wordsById.set(candidate.id, candidate.levelId as number);
+      const levelId = candidate.levelId as number;
+      questionsById.set(candidate.id, { cardId: candidate.cardId, levelId });
+      const existingLevelId = cardsById.get(candidate.cardId);
+      if (existingLevelId === undefined) {
+        cardsById.set(candidate.cardId, levelId);
+      } else if (existingLevelId !== levelId) {
+        errors.push(`card ${candidate.cardId} must belong to one level`);
+      }
     }
   }
 
@@ -372,9 +381,15 @@ function inspectLevels(levels: unknown, words: unknown): string[] {
       errors.push(`${path}.title must be a non-empty string`);
     }
 
+    const expectedWordCount = index < 10 ? 25
+      : index < 20 ? 30
+      : index < 30 ? 35
+      : index < 40 ? 40
+      : index < 48 ? 50
+      : 22;
     const wordIds = candidate.wordIds;
-    if (!isDenseArray(wordIds) || wordIds.length !== 25) {
-      errors.push(`${path}.wordIds must contain exactly 25 word ids`);
+    if (!isDenseArray(wordIds) || wordIds.length !== expectedWordCount) {
+      errors.push(`${path}.wordIds must contain exactly ${expectedWordCount} card ids`);
       continue;
     }
 
@@ -391,16 +406,16 @@ function inspectLevels(levels: unknown, words: unknown): string[] {
       }
       localIds.add(wordId);
       referenced.add(wordId);
-      if (!wordsById.has(wordId)) {
-        errors.push(`${path}.wordIds references missing word ${wordId}`);
-      } else if (wordsById.get(wordId) !== candidate.id) {
+      if (!cardsById.has(wordId)) {
+        errors.push(`${path}.wordIds references missing card ${wordId}`);
+      } else if (cardsById.get(wordId) !== candidate.id) {
         errors.push(`${path}.wordIds has mismatched level for ${wordId}`);
       }
     }
 
     const placementWordIds = candidate.placementWordIds;
-    if (!isDenseArray(placementWordIds) || placementWordIds.length !== 5) {
-      errors.push(`${path}.placementWordIds must contain exactly 5 word ids`);
+    if (!isDenseArray(placementWordIds)) {
+      errors.push(`${path}.placementWordIds must be an array`);
     } else {
       const placementIds = new Set<string>();
       for (const placementWordId of placementWordIds) {
@@ -409,16 +424,19 @@ function inspectLevels(levels: unknown, words: unknown): string[] {
           continue;
         }
         placementIds.add(placementWordId);
-        if (!localIds.has(placementWordId)) {
+        const placementQuestion = questionsById.get(placementWordId);
+        if (!placementQuestion) {
+          errors.push(`${path}.placementWordIds references missing question ${placementWordId}`);
+        } else if (!localIds.has(placementQuestion.cardId)) {
           errors.push(`${path}.placementWordIds must belong to wordIds`);
         }
       }
     }
   }
 
-  for (const wordId of wordsById.keys()) {
-    if (!referenced.has(wordId)) {
-      errors.push(`word ${wordId} must be assigned to a level`);
+  for (const cardId of cardsById.keys()) {
+    if (!referenced.has(cardId)) {
+      errors.push(`card ${cardId} must be assigned to a level`);
     }
   }
   return errors;

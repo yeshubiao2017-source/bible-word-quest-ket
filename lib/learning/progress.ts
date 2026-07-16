@@ -1,5 +1,10 @@
 import { classifyDiagnostic } from "./learning";
-import type { PlacementSession, PlacementSummary } from "./placement";
+import type {
+  LegacyPlacementSummary,
+  PlacementSession,
+  PlacementSummary,
+} from "./placement";
+import { recommendPlacement } from "./placement";
 
 export const TRACKS = Object.freeze([
   "meaning",
@@ -39,6 +44,7 @@ export type ChildProfile = Readonly<{
   createdAt: string;
   diagnostics: Diagnostics;
   placement: PlacementSummary | null;
+  legacyPlacement: LegacyPlacementSummary | null;
   placementSession: PlacementSession | null;
   unlockedThrough: number;
   crowns: readonly number[];
@@ -46,7 +52,7 @@ export type ChildProfile = Readonly<{
 }>;
 
 export type LearningState = Readonly<{
-  version: 3;
+  version: 4;
   activeProfileId: string | null;
   profiles: Readonly<Record<string, ChildProfile>>;
 }>;
@@ -68,7 +74,7 @@ export type AnswerInput = Readonly<{
 const REVIEW_DAYS = Object.freeze([1, 3, 7] as const);
 
 export function createInitialState(): LearningState {
-  return { version: 3, activeProfileId: null, profiles: {} };
+  return { version: 4, activeProfileId: null, profiles: {} };
 }
 
 function blankTrack(): TrackProgress {
@@ -124,6 +130,7 @@ export function addProfile(
         createdAt: now,
         diagnostics: { meaning: null, phonics: null },
         placement: null,
+        legacyPlacement: null,
         placementSession: null,
         unlockedThrough: 1,
         crowns: [],
@@ -306,27 +313,40 @@ export function recordAnswer(
 }
 
 function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
-  const levelScores = summary?.levelScores;
+  const bandScores = summary?.bandScores;
   if (
     typeof summary !== "object" ||
     summary === null ||
-    !Array.isArray(levelScores) ||
-    levelScores.length !== 10 ||
-    !levelScores.every(
-      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 5,
+    summary.version !== 2 ||
+    !Array.isArray(bandScores) ||
+    bandScores.length !== 5 ||
+    !bandScores.every(
+      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 10,
     ) ||
     !Number.isSafeInteger(summary.totalScore) ||
-    summary.totalScore !== levelScores.reduce((sum, score) => sum + score, 0) ||
+    summary.totalScore !== bandScores.reduce((sum, score) => sum + score, 0) ||
+    !Number.isSafeInteger(summary.recommendedBandId) ||
+    summary.recommendedBandId < 1 ||
+    summary.recommendedBandId > 5 ||
     !Number.isSafeInteger(summary.recommendedLevelId) ||
     summary.recommendedLevelId < 1 ||
-    summary.recommendedLevelId > 10 ||
+    summary.recommendedLevelId > 49 ||
     !isStrictIsoTimestamp(summary.completedAt)
   ) {
     throw new Error("INVALID_PLACEMENT_SUMMARY");
   }
+  const recommendation = recommendPlacement(bandScores);
+  if (
+    recommendation.recommendedBandId !== summary.recommendedBandId ||
+    recommendation.recommendedLevelId !== summary.recommendedLevelId
+  ) {
+    throw new Error("INVALID_PLACEMENT_SUMMARY");
+  }
   return {
+    version: 2,
     totalScore: summary.totalScore,
-    levelScores: [...levelScores],
+    bandScores: [...bandScores] as [number, number, number, number, number],
+    recommendedBandId: summary.recommendedBandId,
     recommendedLevelId: summary.recommendedLevelId,
     completedAt: summary.completedAt,
   };
@@ -334,9 +354,10 @@ function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
 
 function copyPlacementSession(session: PlacementSession): PlacementSession {
   return Object.freeze({
+    version: 2 as const,
     wordIds: Object.freeze([...session.wordIds]),
     index: session.index,
-    levelScores: Object.freeze([...session.levelScores]),
+    bandScores: Object.freeze([...session.bandScores]) as PlacementSession["bandScores"],
   });
 }
 
@@ -388,7 +409,7 @@ export function awardCrown(
   profileId: string,
   levelId: number,
 ): LearningState {
-  if (!Number.isSafeInteger(levelId) || levelId < 1 || levelId > 10) {
+  if (!Number.isSafeInteger(levelId) || levelId < 1 || levelId > 49) {
     throw new Error(`INVALID_LEVEL_ID:${levelId}`);
   }
   const profile = requireProfile(state, profileId);
@@ -404,7 +425,7 @@ export function awardCrown(
         crowns,
         unlockedThrough: Math.max(
           profile.unlockedThrough,
-          Math.min(10, levelId + 1),
+          Math.min(49, levelId + 1),
         ),
       },
     },

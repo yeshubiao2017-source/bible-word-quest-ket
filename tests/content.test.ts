@@ -8,25 +8,33 @@ const loadModules = async () => {
   return { ...content, ...levels, ...validators };
 };
 
-test("catalog has ten levels, 250 unique words, and four choices", async () => {
+test("catalog has forty-nine levels, 1727 questions, 1722 cards, and four choices", async () => {
   const { LEVELS, WORDS, validateCatalog, validateLevels } =
     await loadModules();
 
   assert.deepEqual(validateCatalog(WORDS), []);
   assert.deepEqual(validateLevels(LEVELS, WORDS), []);
-  assert.equal(LEVELS.length, 10);
-  assert.equal(WORDS.length, 250);
-  assert.equal(new Set(WORDS.map((word) => word.id)).size, 250);
+  assert.equal(LEVELS.length, 49);
+  assert.equal(WORDS.length, 1727);
+  assert.equal(new Set(WORDS.map((word) => word.id)).size, 1727);
+  assert.equal(new Set(WORDS.map((word) => word.cardId)).size, 1722);
   assert.deepEqual(
     LEVELS.map((level) => level.wordIds.length),
-    Array(10).fill(25),
+    [
+      ...Array<number>(10).fill(25),
+      ...Array<number>(10).fill(30),
+      ...Array<number>(10).fill(35),
+      ...Array<number>(10).fill(40),
+      ...Array<number>(8).fill(50),
+      22,
+    ],
   );
 
   assert.ok(Object.isFrozen(WORDS));
   assert.ok(Object.isFrozen(LEVELS));
   for (const word of WORDS) {
-    assert.equal(word.cardId, word.id);
-    assert.equal(word.contextKind, "bible-story");
+    assert.match(word.cardId, /^a2-/);
+    assert.ok(word.contextKind === "bible-story" || word.contextKind === "faith-life");
     assert.equal(word.choicesZh.length, 4);
     assert.equal(new Set(word.choicesZh).size, 4);
     assert.equal(
@@ -212,8 +220,8 @@ test("validators report malformed data without throwing", async () => {
     },
     {
       name: "bad level id",
-      input: catalogWith({ levelId: 11 }),
-      expected: "catalog[0].levelId must be an integer from 1 to 10",
+      input: catalogWith({ levelId: 50 }),
+      expected: "catalog[0].levelId must be an integer from 1 to 49",
     },
     {
       name: "wrong choice count",
@@ -366,7 +374,7 @@ test("validators report malformed data without throwing", async () => {
     },
     {
       name: "target is unknown",
-      passage: { ...validPassage, targetWordIds: ["a2-missing"] },
+      passage: { ...validPassage, targetWordIds: ["a2-not-in-catalog"] },
       words: WORDS,
       expected: "passage.targetWordIds[0] must reference an existing word",
     },
@@ -584,7 +592,7 @@ test("validators report malformed data without throwing", async () => {
 
   const indexedErrors = expectPassageError(
     "target errors preserve original index",
-    { ...validPassage, targetWordIds: [null, "a2-missing"] },
+    { ...validPassage, targetWordIds: [null, "a2-not-in-catalog"] },
     WORDS,
     "passage.targetWordIds[1] must reference an existing word",
   );
