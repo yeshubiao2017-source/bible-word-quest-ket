@@ -20,11 +20,13 @@ function freezeSeed(input: WordSeedRow, levelId: number): WordSeed {
     : undefined;
   return Object.freeze({
     id,
+    cardId: id,
     word: selectionRow.headwordDisplay.replace(" (to)", ""),
     partOfSpeech,
     sense,
     meaningZh,
     contextSentence,
+    contextKind: "bible-story" as const,
     storyId,
     reference,
     ...(storyGlosses ? { storyGlosses } : {}),

@@ -104,7 +104,15 @@ function inspectCatalog(input: unknown): string[] {
       continue;
     }
 
-    const { id, word, meaningZh, contextSentence, reference } = candidate;
+    const {
+      id,
+      cardId,
+      word,
+      meaningZh,
+      contextSentence,
+      contextKind,
+      reference,
+    } = candidate;
 
     if (!isNonEmptyString(id)) {
       errors.push(`${path}.id must be a non-empty string`);
@@ -117,6 +125,9 @@ function inspectCatalog(input: unknown): string[] {
     if (!isNonEmptyString(word)) {
       errors.push(`${path}.word must be a non-empty string`);
     }
+    if (!isNonEmptyString(cardId)) {
+      errors.push(`${path}.cardId must be a non-empty string`);
+    }
     if (!isNonEmptyString(meaningZh)) {
       errors.push(`${path}.meaningZh must be a non-empty string`);
     }
@@ -125,6 +136,9 @@ function inspectCatalog(input: unknown): string[] {
     }
     if (!isNonEmptyString(reference)) {
       errors.push(`${path}.reference must be a non-empty string`);
+    }
+    if (contextKind !== "bible-story" && contextKind !== "faith-life") {
+      errors.push(`${path}.contextKind must be valid`);
     }
 
     const { difficulty, level, levelId } = candidate;

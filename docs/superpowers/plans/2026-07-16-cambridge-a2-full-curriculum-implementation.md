@@ -260,18 +260,18 @@ git commit -m "feat: 建立完整 A2 课程来源映射"
 
 - [ ] **Step 1: 写变体轮换和内容 schema 的失败测试**
 
-核心断言：
+使用两个 `may` 变体和一个 `boat` 的合成夹具锁定模型；完整运行时计数等所有内容批次完成后再断言。核心断言：
 
 ```ts
-assert.equal(cardIndex.size, 1722);
-assert.equal(questionIndex.size, 1727);
+assert.equal(cardIndex.byCardId.size, 2);
+assert.equal(cardIndex.cardIdByQuestionId.size, 3);
 assert.deepEqual(
-  cardIndex.get("a2-may")?.map(({ id }) => id),
+  cardIndex.byCardId.get("a2-may")?.map(({ id }) => id),
   ["a2-may-n", "a2-may-modal-v"],
 );
-assert.equal(questionIdForCard("a2-may", 0), "a2-may-n");
-assert.equal(questionIdForCard("a2-may", 1), "a2-may-modal-v");
-assert.equal(questionIdForCard("a2-may", 2), "a2-may-n");
+assert.equal(questionIdForCard(cardIndex, "a2-may", 0), "a2-may-n");
+assert.equal(questionIdForCard(cardIndex, "a2-may", 1), "a2-may-modal-v");
+assert.equal(questionIdForCard(cardIndex, "a2-may", 2), "a2-may-n");
 ```
 
 内容校验必须拒绝缺失 `contextKind`、错误 stable ID、target 不在句中、gloss 不在句中以及 duplicate question ID。
@@ -313,9 +313,9 @@ type WordSeed = Readonly<{
 `lib/content/card-index.ts` 导出：
 
 ```ts
-export function buildCardIndex(words: readonly WordEntry[]): ReadonlyMap<string, readonly WordEntry[]>;
-export function questionIdForCard(cardId: string, attempts: number): string;
-export function progressIdForQuestion(questionId: string): string;
+export function buildCardIndex(words: readonly WordEntry[]): CardIndex<WordEntry>;
+export function questionIdForCard(index: CardIndex<WordEntry>, cardId: string, attempts: number): string;
+export function progressIdForQuestion(index: CardIndex<WordEntry>, questionId: string): string;
 ```
 
 索引按完整选择文件顺序冻结；`attempts % variants.length` 选择变体；未知 ID 抛稳定错误。

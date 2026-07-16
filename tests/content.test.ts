@@ -25,6 +25,8 @@ test("catalog has ten levels, 250 unique words, and four choices", async () => {
   assert.ok(Object.isFrozen(WORDS));
   assert.ok(Object.isFrozen(LEVELS));
   for (const word of WORDS) {
+    assert.equal(word.cardId, word.id);
+    assert.equal(word.contextKind, "bible-story");
     assert.equal(word.choicesZh.length, 4);
     assert.equal(new Set(word.choicesZh).size, 4);
     assert.equal(
@@ -142,6 +144,16 @@ test("validators report malformed data without throwing", async () => {
       name: "missing id",
       input: catalogWith({ id: "" }),
       expected: "catalog[0].id must be a non-empty string",
+    },
+    {
+      name: "missing card id",
+      input: catalogWith({ cardId: "" }),
+      expected: "catalog[0].cardId must be a non-empty string",
+    },
+    {
+      name: "bad context kind",
+      input: catalogWith({ contextKind: "quotation" }),
+      expected: "catalog[0].contextKind must be valid",
     },
     {
       name: "missing word",

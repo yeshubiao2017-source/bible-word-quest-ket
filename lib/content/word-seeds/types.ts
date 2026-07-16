@@ -3,13 +3,17 @@ export type StoryGlossSeed = Readonly<{
   meaningZh: string;
 }>;
 
+export type ContextKind = "bible-story" | "faith-life";
+
 export type WordSeed = Readonly<{
   id: string;
+  cardId: string;
   word: string;
   partOfSpeech: string;
   sense: string;
   meaningZh: string;
   contextSentence: string;
+  contextKind: ContextKind;
   storyId: string;
   reference: string;
   storyGlosses?: readonly StoryGlossSeed[];

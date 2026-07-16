@@ -6,9 +6,10 @@ export type StoryGloss = Readonly<{ term: string; meaningZh: string }>;
 export type PhonicsExercise = Readonly<{ pattern: string; answer: string; options: readonly string[]; soundBlocks: readonly string[] }>;
 
 export type WordEntry = Readonly<{
-  id: string; word: string; levelId: number; level: Level; difficulty: Difficulty;
+  id: string; cardId: string; word: string; levelId: number; level: Level; difficulty: Difficulty;
   partOfSpeech: string; sense: string; meaningZh: string;
   choicesZh: readonly [string, string, string, string]; contextSentence: string;
+  contextKind: "bible-story" | "faith-life";
   storyId: string; reference: string; storyGlosses: readonly StoryGloss[];
   sourceStableId: string; coverageStatus: "matched"; acceptedSpellings: readonly string[];
   phonics: PhonicsExercise | null;
