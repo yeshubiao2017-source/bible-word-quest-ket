@@ -54,7 +54,7 @@
 - Modify: `package.json`
 - Test: `tests_py/test_extract_cambridge_a2.py`
 - Local ignored input: `/tmp/bible-ket-research/a2-key-vocabulary-2025.pdf`
-- Local ignored output: `data/derived/private/cambridge-a2-2025-master.json`
+- Local ignored output: `data/derived/private/cambridge-a2-2025-entries.json`
 
 - [ ] **Step 1: 运行现有提取器测试，记录当前 GREEN**
 
@@ -83,7 +83,7 @@ Run:
 ```bash
 pixi run python tools/vocab/extract_cambridge_a2.py \
   --pdf /tmp/bible-ket-research/a2-key-vocabulary-2025.pdf \
-  --private-output data/derived/private/cambridge-a2-2025-master.json \
+  --private-output data/derived/private/cambridge-a2-2025-entries.json \
   --audit-output data/derived/cambridge-a2-2025-audit.json
 ```
 
@@ -196,7 +196,7 @@ def level_card_capacities() -> dict[int, int]:
 }
 ```
 
-算法约束：前 250 行逐字段复用现有选择；剩余源条目按 normalized headword 分组；相同 headword 共享 card ID；question ID 用 POS/stable-ID 后缀消歧；先按官方 topic、entry type、词长和源顺序形成稳定难度 key，再按容量填充 11–49 关；最终按 level 和组内稳定顺序输出。
+算法约束：前 250 行保留 `gameCardId`、`gameQuestionId`、headword、source stable ID、source page 和 level，旧 `placementRepresentative` 不沿用；剩余源条目按 normalized headword 分组；相同 headword 共享 card ID；question ID 用 POS/stable-ID 后缀消歧；先按官方 topic、entry type、词长和源顺序形成稳定难度 key，再按容量填充 11–49 关；最后在每个 band 的 card 中按稳定等距位置选择 10 个代表词，总计恰为 50，并按 level 和组内稳定顺序输出。
 
 - [ ] **Step 4: 实现严格 TypeScript parser**
 
@@ -208,7 +208,7 @@ Run:
 
 ```bash
 pixi run python tools/vocab/build_full_curriculum.py \
-  --master data/derived/private/cambridge-a2-2025-master.json \
+  --master data/derived/private/cambridge-a2-2025-entries.json \
   --existing data/game/cambridge-a2-250-selection.json \
   --output data/game/cambridge-a2-full-selection.json
 ```
@@ -530,7 +530,7 @@ type BandDefinition = Readonly<{
 }>;
 ```
 
-`LEVELS` 从完整选择按唯一 card ID 建立；每个 level 的 `placementWordIds` 改为仅对被选为 band 代表词的 card 填充。
+`LEVELS` 从完整选择按唯一 card ID 建立；每个 level 的 `placementWordIds` 允许 0 个或多个，仅收录该关中被选为 band 代表词的 question ID。水平测试按 band 汇总这些 ID，并验证每个 band 恰为 10 个。
 
 - [ ] **Step 4: 接入变体轮换并保持挑战百分比**
 
