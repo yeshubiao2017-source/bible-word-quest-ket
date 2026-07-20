@@ -4,6 +4,12 @@ import { LEVEL_11_20_CONTEXT_SENTENCES } from "./level-11-20-contexts";
 import { LEVEL_21_23_CONTEXT_SENTENCES } from "./level-21-23-contexts";
 import { LEVEL_24_26_CONTEXT_SENTENCES } from "./level-24-26-contexts";
 import { LEVEL_27_30_CONTEXT_SENTENCES } from "./level-27-30-contexts";
+import { LEVEL_31_34_CONTEXT_SENTENCES } from "./level-31-34-contexts";
+import { LEVEL_35_37_CONTEXT_SENTENCES } from "./level-35-37-contexts";
+import { LEVEL_38_40_CONTEXT_SENTENCES } from "./level-38-40-contexts";
+import { LEVEL_41_43_CONTEXT_SENTENCES } from "./level-41-43-contexts";
+import { LEVEL_44_46_CONTEXT_SENTENCES } from "./level-44-46-contexts";
+import { LEVEL_47_49_CONTEXT_SENTENCES } from "./level-47-49-contexts";
 import { PLACEMENT_CONTEXT_SENTENCES } from "./placement-contexts";
 
 export type Difficulty = "a2-easy" | "a2-standard" | "b1-challenge";
@@ -67,6 +73,12 @@ function toEntry(levelId: number, index: number): WordEntry {
       LEVEL_21_23_CONTEXT_SENTENCES[seed.id] ??
       LEVEL_24_26_CONTEXT_SENTENCES[seed.id] ??
       LEVEL_27_30_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_31_34_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_35_37_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_38_40_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_41_43_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_44_46_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_47_49_CONTEXT_SENTENCES[seed.id] ??
       seed.contextSentence,
     difficulty: levelId === 1 ? "a2-easy" as const : "a2-standard" as const,
     choicesZh: choices,
