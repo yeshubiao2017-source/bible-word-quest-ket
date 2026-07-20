@@ -55,6 +55,24 @@ test("catalog has forty-nine levels, 1727 questions, 1722 cards, and four choice
   }
 });
 
+test("levels 11 to 20 use authored life contexts instead of definition templates", async () => {
+  const { WORDS } = await loadModules();
+  const targetWords = WORDS.filter(
+    ({ levelId }) => levelId >= 11 && levelId <= 20,
+  );
+  const definitionTemplate = /^(?:In a family story|Mia used “)/;
+
+  assert.equal(targetWords.length, 301);
+  assert.deepEqual(
+    targetWords.filter(({ contextSentence }) => definitionTemplate.test(contextSentence)),
+    [],
+  );
+  assert.equal(
+    WORDS.filter(({ contextSentence }) => definitionTemplate.test(contextSentence)).length,
+    1131,
+  );
+});
+
 test("choice builder fills three unique distractors across variable level sizes", async () => {
   const { buildMeaningChoices } = await loadModules();
   const level = Object.freeze([
