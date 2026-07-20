@@ -422,6 +422,53 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(homeHtml, /min-h-12/);
 });
 
+test("administrator review exposes all levels without writing child progress", async () => {
+  const { ProfileScreen, LearningHome } = await loadUi();
+  const { ADMIN_REVIEW_PROFILE } = await import("../lib/learning/admin-review");
+  let openedAdminReview = 0;
+  const profileTree = ProfileScreen({
+    profiles: [profileFixture("mary", "Mary", "🌟")],
+    activeProfileId: "mary",
+    name: "",
+    avatar: "🌟",
+    error: "",
+    onSelectProfile() {},
+    onNameChange() {},
+    onAvatarChange() {},
+    onCreate() {},
+    onOpenAdminReview() {
+      openedAdminReview += 1;
+    },
+  });
+  const profileHtml = renderToStaticMarkup(profileTree);
+  assert.match(profileHtml, /管理员审阅/);
+  assert.match(profileHtml, /不会写入儿童档案/);
+  const adminButton = elements(profileTree).find(
+    (element) => element.props.children === "打开管理员审阅",
+  );
+  assert.ok(adminButton);
+  (adminButton.props.onClick as () => void)();
+  assert.equal(openedAdminReview, 1);
+
+  const reviewTree = LearningHome({
+    profile: ADMIN_REVIEW_PROFILE,
+    reviewMode: true,
+    onOpenLevel() {},
+    onStartChallenge() {},
+    onStartPlacement() {},
+    onRetakePlacement() {},
+    onSwitchProfile() {},
+  });
+  const reviewHtml = renderToStaticMarkup(reviewTree);
+  assert.match(reviewHtml, /课程质量审阅/);
+  assert.match(reviewHtml, /全部 49 关已开放/);
+  assert.match(reviewHtml, /答题不写入儿童档案/);
+  assert.equal((reviewHtml.match(/data-level-id=/g) ?? []).length, 49);
+  assert.equal((reviewHtml.match(/aria-expanded="true"/g) ?? []).length, 5);
+  assert.equal((reviewHtml.match(/data-level-status="locked"/g) ?? []).length, 0);
+  assert.doesNotMatch(reviewHtml, /可选 50 题分层测评/);
+});
+
 test("profile statuses and learning home distinguish fresh, draft, and completed placement", async () => {
   const { ProfileScreen, LearningHome } = await loadUi();
   const { LEVELS } = await loadLevelUi();

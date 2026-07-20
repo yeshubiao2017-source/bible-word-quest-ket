@@ -14,6 +14,7 @@ export type LevelStatus = "locked" | "learning" | "challenge" | "crown";
 export type LevelPathProps = Readonly<{
   levels: readonly LevelDefinition[];
   profile: ChildProfile;
+  reviewMode?: boolean;
   onOpenLevel(levelId: number): void;
   onStartChallenge(levelId: number): void;
 }>;
@@ -55,6 +56,7 @@ const statusIcon: Readonly<Record<LevelStatus, string>> = {
 export function LevelPath({
   levels,
   profile,
+  reviewMode = false,
   onOpenLevel,
   onStartChallenge,
 }: LevelPathProps): ReactNode {
@@ -66,8 +68,8 @@ export function LevelPath({
     <section aria-label="KET单词关卡" className="space-y-4">
       {BANDS.map((band) => {
         const bandLevels = band.levelIds.map((levelId) => levels[levelId - 1]!);
-        const expanded = expandedBandId === band.id;
-        const current = band.levelIds.includes(profile.unlockedThrough);
+        const expanded = reviewMode || expandedBandId === band.id;
+        const current = !reviewMode && band.levelIds.includes(profile.unlockedThrough);
         const crowned = band.levelIds.filter((levelId) =>
           profile.crowns.includes(levelId)).length;
         const panelId = `band-${band.id}-levels`;
@@ -83,11 +85,13 @@ export function LevelPath({
               className="flex min-h-16 w-full items-center gap-3 px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-emerald-700"
               aria-expanded={expanded}
               aria-controls={panelId}
-              onClick={() =>
-                setExpandedBandId((openBandId) =>
-                  openBandId === band.id ? null : band.id,
-                )
-              }
+              onClick={() => {
+                if (!reviewMode) {
+                  setExpandedBandId((openBandId) =>
+                    openBandId === band.id ? null : band.id,
+                  );
+                }
+              }}
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-black text-emerald-800">
                 {band.id}
@@ -97,7 +101,9 @@ export function LevelPath({
                   大等级 {band.id} · {band.title}
                 </span>
                 <span className="mt-0.5 block text-sm font-bold text-emerald-800">
-                  第 {band.levelIds[0]}–{band.levelIds.at(-1)} 关 · 已获 {crowned} 个皇冠
+                  {reviewMode
+                    ? `第 ${band.levelIds[0]}–${band.levelIds.at(-1)} 关 · 全部可审阅`
+                    : `第 ${band.levelIds[0]}–${band.levelIds.at(-1)} 关 · 已获 ${crowned} 个皇冠`}
                 </span>
               </span>
               <span className="text-xl font-black text-emerald-800" aria-hidden="true">

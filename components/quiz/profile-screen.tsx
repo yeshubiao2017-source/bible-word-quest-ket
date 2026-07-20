@@ -13,6 +13,7 @@ export type ProfileScreenProps = Readonly<{
   onNameChange(name: string): void;
   onAvatarChange(avatar: string): void;
   onCreate(): void;
+  onOpenAdminReview?(): void;
 }>;
 
 const avatars = Object.freeze(["🌟", "🐑", "⛵"] as const);
@@ -42,6 +43,7 @@ export function ProfileScreen({
   onNameChange,
   onAvatarChange,
   onCreate,
+  onOpenAdminReview,
 }: ProfileScreenProps): ReactNode {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,6 +73,28 @@ export function ProfileScreen({
         <p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-center font-bold text-amber-900">
           进度只保存在这台设备
         </p>
+      </section>
+
+      <section
+        aria-label="管理员审阅入口"
+        className="rounded-3xl border-2 border-violet-200 bg-violet-50 p-5"
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-3xl" aria-hidden="true">🛠️</span>
+          <div>
+            <h2 className="font-extrabold text-slate-900">管理员审阅</h2>
+            <p className="mt-1 text-sm font-semibold text-slate-600">
+              查看全部 49 关并进入任一关测试；不会写入儿童档案。
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className={`${buttonClass} mt-4 w-full border-violet-700 bg-violet-600 text-white`}
+          onClick={onOpenAdminReview}
+        >
+          打开管理员审阅
+        </button>
       </section>
 
       {profiles.length > 0 ? (

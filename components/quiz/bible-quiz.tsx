@@ -41,6 +41,7 @@ import {
   type ChildProfile,
   type LearningState,
 } from "../../lib/learning/progress";
+import { ADMIN_REVIEW_PROFILE } from "../../lib/learning/admin-review";
 import {
   advanceWordRound,
   currentRoundWordId,
@@ -73,6 +74,7 @@ type RoundScreen = Readonly<{
   word: WordEntry;
   question: MeaningQuestion;
   autoReadScope: string;
+  review: boolean;
 }>;
 
 type RoundResult = Readonly<{
@@ -82,6 +84,7 @@ type RoundResult = Readonly<{
   total: number;
   challenge: boolean;
   passed: boolean;
+  review: boolean;
 }>;
 
 type Screen =
@@ -89,6 +92,7 @@ type Screen =
   | PlacementScreen
   | Readonly<{ kind: "placement-result"; summary: PlacementSummary }>
   | Readonly<{ kind: "home" }>
+  | Readonly<{ kind: "admin-review" }>
   | RoundScreen
   | RoundResult;
 
@@ -133,7 +137,11 @@ function placementScreen(
   };
 }
 
-function roundScreen(round: WordRound, autoReadScope: string): RoundScreen {
+function roundScreen(
+  round: WordRound,
+  autoReadScope: string,
+  review = false,
+): RoundScreen {
   const word = wordById(currentRoundWordId(round));
   return {
     kind: "round",
@@ -141,6 +149,7 @@ function roundScreen(round: WordRound, autoReadScope: string): RoundScreen {
     word,
     question: makeMeaningQuestion(word),
     autoReadScope,
+    review,
   };
 }
 
@@ -430,12 +439,20 @@ export function BibleQuiz() {
 
   function handleQuestionBack() {
     resetAnswer();
-    setScreen({ kind: "home" });
+    setScreen(
+      screen.kind === "round" && screen.review
+        ? { kind: "admin-review" }
+        : { kind: "home" },
+    );
   }
 
-  function beginRound(levelId: number, challenge: boolean) {
+  function beginRound(levelId: number, challenge: boolean, review = false) {
     const current = stateRef.current;
-    const currentProfile = current ? activeProfile(current) : null;
+    const currentProfile = review
+      ? ADMIN_REVIEW_PROFILE
+      : current
+        ? activeProfile(current)
+        : null;
     if (!currentProfile) {
       setScreen({ kind: "profiles" });
       return;
@@ -445,7 +462,7 @@ export function BibleQuiz() {
       setActionError(friendlyError(new Error(`INVALID_LEVEL_ID:${levelId}`)));
       return;
     }
-    if (levelId > currentProfile.unlockedThrough) {
+    if (!review && levelId > currentProfile.unlockedThrough) {
       setActionError(friendlyError(new Error("LEVEL_LOCKED")));
       return;
     }
@@ -462,6 +479,7 @@ export function BibleQuiz() {
       roundScreen(
         startWordRound(levelId, questionIds, challenge),
         newProfileId(),
+        review,
       ),
     );
   }
@@ -484,7 +502,7 @@ export function BibleQuiz() {
     const isCorrect = isQuestionCorrect(screen.question, answer);
     answeredRef.current = true;
 
-    if (screen.kind === "round") {
+    if (screen.kind === "round" && !screen.review) {
       const current = stateRef.current;
       const currentProfile = current ? activeProfile(current) : null;
       if (!current || !currentProfile) {
@@ -556,20 +574,20 @@ export function BibleQuiz() {
       const advanced = advanceWordRound(screen.round, correct);
       resetAnswer();
       if (!advanced.done) {
-        setScreen(roundScreen(advanced.round, screen.autoReadScope));
+        setScreen(roundScreen(advanced.round, screen.autoReadScope, screen.review));
         return;
       }
       const passed = advanced.challenge
         ? passedChallenge(advanced.score, advanced.total)
         : false;
-      if (advanced.challenge && passed) {
+      if (advanced.challenge && passed && !screen.review) {
         const current = stateRef.current;
         const currentProfile = current ? activeProfile(current) : null;
         if (current && currentProfile) {
           commit(awardCrown(current, currentProfile.id, advanced.levelId));
         }
       }
-      setScreen({ kind: "round-result", ...advanced, passed });
+      setScreen({ kind: "round-result", ...advanced, passed, review: screen.review });
     }
   }
 
@@ -612,6 +630,10 @@ export function BibleQuiz() {
           setProfileError("");
         }}
         onCreate={handleCreateProfile}
+        onOpenAdminReview={() => {
+          resetAnswer();
+          setScreen({ kind: "admin-review" });
+        }}
       />
     );
   } else if (screen.kind === "placement" || screen.kind === "round") {
@@ -671,11 +693,28 @@ export function BibleQuiz() {
         <button
           type="button"
           className="min-h-12 w-full rounded-2xl border-2 border-emerald-700 bg-emerald-600 px-5 py-3 font-extrabold text-white"
-          onClick={() => setScreen({ kind: "home" })}
+          onClick={() =>
+            setScreen(screen.review ? { kind: "admin-review" } : { kind: "home" })
+          }
         >
           返回关卡地图
         </button>
       </div>
+    );
+  } else if (screen.kind === "admin-review") {
+    content = (
+      <LearningHome
+        profile={ADMIN_REVIEW_PROFILE}
+        reviewMode
+        onOpenLevel={(levelId) => beginRound(levelId, false, true)}
+        onStartChallenge={(levelId) => beginRound(levelId, true, true)}
+        onStartPlacement={() => {}}
+        onRetakePlacement={() => {}}
+        onSwitchProfile={() => {
+          resetAnswer();
+          setScreen({ kind: "profiles" });
+        }}
+      />
     );
   } else if (profile) {
     content = (
@@ -703,6 +742,10 @@ export function BibleQuiz() {
         onNameChange={setProfileName}
         onAvatarChange={setProfileAvatar}
         onCreate={handleCreateProfile}
+        onOpenAdminReview={() => {
+          resetAnswer();
+          setScreen({ kind: "admin-review" });
+        }}
       />
     );
   }

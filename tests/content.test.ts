@@ -67,9 +67,23 @@ test("levels 11 to 20 use authored life contexts instead of definition templates
     targetWords.filter(({ contextSentence }) => definitionTemplate.test(contextSentence)),
     [],
   );
+});
+
+test("levels 21 to 30 use authored life contexts instead of definition templates", async () => {
+  const { WORDS } = await loadModules();
+  const targetWords = WORDS.filter(
+    ({ levelId }) => levelId >= 21 && levelId <= 30,
+  );
+  const definitionTemplate = /^(?:In a family story|Mia used “)/;
+
+  assert.equal(targetWords.length, 351);
+  assert.deepEqual(
+    targetWords.filter(({ contextSentence }) => definitionTemplate.test(contextSentence)),
+    [],
+  );
   assert.equal(
     WORDS.filter(({ contextSentence }) => definitionTemplate.test(contextSentence)).length,
-    1131,
+    793,
   );
 });
 

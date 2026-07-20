@@ -9,6 +9,7 @@ import { LevelPath } from "./level-path";
 
 export type LearningHomeProps = Readonly<{
   profile: ChildProfile;
+  reviewMode?: boolean;
   onOpenLevel(levelId: number): void;
   onStartChallenge(levelId: number): void;
   onStartPlacement(): void;
@@ -21,6 +22,7 @@ const buttonClass =
 
 export function LearningHome({
   profile,
+  reviewMode = false,
   onOpenLevel,
   onStartChallenge,
   onStartPlacement,
@@ -39,17 +41,42 @@ export function LearningHome({
         <div className="flex items-center gap-3">
           <span className="text-4xl" aria-hidden="true">{profile.avatar}</span>
           <div>
-            <p className="text-sm font-bold text-emerald-700">KET 单词冒险</p>
+            <p className="text-sm font-bold text-emerald-700">
+              {reviewMode ? "课程质量审阅" : "KET 单词冒险"}
+            </p>
             <h1 className="text-2xl font-extrabold text-slate-900">{profile.name}</h1>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 text-center text-sm font-bold">
-          <p className="rounded-xl bg-white p-3">已掌握 {mastered} 个词</p>
-          <p className="rounded-xl bg-white p-3">已获得 {profile.crowns.length} 个皇冠</p>
+          <p className="rounded-xl bg-white p-3">
+            {reviewMode ? "全部 49 关已开放" : `已掌握 ${mastered} 个词`}
+          </p>
+          <p className="rounded-xl bg-white p-3">
+            {reviewMode ? "答题不写入儿童档案" : `已获得 ${profile.crowns.length} 个皇冠`}
+          </p>
         </div>
       </header>
 
-      {profile.placement === null ? (
+      {reviewMode ? (
+        <>
+          <section
+            aria-label="管理员审阅说明"
+            className="rounded-3xl border-2 border-violet-200 bg-violet-50 p-5 text-center"
+          >
+            <h2 className="text-xl font-black text-slate-900">管理员审阅模式</h2>
+            <p className="mt-2 font-semibold text-slate-700">
+              下方已展开全部关卡。点击任一关可逐题检查词义、情境、朗读和选项；本次答题不会影响儿童的学习记录。
+            </p>
+          </section>
+          <LevelPath
+            levels={LEVELS}
+            profile={profile}
+            reviewMode
+            onOpenLevel={onOpenLevel}
+            onStartChallenge={onStartChallenge}
+          />
+        </>
+      ) : profile.placement === null ? (
         <>
           {profile.legacyPlacement ? (
             <p className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-center font-bold text-amber-950">
@@ -134,7 +161,7 @@ export function LearningHome({
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        {profile.placement && profile.placementSession ? (
+        {!reviewMode && profile.placement && profile.placementSession ? (
           <button
             type="button"
             className={`${buttonClass} border-amber-300 bg-amber-50 text-amber-950`}
@@ -143,7 +170,7 @@ export function LearningHome({
           >
             继续测评 · 已完成 {profile.placementSession.index} / 50 题
           </button>
-        ) : profile.placement ? (
+        ) : !reviewMode && profile.placement ? (
           <button
             type="button"
             className={`${buttonClass} border-amber-300 bg-amber-50 text-amber-950`}
@@ -158,7 +185,7 @@ export function LearningHome({
           className={`${buttonClass} border-slate-300 bg-white text-slate-800`}
           onClick={onSwitchProfile}
         >
-          切换学习档案
+          {reviewMode ? "返回学习档案" : "切换学习档案"}
         </button>
       </div>
     </div>

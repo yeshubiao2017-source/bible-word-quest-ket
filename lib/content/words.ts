@@ -1,6 +1,9 @@
 import { ALL_WORD_SEEDS, WORD_SEED_LEVELS } from "./word-seeds";
 import { buildCardIndex } from "./card-index";
 import { LEVEL_11_20_CONTEXT_SENTENCES } from "./level-11-20-contexts";
+import { LEVEL_21_23_CONTEXT_SENTENCES } from "./level-21-23-contexts";
+import { LEVEL_24_26_CONTEXT_SENTENCES } from "./level-24-26-contexts";
+import { LEVEL_27_30_CONTEXT_SENTENCES } from "./level-27-30-contexts";
 import { PLACEMENT_CONTEXT_SENTENCES } from "./placement-contexts";
 
 export type Difficulty = "a2-easy" | "a2-standard" | "b1-challenge";
@@ -61,6 +64,9 @@ function toEntry(levelId: number, index: number): WordEntry {
     contextSentence:
       PLACEMENT_CONTEXT_SENTENCES[seed.id] ??
       LEVEL_11_20_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_21_23_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_24_26_CONTEXT_SENTENCES[seed.id] ??
+      LEVEL_27_30_CONTEXT_SENTENCES[seed.id] ??
       seed.contextSentence,
     difficulty: levelId === 1 ? "a2-easy" as const : "a2-standard" as const,
     choicesZh: choices,
