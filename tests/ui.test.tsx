@@ -89,6 +89,7 @@ test("question card keeps Bible context first and submits a Chinese choice immed
     mode: "meaning" as const,
     progressLabel: "第 1 / 6 题",
     contextSentence: meaning.sentence,
+    contextKind: boat.contextKind,
     glosses: meaning.glosses,
     answered: false,
     correct: null,
@@ -118,6 +119,7 @@ test("question card keeps Bible context first and submits a Chinese choice immed
       before.indexOf('data-section="answer-controls"'),
   );
   assert.match(before, /Jesus got into the boat/);
+  assert.match(before, /圣经情境/);
   assert.match(before, /Matthew 8:23/);
   assert.match(before, /故事词语提示/);
   assert.match(before, /disciples/);
@@ -168,6 +170,16 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   assert.match(String(back.props.className), /min-h-12/);
   (back.props.onClick as () => void)();
   assert.equal(backCount, 1);
+
+  const lifeContext = renderToStaticMarkup(
+    LearningQuestionCard({
+      ...baseProps,
+      contextKind: "faith-life",
+      contextSentence: "Mia visited the dentist because one of her teeth hurt.",
+    }),
+  );
+  assert.match(lifeContext, /生活情境/);
+  assert.doesNotMatch(lifeContext, /圣经情境/);
 
   const afterTree = LearningQuestionCard({
     ...baseProps,
@@ -334,12 +346,12 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(profileHtml, /🌟/);
   assert.match(profileHtml, /🐑/);
   assert.match(profileHtml, /⛵/);
-  assert.match(profileHtml, /50 题分层测评/);
+  assert.match(profileHtml, /可选 50 题分层测评/);
   assert.match(profileHtml, /5 个大等级 · 49 关/);
   assert.match(profileHtml, /进度只保存在这台设备/);
   assert.match(profileHtml, />创建档案</);
   assert.doesNotMatch(profileHtml, /创建并开始/);
-  assert.match(profileHtml, /查看功能并开始测评/);
+  assert.match(profileHtml, /可直接进入第 1 关/);
   assert.match(profileHtml, /role="alert"/);
   assert.match(profileHtml, /min-h-12/);
 
@@ -365,9 +377,12 @@ test("profile and learning home expose controlled child and meaning-only levels"
 
   let startedPlacement = 0;
   let retakenPlacement = 0;
+  let openedLevel = 0;
   const homeTree = LearningHome({
     profile: mary,
-    onOpenLevel() {},
+    onOpenLevel(levelId) {
+      openedLevel = levelId;
+    },
     onStartChallenge() {},
     onStartPlacement() {
       startedPlacement += 1;
@@ -381,21 +396,24 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.doesNotMatch(homeHtml, /<main(?:\s|>)/);
   assert.match(homeHtml, /Mary/);
   assert.match(homeHtml, /KET 单词冒险/);
-  assert.match(homeHtml, /50 题分层测评/);
+  assert.match(homeHtml, /可选 50 题分层测评/);
   assert.match(homeHtml, /5 个大等级 · 49 关/);
   assert.match(homeHtml, /进度只保存在这台设备/);
-  assert.match(homeHtml, /开始 50 题入门测评/);
+  assert.match(homeHtml, /直接开始第 1 关/);
+  assert.match(homeHtml, /参加可选分级测评/);
   assert.doesNotMatch(homeHtml, /重新测评/);
   assert.doesNotMatch(homeHtml, /听音辨词|拼读填空|完整拼词|圣经故事听力/);
   assert.equal((homeHtml.match(/data-level-id=/g) ?? []).length, 49);
-  assert.equal((homeHtml.match(/data-level-status="locked"/g) ?? []).length, 49);
-  const previewLevels = elements(homeTree).filter(
-    (element) => typeof element.props["data-level-id"] === "number",
+  assert.equal((homeHtml.match(/data-level-status="locked"/g) ?? []).length, 48);
+  assert.match(homeHtml, /data-level-id="1" data-level-status="learning"/);
+  const directStartButton = elements(homeTree).find(
+    (element) => element.props["aria-label"] === "直接开始第 1 关",
   );
-  assert.equal(previewLevels.length, 49);
-  assert.ok(previewLevels.every((button) => button.props.disabled === true));
+  assert.ok(directStartButton);
+  (directStartButton.props.onClick as () => void)();
+  assert.equal(openedLevel, 1);
   const startButton = elements(homeTree).find(
-    (element) => element.props["aria-label"] === "开始 50 题入门测评",
+    (element) => element.props["aria-label"] === "参加可选分级测评",
   );
   assert.ok(startButton);
   (startButton.props.onClick as () => void)();
@@ -455,7 +473,7 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
       onCreate={() => {}}
     />,
   );
-  assert.match(profilesHtml, /查看功能并开始测评/);
+  assert.match(profilesHtml, /可直接进入第 1 关/);
   assert.match(profilesHtml, /进入关卡 · 推荐第 37 关/);
   assert.match(profilesHtml, /继续测评 · 已完成 12 \/ 50 题/);
   assert.equal((profilesHtml.match(/进入关卡 · 推荐第 37 关/g) ?? []).length, 1);
@@ -481,7 +499,8 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
   const draftHomeTree = LearningHome({ profile: draftOnly, ...callbacks });
   const draftHomeHtml = renderToStaticMarkup(draftHomeTree);
   assert.match(draftHomeHtml, /继续测评 · 已完成 12 \/ 50 题/);
-  assert.equal((draftHomeHtml.match(/data-level-status="locked"/g) ?? []).length, 49);
+  assert.match(draftHomeHtml, /直接开始第 1 关/);
+  assert.equal((draftHomeHtml.match(/data-level-status="locked"/g) ?? []).length, 48);
   const draftButton = elements(draftHomeTree).find(
     (element) => element.props["aria-label"] === "继续测评",
   );
@@ -493,7 +512,7 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
   const completedHomeTree = LearningHome({ profile: completed, ...callbacks });
   const completedHomeHtml = renderToStaticMarkup(completedHomeTree);
   assert.match(completedHomeHtml, /重新测评/);
-  assert.doesNotMatch(completedHomeHtml, /开始 50 题入门测评/);
+  assert.doesNotMatch(completedHomeHtml, /参加可选分级测评/);
   assert.equal((completedHomeHtml.match(/data-level-id=/g) ?? []).length, 49);
   assert.ok(
     (completedHomeHtml.match(/data-level-status="locked"/g) ?? []).length < 49,
@@ -513,7 +532,7 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
   assert.ok(
     (retakingHomeHtml.match(/data-level-status="locked"/g) ?? []).length < 49,
   );
-  assert.doesNotMatch(retakingHomeHtml, /开始 50 题入门测评/);
+  assert.doesNotMatch(retakingHomeHtml, /参加可选分级测评/);
 
   const legacyOnly = {
     ...fresh,
@@ -528,7 +547,7 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
     <LearningHome profile={legacyOnly} {...callbacks} />,
   );
   assert.match(legacyHomeHtml, /旧版测评记录已保留/);
-  assert.match(legacyHomeHtml, /请完成新版 5 大等级测评/);
+  assert.match(legacyHomeHtml, /可以参加新版可选测评/);
 });
 
 test("story listening screen renders only the approved English passage", async () => {

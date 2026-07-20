@@ -39,6 +39,24 @@ test("placement uses ten unique questions from each band and scores five bands",
   assert.deepEqual(ids.slice(40), LEVELS.slice(40).flatMap(({ placementWordIds }) => placementWordIds));
   assert.ok(Object.isFrozen(ids));
 
+  const { WORDS } = await import("../lib/content/words");
+  const wordsById = new Map(WORDS.map((word) => [word.id, word]));
+  for (const id of ids) {
+    const word = wordsById.get(id);
+    assert.ok(word, id);
+    assert.doesNotMatch(
+      word.contextSentence,
+      /^(?:In a family story|Mia used “)/,
+      `${id} must use a real context sentence`,
+    );
+    assert.ok(
+      word.contextSentence.toLocaleLowerCase("en").includes(
+        word.word.toLocaleLowerCase("en"),
+      ),
+      `${id} context must contain ${word.word}`,
+    );
+  }
+
   let session: PlacementSession = startPlacement(LEVELS);
   assert.deepEqual(session, {
     version: 2,

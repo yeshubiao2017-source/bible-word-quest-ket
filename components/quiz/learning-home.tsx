@@ -53,7 +53,7 @@ export function LearningHome({
         <>
           {profile.legacyPlacement ? (
             <p className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-center font-bold text-amber-950">
-              旧版测评记录已保留。请完成新版 5 大等级测评，获取新的起始关卡建议。
+              旧版测评记录已保留。可以参加新版可选测评获取起点建议，也可以直接从第 1 关开始。
             </p>
           ) : null}
           <section
@@ -61,7 +61,7 @@ export function LearningHome({
             aria-label="学习功能概览"
           >
             <p className="rounded-2xl border-2 border-emerald-200 bg-white p-4 text-center font-bold text-emerald-900">
-              50 题分层测评
+              可选 50 题分层测评
             </p>
             <p className="rounded-2xl border-2 border-sky-200 bg-white p-4 text-center font-bold text-sky-900">
               5 个大等级 · 49 关
@@ -71,45 +71,48 @@ export function LearningHome({
             </p>
           </section>
 
-          <button
-            type="button"
-            className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white`}
-            aria-label={
-              profile.placementSession
-                ? "继续测评"
-                : "开始 50 题入门测评"
-            }
-            onClick={onStartPlacement}
+          <section
+            aria-label="选择开始方式"
+            className="space-y-3 rounded-3xl border-2 border-emerald-200 bg-white p-5"
           >
-            {profile.placementSession
-              ? `继续测评 · 已完成 ${profile.placementSession.index} / 50 题`
-              : "开始 50 题入门测评"}
-          </button>
-
-          <section aria-label="KET单词关卡预览" className="space-y-3">
-            {LEVELS.map((level, index) => (
-              <div
-                key={level.id}
-                className={`flex ${index % 2 === 0 ? "justify-start" : "justify-end"}`}
+            <h2 className="text-center text-xl font-black text-slate-900">
+              选择开始方式
+            </h2>
+            <p className="text-center font-semibold text-slate-600">
+              测评只用于推荐起始关卡，不是进入课程的必做条件。
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                className={`${buttonClass} border-emerald-700 bg-emerald-600 text-white`}
+                aria-label="直接开始第 1 关"
+                onClick={() => onOpenLevel(1)}
               >
-                <button
-                  type="button"
-                  data-level-id={level.id}
-                  data-level-status="locked"
-                  disabled
-                  className="min-h-20 w-[86%] rounded-3xl border-2 border-slate-200 bg-slate-100 p-4 text-left text-slate-400 sm:w-[72%]"
-                >
-                  <span className="mr-3 text-2xl" aria-hidden="true">🔒</span>
-                  <span className="font-black">
-                    第 {level.id} 关 · {level.title}
-                  </span>
-                  <span className="mt-1 block pl-10 text-sm font-bold">
-                    完成测评后解锁 · {level.wordIds.length} 个词
-                  </span>
-                </button>
-              </div>
-            ))}
+                直接开始第 1 关
+              </button>
+              <button
+                type="button"
+                className={`${buttonClass} border-amber-300 bg-amber-50 text-amber-950`}
+                aria-label={
+                  profile.placementSession
+                    ? "继续测评"
+                    : "参加可选分级测评"
+                }
+                onClick={onStartPlacement}
+              >
+                {profile.placementSession
+                  ? `继续测评 · 已完成 ${profile.placementSession.index} / 50 题`
+                  : "参加可选分级测评"}
+              </button>
+            </div>
           </section>
+
+          <LevelPath
+            levels={LEVELS}
+            profile={profile}
+            onOpenLevel={onOpenLevel}
+            onStartChallenge={onStartChallenge}
+          />
         </>
       ) : (
         <>

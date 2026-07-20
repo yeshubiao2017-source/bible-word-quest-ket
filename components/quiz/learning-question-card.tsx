@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { StoryGloss } from "../../lib/content/words";
+import type { StoryGloss, WordEntry } from "../../lib/content/words";
 import type { Question } from "../../lib/learning/learning";
 import type { PracticeMode } from "../../lib/learning/session";
 
@@ -10,6 +10,7 @@ export type LearningQuestionCardProps = Readonly<{
   mode: PracticeMode | "diagnostic";
   progressLabel: string;
   contextSentence: string;
+  contextKind: WordEntry["contextKind"];
   glosses: readonly StoryGloss[];
   answered: boolean;
   correct: boolean | null;
@@ -44,6 +45,7 @@ export function LearningQuestionCard({
   mode,
   progressLabel,
   contextSentence,
+  contextKind,
   glosses,
   answered,
   correct,
@@ -82,7 +84,9 @@ export function LearningQuestionCard({
         data-section="bible-context"
         className="rounded-3xl border-2 border-amber-200 bg-amber-50 p-5 shadow-sm"
       >
-        <p className="mb-2 text-sm font-bold text-amber-800">圣经情境</p>
+        <p className="mb-2 text-sm font-bold text-amber-800">
+          {contextKind === "bible-story" ? "圣经情境" : "生活情境"}
+        </p>
         <blockquote className="text-lg font-semibold leading-relaxed text-slate-900">
           {contextSentence}
         </blockquote>

@@ -27,9 +27,9 @@ function profileStatus(profile: ChildProfile): string {
     return `进入关卡 · 推荐第 ${profile.placement.recommendedLevelId} 关`;
   }
   if (profile.legacyPlacement) {
-    return "旧版测评已保存 · 开始新版测评";
+    return "旧版测评已保存 · 可直接进入第 1 关";
   }
-  return "查看功能并开始测评";
+  return "可直接进入第 1 关 · 测评可选";
 }
 
 export function ProfileScreen({
@@ -63,7 +63,7 @@ export function ProfileScreen({
         aria-label="学习功能概览"
       >
         <p className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-center font-bold text-emerald-900">
-          50 题分层测评
+          可选 50 题分层测评
         </p>
         <p className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 text-center font-bold text-sky-900">
           5 个大等级 · 49 关

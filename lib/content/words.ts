@@ -1,5 +1,6 @@
 import { ALL_WORD_SEEDS, WORD_SEED_LEVELS } from "./word-seeds";
 import { buildCardIndex } from "./card-index";
+import { PLACEMENT_CONTEXT_SENTENCES } from "./placement-contexts";
 
 export type Difficulty = "a2-easy" | "a2-standard" | "b1-challenge";
 export type Level = "a2" | "b1";
@@ -56,6 +57,8 @@ function toEntry(levelId: number, index: number): WordEntry {
   const choices = buildMeaningChoices(seed, seeds, ALL_WORD_SEEDS);
   return Object.freeze({
     ...seed, levelId, level: "a2" as const,
+    contextSentence:
+      PLACEMENT_CONTEXT_SENTENCES[seed.id] ?? seed.contextSentence,
     difficulty: levelId === 1 ? "a2-easy" as const : "a2-standard" as const,
     choicesZh: choices,
     storyGlosses: Object.freeze(seed.storyGlosses ? [...seed.storyGlosses] : []),

@@ -625,6 +625,7 @@ export function BibleQuiz() {
         mode={screen.kind === "placement" ? "diagnostic" : "meaning"}
         progressLabel={progressLabel}
         contextSentence={screen.question.sentence}
+        contextKind={screen.word.contextKind}
         glosses={screen.word.storyGlosses}
         answered={answered}
         correct={correct}
