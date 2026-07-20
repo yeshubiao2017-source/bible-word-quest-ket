@@ -86,7 +86,7 @@ function prioritizedIds(
 }
 
 export function practiceQuestionCount(total: number): number {
-  return Math.min(10, requirePositiveInteger(total));
+  return requirePositiveInteger(total);
 }
 
 export function challengeQuestionCount(total: number): number {

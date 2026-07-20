@@ -22,7 +22,7 @@ export type LearningQuestionCardProps = Readonly<{
   onCheck(): void;
   onContinue(): void;
   onSpeak(text: string): void;
-  onBack?: () => void;
+  onBack: () => void;
 }>;
 
 const buttonClass =
@@ -64,16 +64,14 @@ export function LearningQuestionCard({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-6">
       <header className="space-y-2 text-center">
-        {onBack ? (
-          <button
-            type="button"
-            className={`${buttonClass} w-full border-slate-300 bg-white text-slate-800 sm:w-auto`}
-            aria-label="返回功能首页"
-            onClick={onBack}
-          >
-            ← 返回功能首页
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className={`${buttonClass} w-full border-slate-300 bg-white text-slate-800 sm:w-auto`}
+          aria-label="返回功能首页"
+          onClick={onBack}
+        >
+          ← 返回功能首页
+        </button>
         <p className="text-sm font-bold text-emerald-700">{progressLabel}</p>
         <h1 className="text-2xl font-extrabold text-slate-900">
           {questionTitle(question, mode, answered)}

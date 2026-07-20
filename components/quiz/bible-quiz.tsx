@@ -428,7 +428,7 @@ export function BibleQuiz() {
     }
   }
 
-  function handlePlacementBack() {
+  function handleQuestionBack() {
     resetAnswer();
     setScreen({ kind: "home" });
   }
@@ -637,9 +637,7 @@ export function BibleQuiz() {
         onCheck={handleCheck}
         onContinue={handleContinue}
         onSpeak={handleSpeak}
-        {...(screen.kind === "placement"
-          ? { onBack: handlePlacementBack }
-          : {})}
+        onBack={handleQuestionBack}
       />
     );
   } else if (screen.kind === "placement-result") {

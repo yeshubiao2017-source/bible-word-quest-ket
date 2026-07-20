@@ -52,8 +52,12 @@ test("round and challenge thresholds follow the approved percentages", async () 
 
   assert.equal(MASTERED_AT, 2);
   assert.equal(practiceQuestionCount(5), 5);
-  assert.equal(practiceQuestionCount(25), 10);
-  assert.equal(practiceQuestionCount(50), 10);
+  assert.equal(practiceQuestionCount(25), 25);
+  assert.equal(practiceQuestionCount(30), 30);
+  assert.equal(practiceQuestionCount(35), 35);
+  assert.equal(practiceQuestionCount(40), 40);
+  assert.equal(practiceQuestionCount(50), 50);
+  assert.equal(practiceQuestionCount(22), 22);
   assert.equal(challengeQuestionCount(5), 2);
   assert.equal(challengeQuestionCount(25), 8);
   assert.equal(challengeQuestionCount(30), 9);
@@ -104,6 +108,31 @@ test("practice and challenge prioritize weak words without duplicates", async ()
   assert.equal(challenge[0], "a2-e");
   assert.deepEqual(profile, snapshot);
   assert.deepEqual(wordIds, ["a2-a", "a2-b", "a2-c", "a2-d", "a2-e"]);
+});
+
+test("practice covers every card in a full level", async () => {
+  const { buildPracticeWordIds } = await loadLevels();
+  const { LEVELS } = await import("../lib/content/levels");
+  const wordIds = Array.from({ length: 25 }, (_, index) => `a2-word-${index + 1}`);
+  const profile = profileWithMeaningProgress({});
+
+  const practice = buildPracticeWordIds(wordIds, profile, () => 0.5);
+
+  assert.equal(practice.length, 25);
+  assert.deepEqual(new Set(practice), new Set(wordIds));
+  assert.deepEqual(
+    LEVELS.map(({ wordIds: levelWordIds }) =>
+      buildPracticeWordIds(levelWordIds, profile, () => 0.5).length
+    ),
+    [
+      ...Array(10).fill(25),
+      ...Array(10).fill(30),
+      ...Array(10).fill(35),
+      ...Array(10).fill(40),
+      ...Array(8).fill(50),
+      22,
+    ],
+  );
 });
 
 test("selected card ids rotate to question variants by card attempts", async () => {

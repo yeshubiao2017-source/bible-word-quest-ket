@@ -105,6 +105,7 @@ test("question card keeps Bible context first and submits a Chinese choice immed
     onSpeak(text: string) {
       contextSpoken = text;
     },
+    onBack() {},
   };
 
   const beforeTree = LearningQuestionCard(baseProps);
@@ -148,7 +149,7 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   (correctChoice.props.onClick as () => void)();
   assert.equal(submittedAnswer, meaning.correctAnswer);
 
-  assert.doesNotMatch(before, /返回功能首页/);
+  assert.match(before, /返回功能首页/);
   let backCount = 0;
   const withBackTree = LearningQuestionCard({
     ...baseProps,
