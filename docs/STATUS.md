@@ -2,14 +2,15 @@
 
 更新时间：2026-07-21
 
-## 2026-07-21｜Level 1–49 词长优先课程已本地实施，等待用户决定私有发布
+## 2026-07-21｜Level 1–49 词长优先课程已私有发布为 Sites Version 10
 
-- 冻结的 Sites Version 9 / `69c4006` 未改动；新运行时在独立分支 `codex/difficulty-order-runtime` 实施，尚未发布、未更改私有访问策略。
+- 冻结的 Sites Version 9 未改动，仍保留在版本历史中；新运行时在独立分支 `codex/difficulty-order-runtime` 实施，并从精确源码提交 `de25718` 保存为私有 Sites Version 10：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。
 - 候选分数使用 55% 字母数、25% 多词/phrasal verb、10% 多义负担和 10% 原关卡稳定性先验；词形结构合计占 80%。Version 9 基线与候选的关卡-字母数相关性从 0.211 提高到 0.871；相邻关中位字母数下降从 14 处降至 6 处，五个大等级的中位字母数为 3/4/5/7/9，消除了原 Level 31–40 的词长低谷。
 - 1,727 个题目变体、1,722 张卡及全部 `gameCardId`、`gameQuestionId`、`sourceStableId` 均完整保留；49 关容量仍为 25×10、30×10、35×10、40×10、50×8、22。运行时逐卡映射由 `verify:difficulty-runtime` 锁定到已批准候选。
 - 五段测评代表词已随新排序重选为各 10 题、共 50 个不重复卡片。因为旧测评使用旧代表词，课程会安全清除旧版 placement result 和未完成 session；儿童的词卡掌握度、复习记录、皇冠和已解锁关卡则继续保留。
 - 历史候选产物保留在 `data/derived/level-difficulty-candidate.json`、`data/derived/level-difficulty-changes.tsv` 与 `docs/audits/2026-07-21-level-difficulty-candidate.md`，对应 Version 9 基线；已应用的运行时使用 `pixi run npm run verify:difficulty-runtime` 防止映射漂移。
 - 质量门通过：前端/领域测试 102 pass（本机完整私有来源 fixture 已就绪）；Python 50 项完成（44 pass、6 个官方 PDF fixture skip）；强制完整来源核对 13/13；lint、typecheck、生产 build、依赖审计 0 vulnerabilities 与 `git diff --check`。本地生产浏览器已确认管理员审阅显示 49 关，能进入新第 1 关 `son` 与第 49 关 `all sorts of`，且无应用 error/warn。
+- 发布使用已有的仅所有者访问策略；没有新增用户、群组或公开访问。平台部署状态为 succeeded。
 
 ## 2026-07-21｜A 类圣经故事情境改写已私有发布，等待线上验收
 

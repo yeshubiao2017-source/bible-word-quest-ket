@@ -3,7 +3,7 @@
 日期：2026-07-21
 分支：`codex/difficulty-order-runtime`
 输入候选：`c18005f` / `data/derived/level-difficulty-candidate.json`
-状态：本地实施与验收完成，未发布。
+状态：本地实施、验收与私有发布完成。
 
 ## 已批准范围
 
@@ -31,6 +31,8 @@
 - `pixi run npm run verify:difficulty-runtime`、lint、typecheck、vinext production build、`npm audit --audit-level=high` 与 `git diff --check` 均通过。
 - 本地生产浏览器：管理员审阅显示全部 49 关；第 1 关 `son` 与第 49 关 `all sorts of` 均可打开，页面无应用 error/warn。
 
-## 发布边界
+## 发布边界（实施前）
 
 本轮不发布 Sites，不改变私有访问策略；Version 9 继续作为可验收冻结基线。运行时实现完成后，先做本地管理员审阅和迁移验收，再由用户决定是否保存为新的私有 Version。
+
+用户已批准发布后，精确源码提交 `de25718` 已保存为仅所有者可访问的 Sites Version 10；Version 9 仍保留为回退基线。
