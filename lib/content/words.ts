@@ -1,4 +1,5 @@
 import { ALL_WORD_SEEDS, WORD_SEED_LEVELS } from "./word-seeds";
+import { BIBLE_STORY_CONTEXT_OVERRIDES } from "./bible-story-contexts";
 import { buildCardIndex } from "./card-index";
 import { LEVEL_11_20_CONTEXT_SENTENCES } from "./level-11-20-contexts";
 import { LEVEL_21_23_CONTEXT_SENTENCES } from "./level-21-23-contexts";
@@ -65,24 +66,37 @@ function toEntry(levelId: number, index: number): WordEntry {
   const seeds = WORD_SEED_LEVELS[levelId - 1]!;
   const seed = seeds[index]!;
   const choices = buildMeaningChoices(seed, seeds, ALL_WORD_SEEDS);
+  const bibleStoryContext = BIBLE_STORY_CONTEXT_OVERRIDES[seed.id];
+  const contextSentence =
+    bibleStoryContext?.contextSentence ??
+    PLACEMENT_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_11_20_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_21_23_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_24_26_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_27_30_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_31_34_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_35_37_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_38_40_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_41_43_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_44_46_CONTEXT_SENTENCES[seed.id] ??
+    LEVEL_47_49_CONTEXT_SENTENCES[seed.id] ??
+    seed.contextSentence;
   return Object.freeze({
     ...seed, levelId, level: "a2" as const,
-    contextSentence:
-      PLACEMENT_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_11_20_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_21_23_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_24_26_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_27_30_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_31_34_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_35_37_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_38_40_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_41_43_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_44_46_CONTEXT_SENTENCES[seed.id] ??
-      LEVEL_47_49_CONTEXT_SENTENCES[seed.id] ??
-      seed.contextSentence,
+    ...(bibleStoryContext
+      ? {
+          contextKind: "bible-story" as const,
+          storyId: bibleStoryContext.storyId,
+          reference: bibleStoryContext.reference,
+        }
+      : {}),
+    contextSentence,
     difficulty: levelId === 1 ? "a2-easy" as const : "a2-standard" as const,
     choicesZh: choices,
-    storyGlosses: Object.freeze(seed.storyGlosses ? [...seed.storyGlosses] : []),
+    storyGlosses: Object.freeze(
+      bibleStoryContext?.storyGlosses ??
+      (seed.storyGlosses ? [...seed.storyGlosses] : []),
+    ),
     acceptedSpellings: seed.acceptedSpellings,
     phonics: seed.id === "a2-boat" ? BOAT_PHONICS : LEGACY_PHONICS.has(seed.id)
       ? Object.freeze({ pattern: "_", answer: seed.word, options: Object.freeze([seed.word, "x"]), soundBlocks: Object.freeze([seed.word]) }) : null,
