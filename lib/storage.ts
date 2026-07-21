@@ -18,8 +18,16 @@ export type StorageLike = Readonly<{
 }>;
 
 export type StoreLoadResult =
-  | Readonly<{ state: LearningState; recovered: false }>
-  | Readonly<{ state: LearningState; recovered: true }>;
+  | Readonly<{
+    state: LearningState;
+    recovered: false;
+    shouldPersist?: true;
+  }>
+  | Readonly<{
+    state: LearningState;
+    recovered: true;
+    shouldPersist?: true;
+  }>;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -194,7 +202,7 @@ function hasValidPlacement(value: unknown): boolean {
   if (
     !isRecord(value) ||
     !hasOwn(value, "version") ||
-    value.version !== 2 ||
+    value.version !== 3 ||
     !hasOwn(value, "totalScore") ||
     !hasOwn(value, "bandScores") ||
     !hasOwn(value, "recommendedBandId") ||
@@ -414,17 +422,26 @@ function migrateLegacyState(state: UnknownRecord): LearningState {
 function loadVersionFourState(state: UnknownRecord): StoreLoadResult {
   const storedProfiles = state.profiles as UnknownRecord;
   let recovered = false;
+  let migrated = false;
   const profiles = Object.fromEntries(
     Object.keys(storedProfiles).map((profileId) => {
       const profile = storedProfiles[profileId] as UnknownRecord;
-      const placement = hasValidPlacement(profile.placement)
+      const stalePlacement = isRecord(profile.placement) &&
+        profile.placement.version === 2;
+      const stalePlacementSession = isRecord(profile.placementSession) &&
+        profile.placementSession.version === 2;
+      const placement = stalePlacement
+        ? null
+        : hasValidPlacement(profile.placement)
         ? profile.placement
         : null;
       const legacyPlacement = profile.legacyPlacement === null ||
         hasValidLegacyPlacement(profile.legacyPlacement)
         ? profile.legacyPlacement
         : null;
-      const placementSession = profile.placementSession === null ||
+      const placementSession = stalePlacementSession
+        ? null
+        : profile.placementSession === null ||
         parsePlacementSession(profile.placementSession) !== null
         ? profile.placementSession
         : null;
@@ -435,7 +452,8 @@ function loadVersionFourState(state: UnknownRecord): StoreLoadResult {
       ) {
         return [profileId, profile];
       }
-      recovered = true;
+      migrated = true;
+      if (!stalePlacement && !stalePlacementSession) recovered = true;
       return [profileId, {
         ...profile,
         placement,
@@ -445,12 +463,13 @@ function loadVersionFourState(state: UnknownRecord): StoreLoadResult {
     }),
   );
 
-  if (!recovered) {
+  if (!recovered && !migrated) {
     return { state: state as unknown as LearningState, recovered: false };
   }
   return {
     state: { ...state, version: 4, profiles } as unknown as LearningState,
-    recovered: true,
+    recovered,
+    shouldPersist: migrated || undefined,
   };
 }
 

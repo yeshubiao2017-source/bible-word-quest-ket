@@ -57,14 +57,16 @@ test("reviewed Bible-story context overrides stay aligned to approved candidates
   }
 });
 
-test("only reviewed overrides change a full-curriculum word into a Bible-story context", () => {
+test("only reviewed overrides or original first-course seeds supply Bible-story contexts", () => {
   const overrideIds = new Set(Object.keys(BIBLE_STORY_CONTEXT_OVERRIDES));
+  const seedsById = new Map(ALL_WORD_SEEDS.map((seed) => [seed.id, seed]));
   for (const word of WORDS) {
-    if (word.levelId <= 10 || word.id === "a2-visit-n") {
-      continue;
-    }
     if (word.contextKind === "bible-story") {
-      assert.ok(overrideIds.has(word.id), `unexpected full-curriculum story context: ${word.id}`);
+      assert.ok(
+        overrideIds.has(word.id) ||
+          seedsById.get(word.id)?.contextKind === "bible-story",
+        `unexpected story context: ${word.id}`,
+      );
     }
   }
 });

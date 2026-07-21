@@ -295,7 +295,7 @@ export function BibleQuiz() {
         if (loaded.recovered) {
           addNotice(readFailed ? SAVE_ERROR_NOTICE : RECOVERY_NOTICE);
         }
-        if (next !== loaded.state) {
+        if (next !== loaded.state || loaded.shouldPersist) {
           try {
             store.save(next);
           } catch {

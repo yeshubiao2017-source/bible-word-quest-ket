@@ -76,7 +76,7 @@ test("levels 21 to 30 use authored life contexts instead of definition templates
   );
   const definitionTemplate = /^(?:In a family story|Mia used “)/;
 
-  assert.equal(targetWords.length, 351);
+  assert.equal(targetWords.length, 354);
   assert.deepEqual(
     targetWords.filter(({ contextSentence }) => definitionTemplate.test(contextSentence)),
     [],
@@ -90,7 +90,7 @@ test("levels 31 to 40 use authored life contexts instead of definition templates
   );
   const definitionTemplate = /^(?:In a family story|Mia used “)/;
 
-  assert.equal(targetWords.length, 402);
+  assert.equal(targetWords.length, 400);
   assert.deepEqual(
     targetWords.filter(({ contextSentence }) => definitionTemplate.test(contextSentence)),
     [],
@@ -196,15 +196,21 @@ test("validators report malformed data without throwing", async () => {
     validateCatalog,
     validateListeningPassage,
   } = await loadModules();
-  const freshBoat = (): Record<string, unknown> =>
-    structuredClone(WORDS[0]) as unknown as Record<string, unknown>;
+  const freshBoat = (): Record<string, unknown> => {
+    const boat = WORDS.find(({ id }) => id === "a2-boat");
+    assert.ok(boat);
+    return structuredClone(boat) as unknown as Record<string, unknown>;
+  };
+  const phonicsBoat = WORDS.find(({ id }) => id === "a2-boat");
+  assert.ok(phonicsBoat);
+  assert.ok(phonicsBoat.phonics);
   const catalogWith = (overrides: Record<string, unknown>): unknown[] => [
     { ...freshBoat(), ...overrides },
   ];
   const phonicsWith = (
     overrides: Record<string, unknown>,
   ): Record<string, unknown> => ({
-    ...structuredClone(WORDS[0].phonics),
+    ...structuredClone(phonicsBoat.phonics),
     ...overrides,
   });
 

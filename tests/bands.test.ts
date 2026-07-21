@@ -43,7 +43,7 @@ test("forty-nine runtime levels use unique card ids and fifty placement question
     50,
   );
   assert.equal(
-    LEVELS[5]?.wordIds.filter((cardId) => cardId === "a2-visit").length,
+    LEVELS[25]?.wordIds.filter((cardId) => cardId === "a2-visit").length,
     1,
   );
 });

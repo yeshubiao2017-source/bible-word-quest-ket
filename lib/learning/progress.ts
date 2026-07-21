@@ -317,7 +317,7 @@ function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
   if (
     typeof summary !== "object" ||
     summary === null ||
-    summary.version !== 2 ||
+    summary.version !== 3 ||
     !Array.isArray(bandScores) ||
     bandScores.length !== 5 ||
     !bandScores.every(
@@ -343,7 +343,7 @@ function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
     throw new Error("INVALID_PLACEMENT_SUMMARY");
   }
   return {
-    version: 2,
+    version: 3,
     totalScore: summary.totalScore,
     bandScores: [...bandScores] as [number, number, number, number, number],
     recommendedBandId: summary.recommendedBandId,
@@ -354,7 +354,7 @@ function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
 
 function copyPlacementSession(session: PlacementSession): PlacementSession {
   return Object.freeze({
-    version: 2 as const,
+    version: 3 as const,
     wordIds: Object.freeze([...session.wordIds]),
     index: session.index,
     bandScores: Object.freeze([...session.bandScores]) as PlacementSession["bandScores"],

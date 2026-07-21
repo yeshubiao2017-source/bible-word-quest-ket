@@ -26,7 +26,7 @@ import {
 const CREATED_AT = "2026-07-12T12:00:00Z";
 const COMPLETED_AT = "2026-07-12T13:00:00Z";
 const SUMMARY: PlacementSummary = {
-  version: 2,
+  version: 3,
   totalScore: 37,
   bandScores: [10, 9, 8, 7, 3],
   recommendedBandId: 4,
@@ -99,7 +99,7 @@ test("reconcile keeps compatible drafts and clears only incompatible drafts", ()
   state = setPlacementSummary(state, "outdated", SUMMARY);
   state = awardCrown(state, "outdated", 1);
   const outdatedDraft: PlacementSession = {
-    version: 2,
+    version: 3,
     wordIds: Array.from(
       { length: 50 },
       (_, index) => `old-word-${index + 1}`,
@@ -250,7 +250,7 @@ test("continue persists each advance and atomically completes the placement", ()
     completed.summary.bandScores,
     [2, 0, 0, 0, 0],
   );
-  assert.equal(completed.summary.version, 2);
+  assert.equal(completed.summary.version, 3);
   assert.equal(completed.summary.recommendedBandId, 1);
   assert.equal(completed.summary.recommendedLevelId, 1);
   assert.equal(completed.summary.completedAt, COMPLETED_AT);

@@ -102,11 +102,11 @@ test("question builders preserve catalog data and expose all answer modes", asyn
     type: "meaning",
     wordId: "a2-boat",
     targetWord: "boat",
-    difficulty: "a2-easy",
+    difficulty: "a2-standard",
     sentence: boat.contextSentence,
     reference: boat.reference,
     glosses: boat.storyGlosses,
-    choices: ["船", "面包", "湖", "家"],
+    choices: ["船", "鱼", "书", "门"],
     correctAnswer: "船",
   });
   assert.deepEqual(boat.choicesZh, originalMeaningChoices);
@@ -116,7 +116,7 @@ test("question builders preserve catalog data and expose all answer modes", asyn
     type: "phonics-scaffold",
     wordId: "a2-boat",
     targetWord: "boat",
-    difficulty: "a2-easy",
+    difficulty: "a2-standard",
     sentence: boat.contextSentence,
     reference: boat.reference,
     prompt: "b _ t",
@@ -129,7 +129,7 @@ test("question builders preserve catalog data and expose all answer modes", asyn
   assert.equal(ordering.type, "phonics-ordering");
   assert.equal(ordering.wordId, "a2-boat");
   assert.equal(ordering.targetWord, "boat");
-  assert.equal(ordering.difficulty, "a2-easy");
+  assert.equal(ordering.difficulty, "a2-standard");
   assert.equal(ordering.sentence, boat.contextSentence);
   assert.equal(ordering.reference, boat.reference);
   assert.equal(ordering.correctAnswer, "boat");
@@ -303,13 +303,25 @@ test("adaptive selection respects reachability, due order, and safe fallbacks", 
   );
   assert.equal(challengeWord.level, "a2");
 
+  const easyWords = WORDS.filter((word) => word.difficulty === "a2-easy");
+  const dueCandidate = easyWords.at(-1);
+  const futureCandidate = easyWords[0];
+  assert.ok(dueCandidate);
+  assert.ok(futureCandidate);
   const dueFirstProfile = {
     diagnostics: { meaning: { supportLevel: "support" } },
-    progress: {
-      "a2-boat": { meaning: { mastery: 1, nextReviewAt: "2026-07-12" } },
-      "a2-lake": { meaning: { mastery: 2, nextReviewAt: "2026-07-11" } },
-      "a2-bread": { meaning: { mastery: 2, nextReviewAt: "2026-07-11" } },
-    },
+    progress: Object.fromEntries(
+      easyWords.map((word) => [
+        word.id,
+        { meaning: { mastery: 3, nextReviewAt: "2099-01-01" } },
+      ]),
+    ),
+  };
+  dueFirstProfile.progress[dueCandidate.id] = {
+    meaning: { mastery: 2, nextReviewAt: "2026-07-11" },
+  };
+  dueFirstProfile.progress[futureCandidate.id] = {
+    meaning: { mastery: 1, nextReviewAt: "2026-07-12" },
   };
   const dueWord = selectNextWord(
     WORDS,
@@ -317,7 +329,7 @@ test("adaptive selection respects reachability, due order, and safe fallbacks", 
     "meaning",
     "2026-07-11",
   );
-  assert.equal(dueWord.id, "a2-lake");
+  assert.equal(dueWord.id, dueCandidate.id);
 
   assert.throws(
     () => selectNextWord([], supportProfile, "meaning", "2026-07-11"),

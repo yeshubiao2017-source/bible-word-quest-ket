@@ -13,7 +13,7 @@ const hasMessage = (expected: string) => (error: unknown): boolean =>
 
 function placementSessionFixture(prefix = "word") {
   return {
-    version: 2,
+    version: 3,
     wordIds: Array.from(
       { length: 50 },
       (_, index) => `${prefix}-${index + 1}`,
@@ -59,7 +59,7 @@ test("placement uses ten unique questions from each band and scores five bands",
 
   let session: PlacementSession = startPlacement(LEVELS);
   assert.deepEqual(session, {
-    version: 2,
+    version: 3,
     wordIds: ids,
     index: 0,
     bandScores: Array(5).fill(0),
@@ -186,8 +186,8 @@ test("placement session parser rejects malformed and inherited fields", async ()
     ["primitive", "session"],
     ["array", []],
     ["missing version", { wordIds: valid.wordIds, index: valid.index, bandScores: valid.bandScores }],
-    ["old version", { ...valid, version: 1 }],
-    ["missing index", { version: 2, wordIds: valid.wordIds, bandScores: valid.bandScores }],
+    ["previous course version", { ...valid, version: 2 }],
+    ["missing index", { version: 3, wordIds: valid.wordIds, bandScores: valid.bandScores }],
     ["inherited session", inheritedSession],
     ["inherited index", inheritedIndex],
     ["forty-nine words", { ...valid, wordIds: valid.wordIds.slice(0, 49) }],

@@ -3,7 +3,7 @@
 日期：2026-07-21
 分支：`codex/difficulty-order-audit`
 基线：Sites Version 9 / `69c4006`
-状态：候选生成与机械检查完成；未接入运行时，未发布。
+状态：候选生成与机械检查完成；其结果已在独立运行时分支接入，未发布。
 
 ## 目标
 
@@ -27,7 +27,11 @@
 3. 所有 `gameCardId`、`gameQuestionId` 和来源映射完整保留，不新增、不丢失、不重复。
 4. 候选的关卡中位 `difficultyScore` 单调不下降，相邻关中位字母数回落次数必须少于现状，且单次回落不超过 1 个字母。
 5. 五个大等级的中位字母数不下降；Level 31–40 不再成为全课程明显的词长低谷。
-6. 生成器重复运行结果一致，`--check` 可验证提交的 JSON、TSV 和审计报告没有漂移。
+6. 在 Version 9 基线中，生成器重复运行结果一致，`--check` 可验证提交的 JSON、TSV 和审计报告没有漂移。
+
+## 实施后的边界
+
+本文件和候选 JSON/TSV 固定记录 Version 9 的排序比较，不能在已重排的运行时工作树中重新运行 `build_difficulty_candidate.py --check`。运行时实施的唯一漂移检查是 `pixi run npm run verify:difficulty-runtime`；实施与进度兼容性见 `docs/plans/2026-07-21-level-difficulty-runtime.md`。
 
 ## 本轮不做
 

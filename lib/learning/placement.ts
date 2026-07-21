@@ -4,14 +4,14 @@ import { BANDS, type BandDefinition } from "./bands";
 export type BandScores = readonly [number, number, number, number, number];
 
 export type PlacementSession = Readonly<{
-  version: 2;
+  version: 3;
   wordIds: readonly string[];
   index: number;
   bandScores: BandScores;
 }>;
 
 export type PlacementSummary = Readonly<{
-  version: 2;
+  version: 3;
   totalScore: number;
   bandScores: BandScores;
   recommendedBandId: BandDefinition["id"];
@@ -91,7 +91,7 @@ function freezeSession(
   bandScores: BandScores,
 ): PlacementSession {
   return Object.freeze({
-    version: 2 as const,
+    version: 3 as const,
     wordIds: Object.freeze([...wordIds]),
     index,
     bandScores: Object.freeze([...bandScores]) as BandScores,
@@ -117,7 +117,7 @@ export function parsePlacementSession(value: unknown): PlacementSession | null {
     const index = candidate.index;
     const bandScores = candidate.bandScores;
     if (
-      version !== 2 ||
+      version !== 3 ||
       !isValidWordIds(wordIds) ||
       !Number.isSafeInteger(index) ||
       (index as number) < 0 ||

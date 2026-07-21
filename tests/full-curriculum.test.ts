@@ -99,9 +99,7 @@ test("runtime seeds cover every selected question and card across all 49 levels"
     assert.ok(row, seed.id);
     assert.equal(seed.cardId, row.gameCardId, seed.id);
     assert.equal(seed.word, row.spokenWord, seed.id);
-    if (row.levelId > 10 || seed.id === "a2-visit-n") {
-      assert.equal(seed.partOfSpeech, row.posRaw, seed.id);
-    }
+    assert.equal(seed.partOfSpeech, row.posRaw, seed.id);
     assert.equal(seed.sourceStableId, row.sourceStableId, seed.id);
     assert.deepEqual(seed.acceptedSpellings, row.acceptedSpellings, seed.id);
     assert.equal(
@@ -140,7 +138,7 @@ test("full selection keeps exactly ten placement questions in each band", () => 
   }
 });
 
-test("the existing 250 words keep their source, ids, and levels", () => {
+test("the original 250-word selection remains source-identical after runtime releveling", () => {
   const selection = loadFullSelection();
   const existing = readJson(existingSelectionPath) as readonly ExistingRow[];
   const bySource = new Map(selection.map((row) => [row.sourceStableId, row]));
@@ -154,7 +152,6 @@ test("the existing 250 words keep their source, ids, and levels", () => {
     assert.equal(current.headwordDisplay, row.headwordDisplay);
     assert.equal(current.posRaw, row.posRaw);
     assert.equal(current.sourcePage, row.sourcePage);
-    assert.equal(current.levelId, row.levelId);
   }
 });
 

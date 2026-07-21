@@ -15,7 +15,7 @@
         "test:content": "tsx --test tests/content.test.ts",
         "test:selection-source": "REQUIRE_SELECTION_SOURCE=1 tsx --test tests/selection.test.ts",
         "test:vocab-source": "python -m unittest discover -s tests_py",
-        "audit:difficulty": "python tools/vocab/build_difficulty_candidate.py --check",
+        "verify:difficulty-runtime": "tsx tools/vocab/apply_difficulty_candidate.ts --check",
         "test:full-source": "REQUIRE_SELECTION_SOURCE=1 tsx --test tests/selection.test.ts tests/full-curriculum.test.ts",
         "test:domain": "tsx --test tests/progress.test.ts tests/learning.test.ts",
         "test:platform": "tsx --test tests/storage.test.ts tests/speech.test.ts",

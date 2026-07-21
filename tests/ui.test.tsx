@@ -264,7 +264,7 @@ test("question card keeps Bible context first and submits a Chinese choice immed
 test("placement result and five-band level path expose recommendation and four level states", async () => {
   const { LEVELS, LevelPath, PlacementResult, levelStatusFor } = await loadLevelUi();
   const summary = {
-    version: 2,
+    version: 3,
     totalScore: 42,
     bandScores: [10, 10, 8, 7, 7],
     recommendedBandId: 4,
@@ -478,7 +478,7 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
     startPlacement,
   } = await import("../lib/learning/placement");
   const summary = {
-    version: 2,
+    version: 3,
     totalScore: 37,
     bandScores: [10, 9, 8, 7, 3],
     recommendedBandId: 4,

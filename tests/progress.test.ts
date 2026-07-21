@@ -559,7 +559,7 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
     NOW,
   );
   const previousPlacement = {
-    version: 2,
+    version: 3,
     totalScore: 31,
     bandScores: [10, 8, 7, 4, 2],
     recommendedBandId: 3,
@@ -578,7 +578,7 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
 
   const wordIds = Array.from({ length: 50 }, (_, index) => `word-${index + 1}`);
   const bandScores: [number, number, number, number, number] = [10, 4, 0, 0, 0];
-  const draft = { version: 2 as const, wordIds, index: 15, bandScores };
+  const draft = { version: 3 as const, wordIds, index: 15, bandScores };
   const beforeDraft = state;
   const otherProfileBeforeDraft = state.profiles.b;
 
@@ -609,7 +609,7 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
   assert.equal(state.profiles.a.progress["a2-boat"].meaning.mastery, 1);
 
   const secondDraft = {
-    version: 2 as const,
+    version: 3 as const,
     wordIds: Array.from({ length: 50 }, (_, index) => `second-${index + 1}`),
     index: 4,
     bandScores: [1, 0, 0, 0, 0] as const,
@@ -624,7 +624,7 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
 
   const beforeCompletedPlacement = state;
   const completedPlacement = {
-    version: 2,
+    version: 3,
     totalScore: 10,
     bandScores: [5, 3, 2, 0, 0],
     recommendedBandId: 1,
@@ -676,7 +676,7 @@ test("placement unlocks a starting level and crowns unlock the next level", asyn
   assert.deepEqual(state.profiles.ester.crowns, []);
 
   const summary = {
-    version: 2,
+    version: 3,
     totalScore: 31,
     bandScores: [10, 8, 7, 4, 2],
     recommendedBandId: 3,

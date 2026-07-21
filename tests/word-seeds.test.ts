@@ -2,23 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import rawFullSelection from "../data/game/cambridge-a2-full-selection.json";
 import { parseFullSelection } from "../lib/content/selection";
-import { WORD_SEED_LEVELS } from "../lib/content/word-seeds";
+import { ALL_WORD_SEEDS, WORD_SEED_LEVELS } from "../lib/content/word-seeds";
 import { defineFullLevelSeeds } from "../lib/content/word-seeds/define";
 
-test("full level seeds keep question variants under their shared card", () => {
-  const seeds = defineFullLevelSeeds(11, 2, [
-    [
-      "a2-aunt",
-      "a2-aunt",
-      "aunt",
-      "n",
-      "a parent's sister",
-      "姑妈；姨妈",
-      "My aunt helps at church on Sundays.",
-      "faith-life",
-      "family-life",
-      "Faith-life context · original",
-    ],
+const selection = parseFullSelection(rawFullSelection);
+
+test("full level seeds keep question variants under their approved candidate card", () => {
+  const missRows = selection.filter(({ gameCardId }) => gameCardId === "a2-miss");
+  const levelId = missRows[0]?.levelId;
+  assert.equal(levelId, 22);
+  assert.ok(missRows.every((row) => row.levelId === levelId));
+
+  const seeds = defineFullLevelSeeds(levelId, 1, [
     [
       "a2-miss-n",
       "a2-miss",
@@ -36,36 +31,40 @@ test("full level seeds keep question variants under their shared card", () => {
       "a2-miss",
       "miss",
       "v",
-      "to feel sad because someone is away",
-      "想念",
-      "I miss my friend when she is away.",
+      "to be too late to catch transport",
+      "错过",
+      "Mia did not want to miss the bus to school.",
       "faith-life",
-      "friendship",
+      "school-life",
       "Faith-life context · original",
     ],
   ]);
 
-  assert.equal(seeds.length, 3);
-  assert.equal(new Set(seeds.map(({ cardId }) => cardId)).size, 2);
+  assert.equal(seeds.length, 2);
+  assert.equal(new Set(seeds.map(({ cardId }) => cardId)).size, 1);
   assert.deepEqual(
     seeds.map(({ id }) => id),
-    ["a2-aunt", "a2-miss-n", "a2-miss-v"],
+    ["a2-miss-n", "a2-miss-v"],
   );
-  assert.deepEqual(seeds[0]?.acceptedSpellings, ["aunt"]);
-  assert.equal(seeds[0]?.placementRepresentative, true);
-  assert.equal(seeds[1]?.sourceStableId, "miss::n");
-  assert.equal(seeds[2]?.sourceStableId, "miss::v");
+  assert.equal(seeds[0]?.sourceStableId, "miss::n");
+  assert.equal(seeds[1]?.sourceStableId, "miss::v");
+  assert.deepEqual(
+    seeds.map(({ placementRepresentative }) => placementRepresentative === true),
+    missRows.map(({ placementRepresentative }) => placementRepresentative),
+  );
   assert.ok(Object.isFrozen(seeds));
   assert.ok(seeds.every(Object.isFrozen));
   assert.ok(seeds.every(({ acceptedSpellings }) => Object.isFrozen(acceptedSpellings)));
 });
 
 test("full level seeds reject source fields that drift from the selection", () => {
+  const aunt = selection.find(({ gameQuestionId }) => gameQuestionId === "a2-aunt");
+  assert.ok(aunt);
   const valid = [
     "a2-aunt",
     "a2-aunt",
     "aunt",
-    "n",
+    aunt.posRaw,
     "a parent's sister",
     "姑妈；姨妈",
     "My aunt helps at church on Sundays.",
@@ -76,12 +75,12 @@ test("full level seeds reject source fields that drift from the selection", () =
 
   assert.throws(
     () =>
-      defineFullLevelSeeds(11, 1, [
+      defineFullLevelSeeds(aunt.levelId, 1, [
         [
           "a2-aunt",
           "a2-aunt",
           "uncle",
-          "n",
+          aunt.posRaw,
           "a parent's sister",
           "姑妈；姨妈",
           "My aunt helps at church on Sundays.",
@@ -93,17 +92,18 @@ test("full level seeds reject source fields that drift from the selection", () =
     /WORD_SEED_WORD_MISMATCH:a2-aunt/,
   );
   assert.throws(
-    () => defineFullLevelSeeds(11, 2, [valid]),
-    /WORD_SEED_CARD_COUNT:11:1:2/,
+    () => defineFullLevelSeeds(aunt.levelId, 2, [valid]),
+    new RegExp(`WORD_SEED_CARD_COUNT:${aunt.levelId}:1:2`),
   );
 });
 
-test("legacy level six adds the selected visit noun without adding a card", () => {
-  const levelSix = WORD_SEED_LEVELS[5]!;
-  const visits = levelSix.filter(({ cardId }) => cardId === "a2-visit");
+test("duplicate visit questions retain one progress card after reordering", () => {
+  const visits = ALL_WORD_SEEDS.filter(({ cardId }) => cardId === "a2-visit");
+  const visitRows = selection.filter(({ gameCardId }) => gameCardId === "a2-visit");
 
-  assert.equal(levelSix.length, 26);
-  assert.equal(new Set(levelSix.map(({ cardId }) => cardId)).size, 25);
+  assert.deepEqual(new Set(visitRows.map(({ levelId }) => levelId)), new Set([26]));
+  assert.equal(visits.length, 2);
+  assert.equal(new Set(visits.map(({ cardId }) => cardId)).size, 1);
   assert.deepEqual(
     visits.map(({ id }) => id),
     ["a2-visit", "a2-visit-n"],
@@ -118,28 +118,36 @@ test("legacy level six adds the selected visit noun without adding a card", () =
   );
 });
 
-test("the first ten levels keep 250 cards and include every selected variant", () => {
-  const selection = parseFullSelection(rawFullSelection).filter(
-    ({ levelId }) => levelId <= 10,
+test("all runtime seed modules match the approved candidate selection", () => {
+  assert.equal(WORD_SEED_LEVELS.length, 49);
+  assert.equal(ALL_WORD_SEEDS.length, 1727);
+  assert.equal(new Set(ALL_WORD_SEEDS.map(({ id }) => id)).size, 1727);
+  assert.equal(new Set(ALL_WORD_SEEDS.map(({ cardId }) => cardId)).size, 1722);
+
+  const selectionByQuestionId = new Map(
+    selection.map((row) => [row.gameQuestionId, row]),
   );
-  const firstTenLevels = WORD_SEED_LEVELS.slice(0, 10);
-  const firstTenSeeds = firstTenLevels.flat();
-  assert.equal(firstTenSeeds.length, 251);
-  assert.equal(new Set(firstTenSeeds.map(({ id }) => id)).size, 251);
-  assert.equal(new Set(firstTenSeeds.map(({ cardId }) => cardId)).size, 250);
-  for (const [index, seeds] of firstTenLevels.entries()) {
-    assert.equal(new Set(seeds.map(({ cardId }) => cardId)).size, 25);
-    assert.equal(
-      new Set(seeds.map(({ meaningZh }) => meaningZh)).size,
-      seeds.length,
-    );
+  for (const [index, seeds] of WORD_SEED_LEVELS.entries()) {
+    const levelId = index + 1;
+    const cardCount = new Set(seeds.map(({ cardId }) => cardId)).size;
+    const expectedCardCount = levelId <= 10
+      ? 25
+      : levelId <= 20
+      ? 30
+      : levelId <= 30
+      ? 35
+      : levelId <= 40
+      ? 40
+      : levelId <= 48
+      ? 50
+      : 22;
+    assert.equal(cardCount, expectedCardCount, `level ${levelId}`);
     for (const seed of seeds) {
-      const row = selection.find(
-        ({ gameQuestionId }) => gameQuestionId === seed.id,
-      );
+      const row = selectionByQuestionId.get(seed.id);
       assert.ok(row);
-      assert.equal(row.levelId, index + 1);
+      assert.equal(row.levelId, levelId);
       assert.equal(seed.cardId, row.gameCardId);
+      assert.equal(seed.partOfSpeech, row.posRaw);
       assert.equal(seed.sourceStableId, row.sourceStableId);
       assert.equal(seed.coverageStatus, "matched");
       assert.equal(seed.placementRepresentative === true, row.placementRepresentative);

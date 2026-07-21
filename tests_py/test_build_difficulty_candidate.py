@@ -15,6 +15,7 @@ from tools.vocab.build_difficulty_candidate import (
 
 
 SELECTION_PATH = Path("data/game/cambridge-a2-full-selection.json")
+CANDIDATE_PATH = Path("data/derived/level-difficulty-candidate.json")
 
 
 def row(card_id, question_id, word, level_id, pos="n", stable_id=None):
@@ -61,13 +62,12 @@ class DifficultyScoreTest(unittest.TestCase):
             build_cards(selection)
 
 
-class ProductionCandidateTest(unittest.TestCase):
+class HistoricalCandidateArtifactTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.selection = json.loads(SELECTION_PATH.read_text(encoding="utf-8"))
-        cls.candidate = build_candidate(cls.selection)
+        cls.candidate = json.loads(CANDIDATE_PATH.read_text(encoding="utf-8"))
 
-    def test_candidate_preserves_every_card_question_and_capacity(self):
+    def test_version_nine_candidate_preserves_every_card_question_and_capacity(self):
         checks = self.candidate["checks"]
 
         self.assertTrue(all(checks.values()), checks)
@@ -75,7 +75,7 @@ class ProductionCandidateTest(unittest.TestCase):
         self.assertEqual(self.candidate["counts"]["questions"], 1727)
         self.assertEqual(len(self.candidate["candidateLevelSummaries"]), 49)
 
-    def test_candidate_removes_band_length_inversion(self):
+    def test_version_nine_candidate_removes_band_length_inversion(self):
         current = self.candidate["currentBandSummaries"]
         proposed = self.candidate["candidateBandSummaries"]
 
@@ -92,13 +92,19 @@ class ProductionCandidateTest(unittest.TestCase):
             self.candidate["correlations"]["currentLevelVsLetterCount"],
         )
 
-    def test_generation_is_deterministic_and_does_not_mutate_input(self):
+class CandidateRecomputationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.selection = json.loads(SELECTION_PATH.read_text(encoding="utf-8"))
+
+    def test_generation_is_deterministic_and_does_not_mutate_applied_input(self):
         snapshot = copy.deepcopy(self.selection)
+        first = build_candidate(self.selection)
         second = build_candidate(self.selection)
 
         self.assertEqual(self.selection, snapshot)
-        self.assertEqual(render_json(self.candidate), render_json(second))
-        self.assertEqual(render_tsv(self.candidate), render_tsv(second))
+        self.assertEqual(render_json(first), render_json(second))
+        self.assertEqual(render_tsv(first), render_tsv(second))
 
 
 if __name__ == "__main__":

@@ -2,14 +2,14 @@
 
 更新时间：2026-07-21
 
-## 2026-07-21｜Level 1–49 词长优先难度候选已生成
+## 2026-07-21｜Level 1–49 词长优先课程已本地实施，等待用户决定私有发布
 
-- 在 Version 9 之外建立独立分支 `codex/difficulty-order-audit`，只生成排序候选、逐卡变化清单和审计报告；运行时词库、49 关、测评题集、皇冠、解锁和儿童进度均未修改，私有站点未发布新版本。
-- 候选分数使用 55% 字母数、25% 多词/phrasal verb、10% 多义负担和 10% 原关卡稳定性先验；词形结构合计占 80%，符合“词长是核心难度信号、但不是唯一信号”的范围。
-- 当前关卡与字母数的相关性为 0.211，候选提高到 0.871；相邻关中位字母数下降由 14 处减少到 6 处，候选剩余下降均不超过 1 个字母。五个大等级的中位字母数从当前 5/6/5/4/7 调整为候选 3/4/5/7/9，Level 31–40 的明显低谷被消除。
-- 1,727 个题目变体、1,722 张卡及全部 `gameCardId`、`gameQuestionId`、`sourceStableId` 均完整保留，49 关容量完全一致。候选会移动 1,644 张卡，其中 917 张跨越至少 10 关，因此只能作为人工验收输入，不能直接覆盖稳定课程。
-- 可复跑产物为 `data/derived/level-difficulty-candidate.json`、`data/derived/level-difficulty-changes.tsv` 与 `docs/audits/2026-07-21-level-difficulty-candidate.md`；`pixi run python tools/vocab/build_difficulty_candidate.py --check` 可防止产物漂移。
-- 质量门通过：候选专项 6/6、Python 全量 50 项完成（44 pass、6 个官方 PDF fixture skip）、前端/领域 99 项完成（97 pass、2 个 source-required skip）、强制完整来源核对 13/13、lint、typecheck、生产 build、依赖审计 0 vulnerabilities 与 `git diff --check`。本轮没有运行浏览器验收，因为运行时和 UI 均未改变。
+- 冻结的 Sites Version 9 / `69c4006` 未改动；新运行时在独立分支 `codex/difficulty-order-runtime` 实施，尚未发布、未更改私有访问策略。
+- 候选分数使用 55% 字母数、25% 多词/phrasal verb、10% 多义负担和 10% 原关卡稳定性先验；词形结构合计占 80%。Version 9 基线与候选的关卡-字母数相关性从 0.211 提高到 0.871；相邻关中位字母数下降从 14 处降至 6 处，五个大等级的中位字母数为 3/4/5/7/9，消除了原 Level 31–40 的词长低谷。
+- 1,727 个题目变体、1,722 张卡及全部 `gameCardId`、`gameQuestionId`、`sourceStableId` 均完整保留；49 关容量仍为 25×10、30×10、35×10、40×10、50×8、22。运行时逐卡映射由 `verify:difficulty-runtime` 锁定到已批准候选。
+- 五段测评代表词已随新排序重选为各 10 题、共 50 个不重复卡片。因为旧测评使用旧代表词，课程会安全清除旧版 placement result 和未完成 session；儿童的词卡掌握度、复习记录、皇冠和已解锁关卡则继续保留。
+- 历史候选产物保留在 `data/derived/level-difficulty-candidate.json`、`data/derived/level-difficulty-changes.tsv` 与 `docs/audits/2026-07-21-level-difficulty-candidate.md`，对应 Version 9 基线；已应用的运行时使用 `pixi run npm run verify:difficulty-runtime` 防止映射漂移。
+- 质量门通过：前端/领域测试 102 pass（本机完整私有来源 fixture 已就绪）；Python 50 项完成（44 pass、6 个官方 PDF fixture skip）；强制完整来源核对 13/13；lint、typecheck、生产 build、依赖审计 0 vulnerabilities 与 `git diff --check`。本地生产浏览器已确认管理员审阅显示 49 关，能进入新第 1 关 `son` 与第 49 关 `all sorts of`，且无应用 error/warn。
 
 ## 2026-07-21｜A 类圣经故事情境改写已私有发布，等待线上验收
 

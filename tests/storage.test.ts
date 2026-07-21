@@ -112,7 +112,7 @@ function completeVersionFourState() {
       ester: {
         ...old.profiles.ester,
         placement: {
-          version: 2 as const,
+          version: 3 as const,
           totalScore: 37,
           bandScores: [10, 9, 8, 7, 3] as const,
           recommendedBandId: 4 as const,
@@ -122,6 +122,28 @@ function completeVersionFourState() {
         legacyPlacement: old.profiles.ester.placement,
         placementSession: null,
         unlockedThrough: 37,
+      },
+    },
+  };
+}
+
+function previousDifficultyVersionFourState() {
+  const current = completeVersionFourState();
+  return {
+    ...current,
+    profiles: {
+      ester: {
+        ...current.profiles.ester,
+        placement: {
+          ...current.profiles.ester.placement,
+          version: 2 as const,
+        },
+        placementSession: {
+          version: 2 as const,
+          wordIds: placementWordIds("previous-placement"),
+          index: 7,
+          bandScores: [7, 0, 0, 0, 0] as const,
+        },
       },
     },
   };
@@ -211,6 +233,32 @@ test("version three migration clears its old draft but preserves profile progres
   assert.deepEqual(
     loaded.state.profiles.ester.progress,
     versionThree.profiles.ester.progress,
+  );
+});
+
+test("new course safely clears old placement version while retaining child progress and crowns", async () => {
+  const { createStore } = await loadStorage();
+  const previous = previousDifficultyVersionFourState();
+  const loaded = createStore(
+    memoryStorage({ [DEFAULT_KEY]: JSON.stringify(previous) }),
+  ).load();
+
+  assert.equal(loaded.recovered, false);
+  assert.equal(loaded.shouldPersist, true);
+  assert.equal(loaded.state.version, 4);
+  assert.equal(loaded.state.profiles.ester.placement, null);
+  assert.equal(loaded.state.profiles.ester.placementSession, null);
+  assert.equal(
+    loaded.state.profiles.ester.unlockedThrough,
+    previous.profiles.ester.unlockedThrough,
+  );
+  assert.deepEqual(
+    loaded.state.profiles.ester.crowns,
+    previous.profiles.ester.crowns,
+  );
+  assert.deepEqual(
+    loaded.state.profiles.ester.progress,
+    previous.profiles.ester.progress,
   );
 });
 
@@ -343,7 +391,7 @@ test("valid version four placement session round-trips as an isolated snapshot",
   const base = completeVersionFourState();
   const wordIds = placementWordIds();
   const bandScores: [number, number, number, number, number] = [10, 10, 3, 0, 0];
-  const placementSession = { version: 2 as const, wordIds, index: 27, bandScores };
+  const placementSession = { version: 3 as const, wordIds, index: 27, bandScores };
   const state = {
     ...base,
     profiles: {
@@ -360,7 +408,7 @@ test("valid version four placement session round-trips as an isolated snapshot",
 
   assert.equal(firstLoad.recovered, false);
   assert.deepEqual(firstLoad.state.profiles.ester.placementSession, {
-    version: 2,
+    version: 3,
     wordIds: placementWordIds(),
     index: 27,
     bandScores: [10, 10, 3, 0, 0],
@@ -383,7 +431,7 @@ test("invalid version four placement sessions are cleared profile by profile", a
   const base = completeVersionFourState();
   const wordIds = placementWordIds();
   const validSession = {
-    version: 2 as const,
+    version: 3 as const,
     wordIds,
     index: 12,
     bandScores: [10, 2, 0, 0, 0],
@@ -409,7 +457,7 @@ test("invalid version four placement sessions are cleared profile by profile", a
     id: "sam",
     name: "Sam",
     placementSession: {
-      version: 2,
+      version: 3,
       wordIds: placementWordIds("other"),
       index: 4,
       bandScores: [0, 0, 0, 0, 0],
