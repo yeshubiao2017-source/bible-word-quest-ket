@@ -2,6 +2,15 @@
 
 更新时间：2026-07-21
 
+## 2026-07-21｜Level 1–49 词长优先难度候选已生成
+
+- 在 Version 9 之外建立独立分支 `codex/difficulty-order-audit`，只生成排序候选、逐卡变化清单和审计报告；运行时词库、49 关、测评题集、皇冠、解锁和儿童进度均未修改，私有站点未发布新版本。
+- 候选分数使用 55% 字母数、25% 多词/phrasal verb、10% 多义负担和 10% 原关卡稳定性先验；词形结构合计占 80%，符合“词长是核心难度信号、但不是唯一信号”的范围。
+- 当前关卡与字母数的相关性为 0.211，候选提高到 0.871；相邻关中位字母数下降由 14 处减少到 6 处，候选剩余下降均不超过 1 个字母。五个大等级的中位字母数从当前 5/6/5/4/7 调整为候选 3/4/5/7/9，Level 31–40 的明显低谷被消除。
+- 1,727 个题目变体、1,722 张卡及全部 `gameCardId`、`gameQuestionId`、`sourceStableId` 均完整保留，49 关容量完全一致。候选会移动 1,644 张卡，其中 917 张跨越至少 10 关，因此只能作为人工验收输入，不能直接覆盖稳定课程。
+- 可复跑产物为 `data/derived/level-difficulty-candidate.json`、`data/derived/level-difficulty-changes.tsv` 与 `docs/audits/2026-07-21-level-difficulty-candidate.md`；`pixi run python tools/vocab/build_difficulty_candidate.py --check` 可防止产物漂移。
+- 质量门通过：候选专项 6/6、Python 全量 50 项完成（44 pass、6 个官方 PDF fixture skip）、前端/领域 99 项完成（97 pass、2 个 source-required skip）、强制完整来源核对 13/13、lint、typecheck、生产 build、依赖审计 0 vulnerabilities 与 `git diff --check`。本轮没有运行浏览器验收，因为运行时和 UI 均未改变。
+
 ## 2026-07-21｜A 类圣经故事情境改写已私有发布，等待线上验收
 
 - 在冻结基线 `sites-v8-stable` 外的独立分支 `codex/bible-story-context-rewrite` 完成首批故事情境改写；原 Version 8 保持可追溯，新的内容已独立保存为 Version 9。
