@@ -2,6 +2,11 @@
 
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import type { ChildProfile } from "../../lib/learning/progress";
+import {
+  AVATAR_OPTIONS,
+  avatarOptionFor,
+  type AvatarOption,
+} from "../../lib/cloud/avatars";
 
 export type ProfileScreenProps = Readonly<{
   profiles: readonly ChildProfile[];
@@ -14,9 +19,10 @@ export type ProfileScreenProps = Readonly<{
   onAvatarChange(avatar: string): void;
   onCreate(): void;
   onOpenAdminReview?(): void;
+  onOpenParentTools?(): void;
+  cloudStatus?: string;
 }>;
 
-const avatars = Object.freeze(["🌟", "🐑", "⛵"] as const);
 const buttonClass =
   "min-h-12 rounded-2xl border-2 px-4 py-3 font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
 
@@ -44,6 +50,8 @@ export function ProfileScreen({
   onAvatarChange,
   onCreate,
   onOpenAdminReview,
+  onOpenParentTools,
+  cloudStatus,
 }: ProfileScreenProps): ReactNode {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,30 +79,8 @@ export function ProfileScreen({
           5 个大等级 · 49 关
         </p>
         <p className="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 text-center font-bold text-amber-900">
-          进度只保存在这台设备
+          本机 + 云端双重备份
         </p>
-      </section>
-
-      <section
-        aria-label="管理员审阅入口"
-        className="rounded-3xl border-2 border-violet-200 bg-violet-50 p-5"
-      >
-        <div className="flex items-center gap-3">
-          <span className="text-3xl" aria-hidden="true">🛠️</span>
-          <div>
-            <h2 className="font-extrabold text-slate-900">管理员审阅</h2>
-            <p className="mt-1 text-sm font-semibold text-slate-600">
-              查看全部 49 关并进入任一关测试；不会写入儿童档案。
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          className={`${buttonClass} mt-4 w-full border-violet-700 bg-violet-600 text-white`}
-          onClick={onOpenAdminReview}
-        >
-          打开管理员审阅
-        </button>
       </section>
 
       {profiles.length > 0 ? (
@@ -113,7 +99,7 @@ export function ProfileScreen({
                 aria-pressed={active}
                 onClick={() => onSelectProfile(profile.id)}
               >
-                <span className="text-3xl" aria-hidden="true">{profile.avatar}</span>
+                <span className="text-3xl" aria-hidden="true">{avatarOptionFor(profile.avatar).emoji}</span>
                 <span>
                   <span className="block">{profile.name}</span>
                   <span className="mt-1 block text-sm font-semibold text-slate-600">
@@ -147,22 +133,26 @@ export function ProfileScreen({
             />
           </label>
           <fieldset>
-            <legend className="font-bold text-slate-800">选择头像</legend>
-            <div className="mt-2 grid grid-cols-3 gap-3">
-              {avatars.map((candidate) => (
+            <legend className="font-bold text-slate-800">选择学习伙伴</legend>
+            <p className="mt-1 text-sm font-semibold text-slate-600">
+              选一个喜欢的女孩角色，或一位圣经故事小伙伴。
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {AVATAR_OPTIONS.map((candidate: AvatarOption) => (
                 <button
-                  key={candidate}
+                  key={candidate.id}
                   type="button"
-                  className={`${buttonClass} text-3xl ${
-                    avatar === candidate
+                  className={`${buttonClass} flex min-h-24 flex-col items-center justify-center gap-1 text-3xl ${
+                    avatar === candidate.id
                       ? "border-sky-600 bg-white"
                       : "border-sky-200 bg-sky-100"
                   }`}
-                  aria-label={`选择头像 ${candidate}`}
-                  aria-pressed={avatar === candidate}
-                  onClick={() => onAvatarChange(candidate)}
+                  aria-label={`选择头像 ${candidate.label}`}
+                  aria-pressed={avatar === candidate.id}
+                  onClick={() => onAvatarChange(candidate.id)}
                 >
-                  {candidate}
+                  <span aria-hidden="true">{candidate.emoji}</span>
+                  <span className="text-xs font-extrabold text-slate-700">{candidate.label}</span>
                 </button>
               ))}
             </div>
@@ -180,6 +170,39 @@ export function ProfileScreen({
           最多创建 3 个儿童档案。请选择已有档案继续学习。
         </p>
       )}
+
+      <section className="rounded-3xl border-2 border-violet-200 bg-violet-50 p-5">
+        <div className="flex items-center gap-3">
+          <span className="text-3xl" aria-hidden="true">👨‍👩‍👧</span>
+          <div>
+            <h2 className="font-extrabold text-slate-900">家长小工具</h2>
+            <p className="mt-1 text-sm font-semibold text-slate-600">
+              {cloudStatus ?? "本机和云端会分别保存学习记录。"}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className={`${buttonClass} mt-4 w-full border-violet-700 bg-violet-600 text-white`}
+          onClick={onOpenParentTools}
+        >
+          备份、恢复与导出
+        </button>
+      </section>
+
+      <details className="rounded-2xl border-2 border-slate-200 bg-white p-4">
+        <summary className="cursor-pointer font-bold text-slate-700">管理员审阅（不记录儿童进度）</summary>
+        <p className="mt-2 text-sm font-semibold text-slate-600">
+          可查看全部 49 关并进入任一关测试；不会写入儿童档案。
+        </p>
+        <button
+          type="button"
+          className={`${buttonClass} mt-3 w-full border-slate-500 bg-slate-100 text-slate-800`}
+          onClick={onOpenAdminReview}
+        >
+          打开管理员审阅
+        </button>
+      </details>
     </div>
   );
 }

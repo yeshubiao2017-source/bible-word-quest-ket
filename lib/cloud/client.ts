@@ -1,0 +1,96 @@
+import type { ChildProfile } from "../learning/progress";
+import { isAnswerEvent, isRecoveryCode, type AnswerEvent } from "./protocol";
+
+export type CloudExportPayload = Readonly<{
+  profile: ChildProfile;
+  events: readonly AnswerEvent[];
+}>;
+
+type FetchLike = typeof fetch;
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    throw new Error("CLOUD_RESPONSE_INVALID");
+  }
+  if (!response.ok) {
+    const message =
+      typeof body === "object" && body !== null && "error" in body
+        ? String((body as { error?: unknown }).error)
+        : "CLOUD_REQUEST_FAILED";
+    throw new Error(message);
+  }
+  return body as T;
+}
+
+function validProfile(profile: ChildProfile): boolean {
+  return (
+    typeof profile.id === "string" &&
+    profile.id.length > 0 &&
+    profile.name.length <= 24 &&
+    profile.avatar.length <= 160
+  );
+}
+
+export async function syncCloudProfile(
+  fetcher: FetchLike,
+  profile: ChildProfile,
+  recoveryCode: string,
+  events: readonly AnswerEvent[],
+): Promise<readonly string[]> {
+  if (!validProfile(profile) || !isRecoveryCode(recoveryCode) || !events.every(isAnswerEvent)) {
+    throw new Error("INVALID_CLOUD_SYNC");
+  }
+  const response = await fetcher("/api/cloud/sync", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ profile, recoveryCode, events }),
+  });
+  const body = await parseResponse<{ acceptedEventIds?: unknown }>(response);
+  if (!Array.isArray(body.acceptedEventIds) || !body.acceptedEventIds.every((id) => typeof id === "string")) {
+    throw new Error("CLOUD_RESPONSE_INVALID");
+  }
+  return body.acceptedEventIds;
+}
+
+export async function recoverCloudProfile(
+  fetcher: FetchLike,
+  recoveryCode: string,
+): Promise<ChildProfile> {
+  if (!isRecoveryCode(recoveryCode)) throw new Error("INVALID_RECOVERY_CODE");
+  const response = await fetcher("/api/cloud/recover", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ recoveryCode }),
+  });
+  const body = await parseResponse<{ profile?: unknown }>(response);
+  if (!body.profile || !validProfile(body.profile as ChildProfile)) {
+    throw new Error("CLOUD_RESPONSE_INVALID");
+  }
+  return body.profile as ChildProfile;
+}
+
+export async function exportCloudProfile(
+  fetcher: FetchLike,
+  profileId: string,
+  recoveryCode: string,
+): Promise<CloudExportPayload> {
+  if (!profileId || !isRecoveryCode(recoveryCode)) throw new Error("INVALID_CLOUD_EXPORT");
+  const response = await fetcher("/api/cloud/export", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ profileId, recoveryCode }),
+  });
+  const body = await parseResponse<{ profile?: unknown; events?: unknown }>(response);
+  if (
+    !body.profile ||
+    !validProfile(body.profile as ChildProfile) ||
+    !Array.isArray(body.events) ||
+    !body.events.every(isAnswerEvent)
+  ) {
+    throw new Error("CLOUD_RESPONSE_INVALID");
+  }
+  return { profile: body.profile as ChildProfile, events: body.events };
+}

@@ -152,6 +152,45 @@ export function selectProfile(
   return { ...state, activeProfileId: profileId };
 }
 
+/** Restores a profile returned by the protected cloud backup endpoint. */
+export function restoreCloudProfile(
+  state: LearningState,
+  profile: ChildProfile,
+): LearningState {
+  const candidate = profile as Partial<ChildProfile>;
+  const profileId = typeof candidate.id === "string" ? candidate.id.trim() : "";
+  const name = typeof candidate.name === "string" ? candidate.name.trim() : "";
+  const avatar = typeof candidate.avatar === "string" ? candidate.avatar.trim() : "";
+  if (
+    !profileId ||
+    !name ||
+    !avatar ||
+    !isStrictIsoTimestamp(candidate.createdAt) ||
+    typeof candidate.progress !== "object" ||
+    candidate.progress === null ||
+    Array.isArray(candidate.progress)
+  ) {
+    throw new Error("INVALID_CLOUD_PROFILE");
+  }
+  if (!Object.hasOwn(state.profiles, profileId) && Object.keys(state.profiles).length >= 3) {
+    throw new Error("MAX_PROFILES");
+  }
+  const restored = structuredClone(profile) as ChildProfile;
+  return {
+    ...state,
+    activeProfileId: profileId,
+    profiles: {
+      ...state.profiles,
+      [profileId]: {
+        ...restored,
+        id: profileId,
+        name,
+        avatar,
+      },
+    },
+  };
+}
+
 export function setDiagnosticResult(
   state: LearningState,
   profileId: string,

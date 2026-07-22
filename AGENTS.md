@@ -16,7 +16,7 @@
 - `components/quiz/`：故事、题目、反馈和完成页面。
 - `lib/`：学习内容、档案、测评、进度、存储和朗读等纯逻辑。
 - `public/`：插图与音频；新增单个文件不得超过 50MB。
-- `worker/`：Cloudflare Worker 入口；不得加入儿童数据、账号或服务器端进度。
+- `worker/`：Cloudflare Worker 入口；V13 起仅可通过固定 D1 API 保存最小化的儿童学习数据。不得加入账户、公开档案列表、通用数据库接口或第三方追踪。
 - `.openai/hosting.json`：Sites 项目元数据；只允许 `project_id`、逻辑 D1/R2 binding，禁止写入 token。
 - `docs/`：计划、决策和验证记录，默认使用中文。
 
@@ -37,8 +37,8 @@ pixi run npm run build
 ## 修改边界
 
 - 保留上游 MIT 许可证和来源记录。
-- 不加入账号、云数据库、支付、广告、LLM 或第三方付费语音服务。
-- 儿童档案和学习进度只保存在本机 `localStorage`。
+- 不加入账号、支付、广告、LLM 或第三方付费语音服务。
+- V13 起儿童档案和学习进度同时保存在本机与 D1 云端；公开站点必须以每档案的随机恢复码在服务端保护同步、恢复与导出，昵称不能作为认证条件。
 - 不照抄受版权保护的圣经译本文本；采用忠于故事、难度接近 KET 的简化英文表述。
 - 原型 `/Users/yebill/Desktop/AI_data_analysis/english games ester/bible-vocabulary-mvp` 只作为已验证业务逻辑参考，不直接覆盖。
 

@@ -37,6 +37,7 @@ import {
   awardCrown,
   createInitialState,
   recordAnswer,
+  restoreCloudProfile,
   selectProfile,
   type ChildProfile,
   type LearningState,
@@ -50,14 +51,40 @@ import {
 } from "../../lib/learning/session";
 import { speakInOrder, speakText } from "../../lib/speech";
 import { createStore, type StorageLike } from "../../lib/storage";
+import { DEFAULT_AVATAR_ID } from "../../lib/cloud/avatars";
+import { createCloudCacheStore, type CloudStorageLike } from "../../lib/cloud/cache";
+import {
+  exportCloudProfile,
+  recoverCloudProfile,
+  syncCloudProfile as syncCloudProfileRequest,
+} from "../../lib/cloud/client";
+import {
+  createAnswerCsv,
+  createExportArchive,
+  createWrongSummaryCsv,
+  mergeEvents,
+  type ExportKind,
+} from "../../lib/cloud/export";
+import {
+  appendPendingEvent,
+  confirmPendingEvents,
+  createAnswerEvent,
+  createInitialCloudCache,
+  makeRecoveryCode,
+  withCloudProfile,
+  type AnswerEvent,
+  type CloudCache,
+} from "../../lib/cloud/protocol";
 import { LearningHome } from "./learning-home";
 import { LearningQuestionCard } from "./learning-question-card";
 import { PlacementResult } from "./placement-result";
+import { ParentTools } from "./parent-tools";
 import { ProfileScreen } from "./profile-screen";
 
 export const RECOVERY_NOTICE = "存档格式异常，已安全恢复。";
 export const SAVE_ERROR_NOTICE = "暂时无法保存到本机。请检查浏览器存储。";
 export const AUDIO_NOTICE = "当前浏览器暂时无法朗读，请继续完成题目。";
+export const CLOUD_PENDING_NOTICE = "云端暂时无法连接；学习记录已保存在这台设备，联网后会自动备份。";
 
 type PlacementScreen = Readonly<{
   kind: "placement";
@@ -92,11 +119,13 @@ type Screen =
   | PlacementScreen
   | Readonly<{ kind: "placement-result"; summary: PlacementSummary }>
   | Readonly<{ kind: "home" }>
+  | Readonly<{ kind: "parent-tools" }>
   | Readonly<{ kind: "admin-review" }>
   | RoundScreen
   | RoundResult;
 
 type Store = ReturnType<typeof createStore>;
+type CloudStore = ReturnType<typeof createCloudCacheStore>;
 
 const loadingShell = (
   <div className="flex min-h-screen items-center justify-center bg-amber-50 p-6">
@@ -173,12 +202,36 @@ function newProfileId(): string {
   return `child-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function newRecoveryCode(): string {
+  const randomBytes = new Uint8Array(24);
+  if (!window.crypto?.getRandomValues) throw new Error("CLOUD_RANDOM_UNAVAILABLE");
+  window.crypto.getRandomValues(randomBytes);
+  return makeRecoveryCode(randomBytes);
+}
+
+function downloadFile(data: Uint8Array | string, filename: string, type: string): void {
+  const body = typeof data === "string"
+    ? data
+    : (new Uint8Array(data).buffer as ArrayBuffer);
+  const blob = new Blob([body], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 function friendlyError(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   if (message === "MAX_PROFILES") return "最多只能创建 3 个儿童档案。";
   if (message === "INVALID_PROFILE") return "请输入孩子的名字并选择头像。";
-  if (message.startsWith("PROFILE_NOT_FOUND")) return "这个档案已不存在，请重新选择。";
+  if (message.startsWith("PROFILE_NOT_FOUND:")) return "这个档案已不存在，请重新选择。";
   if (message === "LEVEL_LOCKED") return "请先完成前面的关卡。";
+  if (message === "INVALID_RECOVERY_CODE") return "请检查家长恢复码后再试。";
+  if (message === "PROFILE_NOT_FOUND") return "没有找到这个云端档案，请检查恢复码。";
+  if (message === "RECOVERY_CODE_REJECTED") return "恢复码不正确，无法读取这个档案。";
+  if (message === "CLOUD_RANDOM_UNAVAILABLE") return "当前浏览器无法安全生成恢复码，请换用新版浏览器。";
   return "刚才的操作没有完成，请再试一次。";
 }
 
@@ -186,9 +239,11 @@ export function BibleQuiz() {
   const [learningState, setLearningState] = useState<LearningState | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "profiles" });
   const [profileName, setProfileName] = useState("");
-  const [profileAvatar, setProfileAvatar] = useState("🌟");
+  const [profileAvatar, setProfileAvatar] = useState<string>(DEFAULT_AVATAR_ID);
   const [profileError, setProfileError] = useState("");
   const [actionError, setActionError] = useState("");
+  const [recoveryInput, setRecoveryInput] = useState("");
+  const [cloudStatus, setCloudStatus] = useState<Readonly<Record<string, string>>>({});
   const [notices, setNotices] = useState<readonly string[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [answered, setAnswered] = useState(false);
@@ -197,6 +252,9 @@ export function BibleQuiz() {
   const answeredRef = useRef(false);
   const stateRef = useRef<LearningState | null>(null);
   const storeRef = useRef<Store | null>(null);
+  const cloudStoreRef = useRef<CloudStore | null>(null);
+  const cloudCacheRef = useRef<CloudCache>(createInitialCloudCache());
+  const cloudSyncQueueRef = useRef<Record<string, Promise<void>>>({});
   const autoReaderRef = useRef<QuestionAutoReader | null>(null);
 
   const addNotice = useCallback((message: string) => {
@@ -213,13 +271,81 @@ export function BibleQuiz() {
     setActionError("");
   }
 
-  function commit(next: LearningState) {
+  function saveCloudCache(next: CloudCache) {
+    cloudCacheRef.current = next;
+    try {
+      cloudStoreRef.current?.save(next);
+    } catch {
+      addNotice(SAVE_ERROR_NOTICE);
+    }
+  }
+
+  function cloudEntryFor(profileId: string) {
+    const existing = cloudCacheRef.current.profiles[profileId];
+    if (existing) return existing;
+    const next = withCloudProfile(cloudCacheRef.current, profileId, newRecoveryCode());
+    saveCloudCache(next);
+    return next.profiles[profileId]!;
+  }
+
+  async function syncCloudProfileNow(profile: ChildProfile): Promise<void> {
+    let entry;
+    try {
+      entry = cloudEntryFor(profile.id);
+    } catch (error) {
+      setCloudStatus((current) => ({ ...current, [profile.id]: "需要新版浏览器才能安全备份" }));
+      addNotice(friendlyError(error));
+      return;
+    }
+    setCloudStatus((current) => ({ ...current, [profile.id]: "正在备份到云端…" }));
+    try {
+      const acceptedEventIds = await syncCloudProfileRequest(
+        window.fetch.bind(window),
+        profile,
+        entry.recoveryCode,
+        entry.pendingEvents,
+      );
+      saveCloudCache(confirmPendingEvents(cloudCacheRef.current, profile.id, acceptedEventIds));
+      setCloudStatus((current) => ({ ...current, [profile.id]: "已保存到本机和云端" }));
+    } catch {
+      setCloudStatus((current) => ({ ...current, [profile.id]: "本机已保存，等待云端同步" }));
+      addNotice(CLOUD_PENDING_NOTICE);
+    }
+  }
+
+  function syncCloudProfile(profile: ChildProfile): Promise<void> {
+    const previous = cloudSyncQueueRef.current[profile.id] ?? Promise.resolve();
+    const queued = previous
+      .catch(() => undefined)
+      .then(() => syncCloudProfileNow(profile));
+    cloudSyncQueueRef.current[profile.id] = queued;
+    return queued;
+  }
+
+  function queueAnswerEvent(profile: ChildProfile, event: AnswerEvent) {
+    try {
+      const entry = cloudEntryFor(profile.id);
+      if (entry) saveCloudCache(appendPendingEvent(cloudCacheRef.current, event));
+      void syncCloudProfile(profile);
+    } catch (error) {
+      addNotice(friendlyError(error));
+    }
+  }
+
+  function commit(next: LearningState, event?: AnswerEvent) {
     stateRef.current = next;
     setLearningState(next);
     try {
       storeRef.current?.save(next);
     } catch {
       addNotice(SAVE_ERROR_NOTICE);
+    }
+    const nextProfile = activeProfile(next);
+    if (!nextProfile) return;
+    if (event) {
+      queueAnswerEvent(nextProfile, event);
+    } else {
+      void syncCloudProfile(nextProfile);
     }
   }
 
@@ -290,6 +416,9 @@ export function BibleQuiz() {
         };
         const store = createStore(storage);
         storeRef.current = store;
+        const cloudStore = createCloudCacheStore(storage as CloudStorageLike);
+        cloudStoreRef.current = cloudStore;
+        cloudCacheRef.current = cloudStore.load();
         const loaded = store.load();
         next = reconcilePlacementSessions(loaded.state, LEVELS);
         if (loaded.recovered) {
@@ -308,6 +437,9 @@ export function BibleQuiz() {
 
       stateRef.current = next;
       setLearningState(next);
+      for (const profile of Object.values(next.profiles)) {
+        void syncCloudProfile(profile);
+      }
       try {
         setScreen(routeForState(next));
       } catch (error) {
@@ -319,6 +451,8 @@ export function BibleQuiz() {
     return () => {
       cancelled = true;
     };
+  // syncCloudProfile intentionally reads the hydrated ref-backed stores.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addNotice]);
 
   let autoReadPresentationKey: string | null = null;
@@ -501,15 +635,31 @@ export function BibleQuiz() {
     }
     const isCorrect = isQuestionCorrect(screen.question, answer);
     answeredRef.current = true;
+    const current = stateRef.current;
+    const currentProfile = current ? activeProfile(current) : null;
+    if (!current || !currentProfile) {
+      answeredRef.current = false;
+      setScreen({ kind: "profiles" });
+      return;
+    }
+    const event = createAnswerEvent({
+      id: newProfileId(),
+      profileId: currentProfile.id,
+      cardId: progressIdForQuestion(WORD_CARD_INDEX, screen.word.id),
+      questionId: screen.word.id,
+      targetWord: screen.word.word,
+      track: "meaning",
+      mode:
+        screen.kind === "placement"
+          ? "placement"
+          : screen.round.challenge
+            ? "challenge"
+            : "practice",
+      correct: isCorrect,
+      answeredAt: new Date().toISOString(),
+    });
 
     if (screen.kind === "round" && !screen.review) {
-      const current = stateRef.current;
-      const currentProfile = current ? activeProfile(current) : null;
-      if (!current || !currentProfile) {
-        answeredRef.current = false;
-        setScreen({ kind: "profiles" });
-        return;
-      }
       try {
         commit(
           recordAnswer(current, {
@@ -517,14 +667,17 @@ export function BibleQuiz() {
             wordId: progressIdForQuestion(WORD_CARD_INDEX, screen.word.id),
             track: "meaning",
             correct: isCorrect,
-            answeredAt: new Date().toISOString(),
+            answeredAt: event.answeredAt,
           }),
+          event,
         );
       } catch (error) {
         answeredRef.current = false;
         setActionError(friendlyError(error));
         return;
       }
+    } else if (screen.kind === "placement") {
+      queueAnswerEvent(currentProfile, event);
     }
 
     setCorrect(isCorrect);
@@ -611,6 +764,99 @@ export function BibleQuiz() {
     }
   }
 
+  function openParentTools() {
+    resetAnswer();
+    setActionError("");
+    setScreen({ kind: "parent-tools" });
+  }
+
+  function currentRecoveryCode(): string | null {
+    const current = stateRef.current;
+    const currentProfile = current ? activeProfile(current) : null;
+    if (!currentProfile) return null;
+    try {
+      return cloudEntryFor(currentProfile.id).recoveryCode;
+    } catch (error) {
+      addNotice(friendlyError(error));
+      return null;
+    }
+  }
+
+  async function handleCopyRecoveryCode() {
+    const code = currentRecoveryCode();
+    if (!code) return;
+    try {
+      await window.navigator.clipboard.writeText(code);
+      addNotice("家长恢复码已复制。请保存在家长可找到的地方。");
+    } catch {
+      addNotice("浏览器未能自动复制，请手动记录恢复码。");
+    }
+  }
+
+  async function handleExport(kind: ExportKind) {
+    const current = stateRef.current;
+    const currentProfile = current ? activeProfile(current) : null;
+    if (!currentProfile) {
+      setActionError("请先选择一个学习档案。");
+      return;
+    }
+    try {
+      const entry = cloudEntryFor(currentProfile.id);
+      setCloudStatus((statuses) => ({ ...statuses, [currentProfile.id]: "正在准备导出…" }));
+      await syncCloudProfile(currentProfile);
+      const downloaded = await exportCloudProfile(
+        window.fetch.bind(window),
+        currentProfile.id,
+        entry.recoveryCode,
+      );
+      const pending = cloudCacheRef.current.profiles[currentProfile.id]?.pendingEvents ?? [];
+      const events = mergeEvents(downloaded.events, pending);
+      const suffix = new Date().toISOString().slice(0, 10);
+      if (kind === "all") {
+        downloadFile(
+          createExportArchive(currentProfile, events),
+          `Bible-Word-Quest-学习记录-${suffix}.zip`,
+          "application/zip",
+        );
+      } else if (kind === "summary") {
+        downloadFile(
+          createWrongSummaryCsv(currentProfile, events),
+          `Bible-Word-Quest-错题汇总-${suffix}.csv`,
+          "text/csv;charset=utf-8",
+        );
+      } else {
+        const filename = kind === "correct" ? "答对记录" : "错题记录";
+        downloadFile(
+          createAnswerCsv(events, kind),
+          `Bible-Word-Quest-${filename}-${suffix}.csv`,
+          "text/csv;charset=utf-8",
+        );
+      }
+      setCloudStatus((statuses) => ({ ...statuses, [currentProfile.id]: "已保存到本机和云端" }));
+      addNotice(kind === "all" ? "全部学习记录已开始下载。" : "学习记录已开始下载。");
+    } catch (error) {
+      setActionError(friendlyError(error));
+    }
+  }
+
+  async function handleRecoverProfile() {
+    try {
+      const recoveryCode = recoveryInput.trim();
+      const restored = await recoverCloudProfile(window.fetch.bind(window), recoveryCode);
+      const current = stateRef.current;
+      if (!current) return;
+      const next = restoreCloudProfile(current, restored);
+      saveCloudCache(withCloudProfile(cloudCacheRef.current, restored.id, recoveryCode));
+      commit(next);
+      setRecoveryInput("");
+      setActionError("");
+      addNotice(`已恢复 ${restored.name} 的学习档案。`);
+      setScreen(routeForState(next));
+    } catch (error) {
+      setActionError(friendlyError(error));
+    }
+  }
+
   let content;
   if (screen.kind === "profiles") {
     content = (
@@ -630,9 +876,38 @@ export function BibleQuiz() {
           setProfileError("");
         }}
         onCreate={handleCreateProfile}
+        onOpenParentTools={openParentTools}
+        cloudStatus={undefined}
         onOpenAdminReview={() => {
           resetAnswer();
           setScreen({ kind: "admin-review" });
+        }}
+      />
+    );
+  } else if (screen.kind === "parent-tools") {
+    content = (
+      <ParentTools
+        profile={profile}
+        recoveryCode={currentRecoveryCode()}
+        cloudStatus={profile ? (cloudStatus[profile.id] ?? "等待首次备份") : "可使用恢复码取回档案"}
+        error={actionError}
+        recoveryInput={recoveryInput}
+        onBack={() => {
+          setActionError("");
+          setScreen({ kind: "profiles" });
+        }}
+        onCopyRecoveryCode={() => {
+          void handleCopyRecoveryCode();
+        }}
+        onExport={(kind) => {
+          void handleExport(kind);
+        }}
+        onRecoveryInputChange={(value) => {
+          setRecoveryInput(value);
+          setActionError("");
+        }}
+        onRecover={() => {
+          void handleRecoverProfile();
         }}
       />
     );
@@ -742,6 +1017,8 @@ export function BibleQuiz() {
         onNameChange={setProfileName}
         onAvatarChange={setProfileAvatar}
         onCreate={handleCreateProfile}
+        onOpenParentTools={openParentTools}
+        cloudStatus={undefined}
         onOpenAdminReview={() => {
           resetAnswer();
           setScreen({ kind: "admin-review" });

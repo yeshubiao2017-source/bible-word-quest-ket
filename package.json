@@ -22,10 +22,13 @@
         "test:platform": "tsx --test tests/storage.test.ts tests/speech.test.ts",
         "test:session": "tsx --test tests/session.test.ts",
         "test:ui": "tsx --test tests/ui.test.tsx",
+        "test:cloud": "tsx --test tests/cloud.test.ts",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "clsx": "^2.1.1",
+        "drizzle-orm": "^0.45.2",
+        "fflate": "^0.7.4",
         "framer-motion": "12.29.2",
         "lucide-react": "^0.454.0",
         "next": "16.2.10",

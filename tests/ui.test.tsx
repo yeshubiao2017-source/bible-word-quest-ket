@@ -358,7 +358,10 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(profileHtml, /⛵/);
   assert.match(profileHtml, /可选 50 题分层测评/);
   assert.match(profileHtml, /5 个大等级 · 49 关/);
-  assert.match(profileHtml, /进度只保存在这台设备/);
+  assert.match(profileHtml, /本机 \+ 云端双重备份/);
+  assert.match(profileHtml, /小羊伙伴/);
+  assert.match(profileHtml, /和平鸽伙伴/);
+  assert.match(profileHtml, /家长小工具/);
   assert.match(profileHtml, />创建档案</);
   assert.doesNotMatch(profileHtml, /创建并开始/);
   assert.match(profileHtml, /可直接进入第 1 关/);
@@ -408,7 +411,7 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(homeHtml, /KET 单词冒险/);
   assert.match(homeHtml, /可选 50 题分层测评/);
   assert.match(homeHtml, /5 个大等级 · 49 关/);
-  assert.match(homeHtml, /进度只保存在这台设备/);
+  assert.match(homeHtml, /本机 \+ 云端双重备份/);
   assert.match(homeHtml, /直接开始第 1 关/);
   assert.match(homeHtml, /参加可选分级测评/);
   assert.doesNotMatch(homeHtml, /重新测评/);
