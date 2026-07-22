@@ -435,10 +435,9 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(homeHtml, /min-h-12/);
 });
 
-test("administrator review exposes all levels without writing child progress", async () => {
+test("public profile screen does not expose the administrator review entry", async () => {
   const { ProfileScreen, LearningHome } = await loadUi();
   const { ADMIN_REVIEW_PROFILE } = await import("../lib/learning/admin-review");
-  let openedAdminReview = 0;
   const profileTree = ProfileScreen({
     profiles: [profileFixture("mary", "Mary", "🌟")],
     activeProfileId: "mary",
@@ -449,19 +448,13 @@ test("administrator review exposes all levels without writing child progress", a
     onNameChange() {},
     onAvatarChange() {},
     onCreate() {},
-    onOpenAdminReview() {
-      openedAdminReview += 1;
-    },
   });
   const profileHtml = renderToStaticMarkup(profileTree);
-  assert.match(profileHtml, /管理员审阅/);
-  assert.match(profileHtml, /不会写入儿童档案/);
+  assert.doesNotMatch(profileHtml, /管理员审阅/);
   const adminButton = elements(profileTree).find(
     (element) => element.props.children === "打开管理员审阅",
   );
-  assert.ok(adminButton);
-  (adminButton.props.onClick as () => void)();
-  assert.equal(openedAdminReview, 1);
+  assert.equal(adminButton, undefined);
 
   const reviewTree = LearningHome({
     profile: ADMIN_REVIEW_PROFILE,

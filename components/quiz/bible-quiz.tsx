@@ -878,10 +878,6 @@ export function BibleQuiz() {
         onCreate={handleCreateProfile}
         onOpenParentTools={openParentTools}
         cloudStatus={undefined}
-        onOpenAdminReview={() => {
-          resetAnswer();
-          setScreen({ kind: "admin-review" });
-        }}
       />
     );
   } else if (screen.kind === "parent-tools") {
@@ -1019,10 +1015,6 @@ export function BibleQuiz() {
         onCreate={handleCreateProfile}
         onOpenParentTools={openParentTools}
         cloudStatus={undefined}
-        onOpenAdminReview={() => {
-          resetAnswer();
-          setScreen({ kind: "admin-review" });
-        }}
       />
     );
   }

@@ -18,7 +18,6 @@ export type ProfileScreenProps = Readonly<{
   onNameChange(name: string): void;
   onAvatarChange(avatar: string): void;
   onCreate(): void;
-  onOpenAdminReview?(): void;
   onOpenParentTools?(): void;
   cloudStatus?: string;
 }>;
@@ -49,7 +48,6 @@ export function ProfileScreen({
   onNameChange,
   onAvatarChange,
   onCreate,
-  onOpenAdminReview,
   onOpenParentTools,
   cloudStatus,
 }: ProfileScreenProps): ReactNode {
@@ -189,20 +187,6 @@ export function ProfileScreen({
           备份、恢复与导出
         </button>
       </section>
-
-      <details className="rounded-2xl border-2 border-slate-200 bg-white p-4">
-        <summary className="cursor-pointer font-bold text-slate-700">管理员审阅（不记录儿童进度）</summary>
-        <p className="mt-2 text-sm font-semibold text-slate-600">
-          可查看全部 49 关并进入任一关测试；不会写入儿童档案。
-        </p>
-        <button
-          type="button"
-          className={`${buttonClass} mt-3 w-full border-slate-500 bg-slate-100 text-slate-800`}
-          onClick={onOpenAdminReview}
-        >
-          打开管理员审阅
-        </button>
-      </details>
     </div>
   );
 }
