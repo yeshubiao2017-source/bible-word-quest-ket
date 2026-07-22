@@ -1631,5 +1631,129 @@
   "zero::n": {
     "sense": "the number 0",
     "meaningZh": "零"
+  },
+  "address::n": {
+    "sense": "the details of where someone lives or works",
+    "meaningZh": "地址；住址"
+  },
+  "anyway::adv": {
+    "sense": "used to say that something will happen or be done despite another fact",
+    "meaningZh": "无论如何"
+  },
+  "battery::n": {
+    "sense": "a small source of electricity used in a device",
+    "meaningZh": "电池"
+  },
+  "capital::n": {
+    "sense": "the city where a country's government is based",
+    "meaningZh": "首都"
+  },
+  "closet::n": {
+    "sense": "a small cupboard or room for storing clothes",
+    "meaningZh": "壁橱"
+  },
+  "competition::n": {
+    "sense": "an event in which people try to win",
+    "meaningZh": "比赛；竞赛"
+  },
+  "deliver::v": {
+    "sense": "to take something to a person or place",
+    "meaningZh": "递送；送达"
+  },
+  "design::v": {
+    "sense": "to plan how something will be made or work",
+    "meaningZh": "设计"
+  },
+  "details::n": {
+    "sense": "small pieces of information about something",
+    "meaningZh": "细节；详细资料"
+  },
+  "double::adj": {
+    "sense": "twice as much or as many",
+    "meaningZh": "两倍的"
+  },
+  "dressed::adj": {
+    "sense": "wearing clothes",
+    "meaningZh": "穿好衣服的"
+  },
+  "excuse::v": {
+    "sense": "to forgive someone for something they did",
+    "meaningZh": "原谅"
+  },
+  "favourite::adj": {
+    "sense": "liked more than all the others",
+    "meaningZh": "最喜欢的；喜爱的"
+  },
+  "flight::n": {
+    "sense": "a journey by air",
+    "meaningZh": "航班；飞行"
+  },
+  "footballer::n": {
+    "sense": "a person who plays football",
+    "meaningZh": "足球运动员"
+  },
+  "invite::v": {
+    "sense": "to ask someone to come to a place or event",
+    "meaningZh": "邀请"
+  },
+  "licence::n": {
+    "sense": "an official document that gives permission to do something",
+    "meaningZh": "许可证；执照"
+  },
+  "mechanic::n": {
+    "sense": "a person whose job is repairing machines or vehicles",
+    "meaningZh": "修理工；机械工"
+  },
+  "medicine::n": {
+    "sense": "a substance used to treat illness",
+    "meaningZh": "药；药物"
+  },
+  "monthly::adj+adv": {
+    "sense": "happening or done every month",
+    "meaningZh": "每月的；每月地"
+  },
+  "motorbike::n": {
+    "sense": "a small motorcycle",
+    "meaningZh": "摩托车"
+  },
+  "nature::n": {
+    "sense": "the plants, animals, and places not made by people",
+    "meaningZh": "大自然"
+  },
+  "octopus::n": {
+    "sense": "a sea animal with eight arms",
+    "meaningZh": "章鱼"
+  },
+  "online::adj+adv": {
+    "sense": "connected to or available through the internet",
+    "meaningZh": "在线的；在线地"
+  },
+  "perhaps::adv": {
+    "sense": "possibly; maybe",
+    "meaningZh": "也许"
+  },
+  "pharmacy::n": {
+    "sense": "a shop where medicines are prepared and sold",
+    "meaningZh": "药房"
+  },
+  "racket::n": {
+    "sense": "a bat with a round frame and strings, used for tennis and similar games",
+    "meaningZh": "球拍"
+  },
+  "record::v": {
+    "sense": "to store sound, pictures, or information for later use",
+    "meaningZh": "记录；录制"
+  },
+  "suggest::v": {
+    "sense": "to put forward an idea or plan for people to consider",
+    "meaningZh": "提议；建议"
+  },
+  "tablet::n": {
+    "sense": "a small flat computer with a touch screen",
+    "meaningZh": "平板电脑"
+  },
+  "weekly::adj+adv": {
+    "sense": "happening or done every week",
+    "meaningZh": "每周的；每周地"
   }
 }

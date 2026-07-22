@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { LEVEL_37_PILOT_BIBLE_STORY_CONTEXT_OVERRIDES } from "../lib/content/bible-story-contexts/level-37-pilot";
+import { CHRISTIAN_LIFE_CONTEXT_OVERRIDES } from "../lib/content/christian-life-contexts";
 import { LEVEL_37_CHRISTIAN_LIFE_CONTEXT_SENTENCES } from "../lib/content/christian-life-contexts/level-37";
 import { WORDS } from "../lib/content/words";
 
@@ -43,6 +44,12 @@ test("Level 37 pilot keeps all forty questions Bible-directed and sense-aware", 
     assert.ok(word, id);
     assert.equal(word.contextKind, "christian-life", id);
     assert.equal(word.reference, "Christian-life context · original", id);
+    assert.equal(word.storyId, "christian-life-level-37", id);
+    assert.equal(
+      word.contextSentence,
+      CHRISTIAN_LIFE_CONTEXT_OVERRIDES[id]?.contextSentence,
+      id,
+    );
     assert.ok(word.contextSentence.toLowerCase().includes(word.word.toLowerCase()), id);
   }
   for (const id of expectedPilotBibleStoryIds) {

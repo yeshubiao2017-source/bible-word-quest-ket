@@ -1,4 +1,7 @@
-import type { BibleStoryContextOverrides } from "./types";
+import type {
+  BibleStoryContextOverrides,
+  ManualBibleStoryReviewBasis,
+} from "./types";
 
 /**
  * Manually reviewed Bible-story contexts for the runtime Level 37 pilot.
@@ -39,7 +42,7 @@ export const LEVEL_37_PILOT_BIBLE_STORY_CONTEXT_OVERRIDES = Object.freeze({
     reference: "Jonah 1:17–2:1 · simplified",
   },
   "a2-camping": {
-    contextSentence: "The Israelites spent many years camping in the wilderness.",
+    contextSentence: "The Israelites went camping whenever the cloud stopped over the wilderness.",
     storyId: "wilderness",
     reference: "Numbers 9:17–18 · simplified",
   },
@@ -59,3 +62,16 @@ export const LEVEL_37_PILOT_BIBLE_STORY_CONTEXT_OVERRIDES = Object.freeze({
     reference: "Acts 27:1–20 · simplified",
   },
 }) satisfies BibleStoryContextOverrides;
+
+export const LEVEL_37_PILOT_MANUAL_BIBLE_STORY_REVIEW_BASIS = Object.freeze({
+  "a2-wooden": "B-class manual review: Noah's ark is explicitly made from wood.",
+  "a2-weather": "B-class manual review: the lake storm directly models the weather sense.",
+  "a2-centre-center": "B-class manual review: Jesus asks the man to stand in the middle.",
+  "a2-earring": "B-class manual review: the golden-calf event explicitly uses gold earrings.",
+  "a2-design-planning": "B-class manual review: God gives Moses the tabernacle design.",
+  "a2-stomach": "B-class manual review: Jonah is inside the great fish's stomach.",
+  "a2-camping": "B-class manual review: Israel's wilderness camps model the encamping sense.",
+  "a2-collect": "B-class manual review: the disciples collect the leftover bread.",
+  "a2-fishing": "B-class manual review: Peter is fishing at the great catch.",
+  "a2-sailing": "B-class manual review: Paul's voyage to Rome models the sailing sense.",
+}) satisfies ManualBibleStoryReviewBasis;

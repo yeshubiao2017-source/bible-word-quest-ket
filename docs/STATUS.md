@@ -2,6 +2,14 @@
 
 更新时间：2026-07-21
 
+## 2026-07-21｜Level 31–49 圣经导向情境扩展已完成，Version 10 继续冻结
+
+- 已将已确认的三层情境写入运行时：具体且准确的圣经事件显示“圣经情境”；现代基督徒家庭、教会、主日学、服事与 Bible-history learning 显示“基督徒生活情境”；关联会失真的项目保留“生活情境”。同形异义以当前 `sense`/`meaningZh` 为准。
+- Level 31–49 的 822 题现在为 267 条 `bible-story`、500 条 `christian-life`、55 条 `faith-life`；767 条（93.3%）具有明确圣经导向。`cloudy`、`curtain`、`neighbour` 因故事关联会失真，已明确保留为基督徒生活而非伪造故事事实。
+- 新增集中式 Christian-life 覆盖、Bible/Christian 冲突拒绝、32 条词义对齐回归和分类数量快照；没有改变 Cambridge 选词稳定 ID、关卡、测评、儿童本机存档、皇冠/解锁或管理员审阅的隔离语义。
+- 应用测试 109 项为 107 pass / 2 私有来源夹具 skip，Python 27 项为 21 pass / 6 官方 PDF 夹具 skip；lint、typecheck、生产构建和 `git diff --check` 已通过。强制私有来源反向核对因本 worktree 缺少私有主文件无法运行；当前上游依赖的 `npm audit` 报告无修复版 high 风险，未被掩盖。详细记录见 `docs/audits/2026-07-21-level-31-49-christian-directed-context-expansion.md`。
+- 本地生产管理员抽查已确认 Level 31 的两种标签和答题继续、Level 45 的故事来源、Level 49 的基督徒生活来源、刷新稳定与 768×1024 无横向溢出；浏览器没有应用 error/warn。Sites Version 10 及其仅所有者访问策略未修改；本轮不发布、不创建账户、不修改访问权限，是否形成新私有 Version 由用户另行决定。
+
 ## 2026-07-21｜Level 37 基督徒生活情境试点已确认，后续开发开始
 
 - 用户已确认三类内容风格可以继续：具体且准确的圣经事件显示“圣经情境”；现代教会、基督徒家庭、主日学、服事与圣经历史学习显示“基督徒生活情境”；不自然的关联保留“生活情境”。
