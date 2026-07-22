@@ -3,7 +3,7 @@
 日期：2026-07-21
 源码分支：`codex/christian-context-pilot`
 冻结基线：Sites Version 10 / `6a9ce51`
-发布状态：未发布；线上私有 Version 10 未修改。
+发布状态：已从精确源码提交 `6ae029fb3084980265d23089dc8ff1df1c3bf05a` 发布为私有 Sites Version 11；Version 10 保留。
 
 ## 已确认的内容边界
 
@@ -50,20 +50,27 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| `pixi run npm test` | 109 项：107 pass，2 skip（私有 Cambridge 主文件不在此 worktree） |
+| `pixi run npm test` | PASS：109 / 109（发布前已补齐忽略提交的私有 Cambridge 主文件） |
 | `pixi run npm run lint` | PASS |
 | `pixi run npm run typecheck` | PASS |
 | `pixi run npm run build` | PASS；仅既有大 chunk 与 vinext route 分类提示 |
-| `pixi run python -m unittest tests_py/test_extract_cambridge_a2.py -v` | 27 项：21 pass，6 skip（官方 PDF fixture 不在此 worktree） |
-| `pixi run npm run test:selection-source` | 未通过：缺少私有 `data/derived/private/cambridge-a2-2025-entries.json`，不是内容失败 |
-| `pixi run npm audit --audit-level=high` | 未通过：当前依赖树报告 16 个无修复版本的 high；生产依赖闭包仍有 Next.js 可选 `sharp` 的 2 个 high。未使用忽略或强制升级掩盖风险。 |
+| `pixi run npm run test:vocab-source` | 50 项：44 pass，6 skip（官方 PDF fixture 不在此 worktree） |
+| `pixi run npm run test:full-source` | PASS：13 / 13；私有来源夹具 SHA-256 为 `e05ded6666f28903bb1b537783edabc7a2c3555f2530122bd54373f4a7679bf7`，文件继续由 Git 忽略 |
+| `pixi run npm run verify:difficulty-runtime` | PASS |
+| `pixi run npm audit --audit-level=high` | 未通过：当前依赖树报告 16 个无修复版本的 high；`--omit=dev` 仍有 Next.js 可选 `sharp` 的 2 个 high。Sites 发布包只包含 `dist` 与 hosting 配置，未包含对应 `node_modules`、`sharp`、`fast-uri` 或 `libvips` 运行文件；本次作为私有发布已知例外记录，未使用忽略或强制升级掩盖风险。 |
 | 本地生产管理员浏览器抽查 | PASS：Level 31 同时确认 `cinema` 的“基督徒生活情境”和 `island` 的“圣经情境”/Acts 28:1；答题后可继续。Level 45 `put on` 显示 Genesis 27:15–27，Level 49 `traffic light` 显示基督徒生活原创来源；刷新稳定回到档案页，768×1024 无横向溢出，console error/warn 为 0。 |
 | `git diff --check` | PASS |
 
-发布、账户、群组和访问权限均不在本轮范围内。
+## 私有发布记录
+
+- Sites Version 11：`appgprj_6a54b61533788191960534da889b0166~appgver_5c1bdb83e9e48191a72e718345e375f3`
+- 源码提交：`6ae029fb3084980265d23089dc8ff1df1c3bf05a`
+- 部署：`succeeded`，<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>
+- 发布后访问复核：`custom`，1 名既有允许用户、0 个允许群组；未创建账户，未修改访问权限。
+- Version 10：仍保留在版本历史中，版本 ID 为 `appgprj_6a54b61533788191960534da889b0166~appgver_68cf5c86e61881919e15a0b5740daf95`。
 
 ## 下一步
 
-1. 在具备私有 Cambridge 主文件的受控环境复跑强制来源反向核对。
+1. 用户使用现有管理员入口完成 Version 11 的线上内容验收，重点可抽查 Level 31、37、45、49。
 2. 等上游为 `sharp` / `fast-uri` 提供可兼容修复版本后，单独规划依赖升级与全量回归；不要把该依赖升级混入内容改写提交。
-3. 用户明确授权后，才保存为新的私有 Sites Version 并使用管理员入口验收；否则 Version 10 保持冻结。
+3. 将 `unhappy::n` 的来源 POS 元数据作为独立来源审计任务处理，不混入已发布内容版本。

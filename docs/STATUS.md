@@ -2,13 +2,21 @@
 
 更新时间：2026-07-21
 
+## 2026-07-21｜Level 31–49 圣经导向情境已私有发布为 Sites Version 11
+
+- 已从精确源码提交 `6ae029fb3084980265d23089dc8ff1df1c3bf05a` 保存并部署私有 Sites Version 11：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。Version 10 仍完整保留在版本历史中。
+- 发布前完整质量门通过：应用测试 109 / 109、强制私有来源核对 13 / 13、Python 来源测试 50 项（44 pass、6 个官方 PDF fixture skip）、难度运行时核对、lint、typecheck、生产 build 与 `git diff --check`。
+- Level 31–49 的 822 题保持 267 条 `bible-story`、500 条 `christian-life`、55 条 `faith-life`；767 条（93.3%）具有明确圣经导向。没有改变 Cambridge 稳定 ID、关卡排序、测评、儿童本机存档、皇冠/解锁或管理员审阅隔离语义。
+- Sites 部署状态为 `succeeded`；发布后复核线上最新版本为 11，访问模式仍为 `custom`，仅 1 名既有允许用户、0 个允许群组。没有创建账户或修改访问权限。
+- `npm audit --audit-level=high` 仍报告当前上游依赖树中无可用修复版的 high advisories；Sites 发布包只包含 `dist` 与 hosting 配置，未包含对应的 `node_modules`、`sharp`、`fast-uri` 或 `libvips` 运行文件。本次将其记录为私有发布的已知依赖例外，不表述为审计通过。
+
 ## 2026-07-21｜Level 31–49 圣经导向情境扩展已完成，Version 10 继续冻结
 
 - 已将已确认的三层情境写入运行时：具体且准确的圣经事件显示“圣经情境”；现代基督徒家庭、教会、主日学、服事与 Bible-history learning 显示“基督徒生活情境”；关联会失真的项目保留“生活情境”。同形异义以当前 `sense`/`meaningZh` 为准。
 - Level 31–49 的 822 题现在为 267 条 `bible-story`、500 条 `christian-life`、55 条 `faith-life`；767 条（93.3%）具有明确圣经导向。`cloudy`、`curtain`、`neighbour` 因故事关联会失真，已明确保留为基督徒生活而非伪造故事事实。
 - 新增集中式 Christian-life 覆盖、Bible/Christian 冲突拒绝、32 条词义对齐回归和分类数量快照；没有改变 Cambridge 选词稳定 ID、关卡、测评、儿童本机存档、皇冠/解锁或管理员审阅的隔离语义。
-- 应用测试 109 项为 107 pass / 2 私有来源夹具 skip，Python 27 项为 21 pass / 6 官方 PDF 夹具 skip；lint、typecheck、生产构建和 `git diff --check` 已通过。强制私有来源反向核对因本 worktree 缺少私有主文件无法运行；当前上游依赖的 `npm audit` 报告无修复版 high 风险，未被掩盖。详细记录见 `docs/audits/2026-07-21-level-31-49-christian-directed-context-expansion.md`。
-- 本地生产管理员抽查已确认 Level 31 的两种标签和答题继续、Level 45 的故事来源、Level 49 的基督徒生活来源、刷新稳定与 768×1024 无横向溢出；浏览器没有应用 error/warn。Sites Version 10 及其仅所有者访问策略未修改；本轮不发布、不创建账户、不修改访问权限，是否形成新私有 Version 由用户另行决定。
+- 发布前已补齐忽略提交的私有来源夹具并复跑：应用测试 109 / 109、强制私有来源核对 13 / 13、Python 来源测试 50 项（44 pass、6 个官方 PDF fixture skip）；lint、typecheck、生产构建、难度运行时核对和 `git diff --check` 均通过。当前上游依赖的 `npm audit` 仍报告无修复版 high 风险，未被掩盖。详细记录见 `docs/audits/2026-07-21-level-31-49-christian-directed-context-expansion.md`。
+- 本地生产管理员抽查已确认 Level 31 的两种标签和答题继续、Level 45 的故事来源、Level 49 的基督徒生活来源、刷新稳定与 768×1024 无横向溢出；浏览器没有应用 error/warn。用户随后明确授权发布，内容现已形成私有 Sites Version 11；Version 10 和原仅所有者访问策略均保留。
 
 ## 2026-07-21｜Level 37 基督徒生活情境试点已确认，后续开发开始
 
