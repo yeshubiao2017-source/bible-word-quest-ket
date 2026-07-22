@@ -20,7 +20,9 @@ export const SENSE_ALIGNMENT_31_46_CHRISTIAN_LIFE_CONTEXT_OVERRIDES = Object.fre
   "a2-double": {
     contextSentence: "The church kitchen made double the usual number of sandwiches for family day.",
   },
-  "a2-excuse": { contextSentence: "After Mia said sorry, her friend chose to excuse her mistake." },
+  "a2-excuse": {
+    contextSentence: "After Mia said sorry for her mistake, her friend chose to excuse her.",
+  },
   "a2-invite": { contextSentence: "Mia will invite her cousin to the church family day." },
   "a2-nature": { contextSentence: "On a creation walk, the children thanked God for nature." },
   "a2-record": { contextSentence: "Mia used a tablet to record the Bible club song." },

@@ -43,6 +43,7 @@ type SourceCorrection = Readonly<{
   sourceStableId: string;
   sense: string;
   meaningZh: string;
+  contextSentence?: string;
   contextKind: WordEntry["contextKind"];
 }>;
 
@@ -55,10 +56,12 @@ const SOURCE_CORRECTIONS: readonly SourceCorrection[] = [
   { id: "a2-address", sourceStableId: "address::n", sense: "the details of where someone lives or works", meaningZh: "地址；住址", contextKind: "christian-life" },
   { id: "a2-closet", sourceStableId: "closet::n", sense: "a small cupboard or room for storing clothes", meaningZh: "壁橱", contextKind: "christian-life" },
   { id: "a2-double", sourceStableId: "double::adj", sense: "twice as much or as many", meaningZh: "两倍的", contextKind: "christian-life" },
-  { id: "a2-excuse", sourceStableId: "excuse::v", sense: "to forgive someone for something they did", meaningZh: "原谅", contextKind: "christian-life" },
+  { id: "a2-excuse", sourceStableId: "excuse::v", sense: "to forgive someone for something they did", meaningZh: "原谅", contextSentence: "After Mia said sorry for her mistake, her friend chose to excuse her.", contextKind: "christian-life" },
   { id: "a2-invite", sourceStableId: "invite::v", sense: "to ask someone to come to a place or event", meaningZh: "邀请", contextKind: "christian-life" },
   { id: "a2-nature", sourceStableId: "nature::n", sense: "the plants, animals, and places not made by people", meaningZh: "大自然", contextKind: "christian-life" },
   { id: "a2-record", sourceStableId: "record::v", sense: "to store sound, pictures, or information for later use", meaningZh: "记录；录制", contextKind: "christian-life" },
+  { id: "a2-secretary", sourceStableId: "secretary::n", sense: "a person who is head of an administrative department of government", meaningZh: "教育部长；政府部门负责人", contextKind: "christian-life" },
+  { id: "a2-thanks", sourceStableId: "thanks::exclam", sense: "used to show appreciation", meaningZh: "谢谢；感谢", contextKind: "christian-life" },
   { id: "a2-monthly", sourceStableId: "monthly::adj+adv", sense: "happening or done every month", meaningZh: "每月的；每月地", contextKind: "christian-life" },
   { id: "a2-licence", sourceStableId: "licence::n", sense: "an official document that gives permission to do something", meaningZh: "许可证；执照", contextKind: "christian-life" },
   { id: "a2-battery", sourceStableId: "battery::n", sense: "a small source of electricity used in a device", meaningZh: "电池", contextKind: "christian-life" },
@@ -116,6 +119,7 @@ test("source-sense corrections stay synchronized with runtime words and context 
   const sourceOverrides = JSON.parse(sourceText) as Readonly<Record<string, Readonly<{
     sense: string;
     meaningZh: string;
+    contextSentence?: string;
   }>>>;
   const rawStableIds = Array.from(sourceText.matchAll(/^  "([^"]+)": \{/gm), ([, id]) => id!);
   assert.equal(rawStableIds.length, Object.keys(sourceOverrides).length);
@@ -133,6 +137,9 @@ test("source-sense corrections stay synchronized with runtime words and context 
     assert.deepEqual(sourceOverrides[expected.sourceStableId], {
       sense: expected.sense,
       meaningZh: expected.meaningZh,
+      ...(expected.contextSentence
+        ? { contextSentence: expected.contextSentence }
+        : {}),
     }, expected.id);
   }
 
@@ -155,7 +162,7 @@ test("reviewed Christian-life and manual Bible-story collections keep their exac
 
   assert.equal(
     stableContextDigest(CHRISTIAN_LIFE_CONTEXT_OVERRIDES),
-    "b83e1bd7d05827e9e17eda4f475f887e2979af22e1b54aafa14f0ea09d451a62",
+    "c8019ad86e9006f4480977345b0ff9d28a8c21b05ea1593aeff48f47f20ae683",
   );
   assert.equal(
     stableContextDigest(manualStoryContexts),
@@ -189,6 +196,10 @@ test("review safety reclassifies forced Bible links and preserves corrected stor
   assert.equal(
     wordsById.get("a2-thanks")?.contextSentence,
     "After the church lunch, Mia said, \"Thanks, God, for our food.\"",
+  );
+  assert.equal(
+    wordsById.get("a2-excuse")?.contextSentence,
+    "After Mia said sorry for her mistake, her friend chose to excuse her.",
   );
   assert.equal(
     wordsById.get("a2-secretary")?.contextSentence,

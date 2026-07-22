@@ -1678,7 +1678,8 @@
   },
   "excuse::v": {
     "sense": "to forgive someone for something they did",
-    "meaningZh": "原谅"
+    "meaningZh": "原谅",
+    "contextSentence": "After Mia said sorry for her mistake, her friend chose to excuse her."
   },
   "favourite::adj": {
     "sense": "liked more than all the others",
@@ -1744,6 +1745,10 @@
     "sense": "to store sound, pictures, or information for later use",
     "meaningZh": "记录；录制"
   },
+  "secretary::n": {
+    "sense": "a person who is head of an administrative department of government",
+    "meaningZh": "教育部长；政府部门负责人"
+  },
   "suggest::v": {
     "sense": "to put forward an idea or plan for people to consider",
     "meaningZh": "提议；建议"
@@ -1751,6 +1756,10 @@
   "tablet::n": {
     "sense": "a small flat computer with a touch screen",
     "meaningZh": "平板电脑"
+  },
+  "thanks::exclam": {
+    "sense": "used to show appreciation",
+    "meaningZh": "谢谢；感谢"
   },
   "weekly::adj+adv": {
     "sense": "happening or done every week",

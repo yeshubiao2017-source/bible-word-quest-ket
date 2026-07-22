@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "groups": [
+    {
+      "id": "official-source-pos-conflict",
+      "severity": "P0",
+      "reason": "官方 PDF 字面 POS 与当前教学义不一致，必须保留来源证据并显式记录教学解释。",
+      "reviewStatus": "approved-source-literal-exception",
+      "reviewConclusion": "用户已确认：保留 sourceStableId `unhappy::n`，教学 POS 按 adjective 解释，不改写官方来源字面 POS。",
+      "questionIds": [
+        "a2-unhappy"
+      ]
+    },
+    {
+      "id": "prior-sense-corrections",
+      "severity": "P1",
+      "reason": "上一轮已修正 English sense 或中文义，已复核来源字段、运行时题面和情境。",
+      "reviewStatus": "confirmed-no-change",
+      "reviewConclusion": "人工审计已确认无需改动；保持来源 ID、学习卡、关卡与儿童进度语义稳定。",
+      "questionIds": [
+        "a2-weekly",
+        "a2-racket",
+        "a2-flight",
+        "a2-online",
+        "a2-tablet",
+        "a2-address",
+        "a2-closet",
+        "a2-double",
+        "a2-excuse",
+        "a2-invite",
+        "a2-nature",
+        "a2-record",
+        "a2-monthly",
+        "a2-licence",
+        "a2-battery",
+        "a2-capital",
+        "a2-deliver",
+        "a2-details",
+        "a2-dressed",
+        "a2-octopus",
+        "a2-pharmacy",
+        "a2-suggest",
+        "a2-medicine",
+        "a2-mechanic",
+        "a2-motorbike",
+        "a2-favourite",
+        "a2-footballer",
+        "a2-competition",
+        "a2-anyway",
+        "a2-perhaps",
+        "a2-design"
+      ]
+    },
+    {
+      "id": "contextual-pos-review",
+      "severity": "P1",
+      "reason": "已发生情境级词类用法调整，已复核词义、中文义与句中用法。",
+      "reviewStatus": "applied-content-change",
+      "reviewConclusion": "已按用户确认完成词义与中文义对齐；来源 ID、学习卡、关卡与儿童进度保持不变。",
+      "questionIds": [
+        "a2-secretary",
+        "a2-thanks"
+      ]
+    },
+    {
+      "id": "shared-card-variants",
+      "severity": "P1",
+      "reason": "一张学习卡承载两个来源变体，已分别审计 POS 和 sense，不能只按卡片聚合。",
+      "reviewStatus": "confirmed-no-change",
+      "reviewConclusion": "人工审计已确认无需改动；保持来源 ID、共享学习卡与关卡稳定。",
+      "questionIds": [
+        "a2-coat-n-01",
+        "a2-coat-n-02",
+        "a2-it-pron",
+        "a2-it-n",
+        "a2-may-n",
+        "a2-may-modal-v",
+        "a2-miss-n",
+        "a2-miss-v",
+        "a2-visit",
+        "a2-visit-n"
+      ]
+    }
+  ],
+  "questionDecisions": {
+    "a2-excuse": {
+      "reviewStatus": "applied-content-change",
+      "reviewConclusion": "已将情境句改为直接宾语为人的 forgive 用法，和 English sense、中文义“原谅”一致。"
+    }
+  }
+}
