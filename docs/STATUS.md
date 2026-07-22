@@ -2,6 +2,13 @@
 
 更新时间：2026-07-22
 
+## 2026-07-22｜管理员审阅入口已从公开页面关闭，发布为 Sites Version 14
+
+- 已从精确源码提交 `5918a40685b411bad47e1b55b5a90b109a25a6e1` 保存并部署新的公开 Sites Version 14：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。Version 10–13 均完整保留，未覆盖或删除。
+- 档案选择页不再显示“管理员审阅”说明、展开区或打开按钮；儿童档案、课程学习、家长恢复码与导出工具保持不变。内部审阅实现暂时保留，但公开用户没有入口进入。
+- 发布前通过：应用测试 115 / 115、lint、typecheck、生产 build、难度运行时核对、强制来源核对 13 / 13、Python 来源测试 50 项和 `git diff --check`。线上复核确认两个既有档案与家长工具仍显示，管理员审阅文本不存在，页面控制台没有站点 error/warn。
+- 交接见 `docs/handoffs/2026-07-22-sites-v14-hide-public-admin-review.md`。
+
 ## 2026-07-22｜儿童头像、双端学习记录和答题导出已公开发布为 Sites Version 13
 
 - 已从精确源码提交 `d708bdd8c0b47d4d46f06de8d40f962ad6df53f3` 保存并部署新的公开 Sites Version 13：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。Version 10、11、12 均完整保留在版本历史中，未被覆盖或删除。
