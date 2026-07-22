@@ -2,6 +2,17 @@
 
 更新时间：2026-07-22
 
+## 2026-07-22｜儿童头像、双端学习记录和答题导出已公开发布为 Sites Version 13
+
+- 已从精确源码提交 `d708bdd8c0b47d4d46f06de8d40f962ad6df53f3` 保存并部署新的公开 Sites Version 13：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。Version 10、11、12 均完整保留在版本历史中，未被覆盖或删除。
+- 档案页现有 12 个原创、非真人学习伙伴：8 个不同外观的女孩角色，以及小羊、和平鸽、彩虹、方舟 4 个圣经主题伙伴。单个设备仍最多三个档案，每个档案的测评、进度、皇冠、掌握度和答题事件均独立。
+- 学习记录采用“双端保存”：本机即时保存继续支持离线学习，D1 云端保存最小化的档案快照和答题事件。每档案使用随机家长恢复码；云端只保存其 SHA-256 摘要，不提供公开档案列表、排行榜、昵称搜索或通用数据查询。
+- 家长工具可导出一个包含“全部答题记录、答对记录、错题记录、错题汇总”的 ZIP，也可分别下载答对、错题和错题汇总。管理员审阅不写入儿童答题记录。
+- 线上真实浏览器已创建两个独立档案，完成答对/答错记录，确认状态为“已保存到本机和云端”，并成功触发 ZIP 下载；线上页面控制台没有站点 error/warn。此前本地生产预览还验证了 12 头像、双档案切换及 768×1024 无横向溢出。
+- 发布前完整质量门通过：应用测试 115 / 115、强制私有来源核对 13 / 13、Python 来源测试 50 项、难度运行时核对、lint、typecheck、生产 build 与 `git diff --check`。构建仅保留既有 chunk 体积和动态路由分类提示。
+- `npm audit --audit-level=high` 当前仍报告来自 `fast-uri` 与 `sharp` 上游链的 16 个 high，且报告中无可用修复；该依赖问题继续独立跟踪，未与本轮儿童记录/界面功能混合处理。
+- 完整交接见 `docs/handoffs/2026-07-22-sites-v13-public-cloud-records-release.md`；实施和验收定义见 `docs/plans/2026-07-22-v13-public-cloud-records-and-child-ui.md`。
+
 ## 2026-07-22｜全课程来源元数据审计与词义对齐已私有发布为 Sites Version 12
 
 - 已从精确内容提交 `09f1c01732dec0a3ddad874fbdec7bf575da9250` 保存并部署新的私有 Sites Version 12：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。Version 10 与 Version 11 均完整保留在版本历史中。

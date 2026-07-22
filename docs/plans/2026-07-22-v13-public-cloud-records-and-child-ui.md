@@ -1,7 +1,7 @@
 # Sites Version 13｜公开访问、双端学习记录与儿童档案界面
 
-状态：进行中  
-日期：2026-07-22  
+状态：已完成
+日期：2026-07-22
 前置基线：私有 Sites Version 12（源码 `09f1c01732dec0a3ddad874fbdec7bf575da9250`）
 
 ## 已确认目标
@@ -62,3 +62,11 @@
 - 仅在上述验证通过后保存新的 Sites Version 13。
 - 发布前把站点访问策略从 `custom` 改为 `public`；该策略是整个站点项目的策略，不会回写或删除 Version 10、11、12。
 - 当前依赖的 `sharp` / `fast-uri` 高危警告继续独立追踪，不随本功能使用强制升级。
+
+## 完成记录
+
+- 内容源码已提交为 `d708bdd8c0b47d4d46f06de8d40f962ad6df53f3`，保存为新的 Sites Version 13 并成功部署；Version 10、11、12 均仍在 Sites 版本历史中。
+- 访问策略已按用户授权切换为 `public`。公开访问不提供档案列表、排行榜、昵称搜索或通用数据接口；恢复、同步和导出仍要求该档案的家长恢复码。
+- D1 migration 已随发布包提供；线上浏览器实际创建两个相互独立的档案、在第一个档案各完成一题答对和答错、确认云端状态为“已保存到本机和云端”，并成功触发四文件 ZIP 导出。
+- 完整质量门通过：`npm test` 115 / 115、`lint`、`typecheck`、生产 build、`verify:difficulty-runtime`、强制来源核对 13 / 13、Python 来源测试 50 项和 `git diff --check`。线上页面控制台没有站点 error/warn。
+- `npm audit --audit-level=high` 当前仍报告来自 `fast-uri` 和 `sharp` 上游链的 16 个 high，报告中无可用修复；本轮未将其与儿童记录或内容修订混合处理。
