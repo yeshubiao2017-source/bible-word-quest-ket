@@ -1,6 +1,16 @@
 # 当前状态
 
-更新时间：2026-07-21
+更新时间：2026-07-22
+
+## 2026-07-22｜全课程来源元数据审计与词义对齐已私有发布为 Sites Version 12
+
+- 已从精确内容提交 `09f1c01732dec0a3ddad874fbdec7bf575da9250` 保存并部署新的私有 Sites Version 12：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。Version 10 与 Version 11 均完整保留在版本历史中。
+- 全课程 1,727 个题目变体的来源 master、selection 与运行时逐题联结均通过；1,722 张学习卡、source stable ID、question/card ID、关卡、测评与儿童本机进度语义均未改变。
+- 已按确认修订 `a2-excuse` 的“原谅某人”句法、`a2-secretary` 的政府部门负责人中文义，以及 `a2-thanks` 的感叹语词义/中文义。`unhappy::n` 保留为官方 PDF 第 22 页来源字面 POS 例外，教学上按 adjective 解释。
+- 发布前通过：应用测试 111 / 111、强制私有来源核对 13 / 13、Python 来源测试 50 项、全课程来源元数据审计（0 个机械不一致）、难度运行时核对、lint、typecheck、生产 build 与 `git diff --check`。构建仅保留既有 chunk 体积和动态路由分类提示。
+- Sites 部署状态为 `succeeded`；访问模式继续为 `custom`，仅既有所有者、0 个允许群组。没有创建账户、修改访问权限或覆盖旧版本。
+- 发布包上传曾超时；最终由已推送的同一精确源码提交直接保存并由 Sites 构建成功。当前 `npm audit --audit-level=high` 的 6 个 high（`fast-uri` 可常规修复、`sharp` 需 breaking 强制路径）继续独立跟踪，不将其表述为依赖审计通过。
+- 完整审计证据见 `docs/audits/2026-07-22-full-course-source-metadata-audit.md`，交接见 `docs/handoffs/2026-07-22-sites-v12-source-metadata-audit-release.md`。
 
 ## 2026-07-21｜Level 31–49 圣经导向情境已私有发布为 Sites Version 11
 
