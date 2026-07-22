@@ -126,6 +126,12 @@ type Screen =
 
 type Store = ReturnType<typeof createStore>;
 type CloudStore = ReturnType<typeof createCloudCacheStore>;
+type QuestionShortcuts = Readonly<{
+  answered: boolean;
+  choices: readonly string[];
+  onAnswer(answer: string): void;
+  onContinue(): void;
+}>;
 
 const loadingShell = (
   <div className="flex min-h-screen items-center justify-center bg-amber-50 p-6">
@@ -256,6 +262,7 @@ export function BibleQuiz() {
   const cloudCacheRef = useRef<CloudCache>(createInitialCloudCache());
   const cloudSyncQueueRef = useRef<Record<string, Promise<void>>>({});
   const autoReaderRef = useRef<QuestionAutoReader | null>(null);
+  const questionShortcutsRef = useRef<QuestionShortcuts | null>(null);
 
   const addNotice = useCallback((message: string) => {
     setNotices((current) =>
@@ -501,8 +508,46 @@ export function BibleQuiz() {
     autoReadTargetWord,
   ]);
 
+  useEffect(() => {
+    function handleQuestionShortcut(event: KeyboardEvent) {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest("button, a, input, textarea, select, [contenteditable='true']")
+      ) {
+        return;
+      }
+      const shortcuts = questionShortcutsRef.current;
+      if (!shortcuts) return;
+      if (shortcuts.answered && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        shortcuts.onContinue();
+        return;
+      }
+      if (shortcuts.answered || !/^[1-4]$/.test(event.key)) return;
+      const answer = shortcuts.choices[Number(event.key) - 1];
+      if (!answer) return;
+      event.preventDefault();
+      shortcuts.onAnswer(answer);
+    }
+
+    window.addEventListener("keydown", handleQuestionShortcut);
+    return () => window.removeEventListener("keydown", handleQuestionShortcut);
+  }, []);
+
   if (learningState === null) return loadingShell;
   const profile = activeProfile(learningState);
+
+  questionShortcutsRef.current =
+    screen.kind === "placement" || screen.kind === "round"
+      ? {
+          answered,
+          choices: screen.question.choices,
+          onAnswer: handleAnswer,
+          onContinue: handleContinue,
+        }
+      : null;
 
   function handleCreateProfile() {
     const current = stateRef.current;
@@ -908,15 +953,25 @@ export function BibleQuiz() {
       />
     );
   } else if (screen.kind === "placement" || screen.kind === "round") {
-    const progressLabel =
+    const currentQuestion =
       screen.kind === "placement"
-        ? `入门测评 · 第 ${screen.session.index + 1} / 50 题`
-        : `${screen.round.challenge ? "最终挑战" : `第 ${screen.round.levelId} 关`} · 第 ${screen.round.index + 1} / ${screen.round.wordIds.length} 题`;
+        ? screen.session.index + 1
+        : screen.round.index + 1;
+    const totalQuestions =
+      screen.kind === "placement" ? 50 : screen.round.wordIds.length;
+    const stageLabel =
+      screen.kind === "placement"
+        ? "入门测评"
+        : screen.round.challenge
+          ? `第 ${screen.round.levelId} 关 · 最终挑战`
+          : `第 ${screen.round.levelId} 关 · ${LEVELS[screen.round.levelId - 1]?.title ?? "单词学习"}`;
     content = (
       <LearningQuestionCard
         question={screen.question}
         mode={screen.kind === "placement" ? "diagnostic" : "meaning"}
-        progressLabel={progressLabel}
+        stageLabel={stageLabel}
+        currentQuestion={currentQuestion}
+        totalQuestions={totalQuestions}
         contextSentence={screen.question.sentence}
         contextKind={screen.word.contextKind}
         glosses={screen.word.storyGlosses}

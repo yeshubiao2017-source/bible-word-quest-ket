@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { StoryGloss, WordEntry } from "../../lib/content/words";
 import type { Question } from "../../lib/learning/learning";
 import type { PracticeMode } from "../../lib/learning/session";
@@ -8,7 +8,9 @@ import type { PracticeMode } from "../../lib/learning/session";
 export type LearningQuestionCardProps = Readonly<{
   question: Question;
   mode: PracticeMode | "diagnostic";
-  progressLabel: string;
+  stageLabel: string;
+  currentQuestion: number;
+  totalQuestions: number;
   contextSentence: string;
   contextKind: WordEntry["contextKind"];
   glosses: readonly StoryGloss[];
@@ -26,24 +28,40 @@ export type LearningQuestionCardProps = Readonly<{
   onBack: () => void;
 }>;
 
-const buttonClass =
-  "min-h-12 rounded-2xl border-2 px-4 py-3 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50";
+type ChoiceState = "idle" | "correct" | "wrong" | "dimmed";
 
-function questionTitle(
+const buttonClass =
+  "min-h-12 rounded-2xl border-2 px-4 py-3 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed";
+
+function questionInstruction(
   question: Question,
   mode: LearningQuestionCardProps["mode"],
   answered: boolean,
 ): string {
   if (mode === "listening" && !answered) return "听一听，选择正确的中文意思";
-  if (question.type === "meaning") return `单词：${question.targetWord}`;
+  if (question.type === "meaning") return "选择正确的中文意思";
   if (question.type === "phonics-scaffold") return "选择缺少的字母组合";
   return "按顺序拼出完整单词";
+}
+
+function choiceState(
+  choice: string,
+  correctAnswer: string,
+  selectedAnswer: string,
+  answered: boolean,
+): ChoiceState {
+  if (!answered) return "idle";
+  if (choice === correctAnswer) return "correct";
+  if (choice === selectedAnswer) return "wrong";
+  return "dimmed";
 }
 
 export function LearningQuestionCard({
   question,
   mode,
-  progressLabel,
+  stageLabel,
+  currentQuestion,
+  totalQuestions,
   contextSentence,
   contextKind,
   glosses,
@@ -62,175 +80,238 @@ export function LearningQuestionCard({
 }: LearningQuestionCardProps): ReactNode {
   const isOrdering = question.type === "phonics-ordering";
   const hasAnswer = selectedAnswer.length > 0;
+  const showTargetWord =
+    question.type === "meaning" && (mode !== "listening" || answered);
+  const speakLabel =
+    mode === "listening" && !answered ? "播放单词" : "朗读单词";
+  const progressPercent = Math.min(
+    100,
+    Math.max(0, (currentQuestion / totalQuestions) * 100),
+  );
+  const progressStyle = {
+    "--quiz-progress": `${progressPercent}%`,
+  } as CSSProperties;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 sm:p-6">
-      <header className="space-y-2 text-center">
-        <button
-          type="button"
-          className={`${buttonClass} w-full border-slate-300 bg-white text-slate-800 sm:w-auto`}
-          aria-label="返回功能首页"
-          onClick={onBack}
-        >
-          ← 返回功能首页
-        </button>
-        <p className="text-sm font-bold text-emerald-700">{progressLabel}</p>
-        <h1 className="text-2xl font-extrabold text-slate-900">
-          {questionTitle(question, mode, answered)}
-        </h1>
+    <div className={`quiz-page mx-auto min-h-screen w-full max-w-3xl ${answered ? "quiz-page--answered" : ""}`}>
+      <header className="quiz-header">
+        <div className="mx-auto w-full max-w-2xl px-4 sm:px-6">
+          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3">
+            <button
+              type="button"
+              className="quiz-back-button"
+              aria-label="返回关卡地图"
+              onClick={onBack}
+            >
+              <span aria-hidden="true">←</span>
+              <span className="sr-only">返回关卡地图</span>
+            </button>
+            <p className="truncate text-base font-bold text-[var(--ink-900)]">
+              {stageLabel}
+            </p>
+            <p className="whitespace-nowrap text-sm font-bold text-[var(--ink-600)]">
+              {currentQuestion} / {totalQuestions}
+            </p>
+          </div>
+          <div
+            className="quiz-progress mt-2 ml-14"
+            role="progressbar"
+            aria-label={`${stageLabel}进度`}
+            aria-valuemin={0}
+            aria-valuemax={totalQuestions}
+            aria-valuenow={currentQuestion}
+          >
+            <span className="quiz-progress__fill" style={progressStyle} />
+          </div>
+        </div>
       </header>
 
-      <section
-        data-section="bible-context"
-        className="rounded-3xl border-2 border-amber-200 bg-amber-50 p-5 shadow-sm"
-      >
-        <p className="mb-2 text-sm font-bold text-amber-800">
-          {contextKind === "bible-story"
-            ? "圣经情境"
-            : contextKind === "christian-life"
-              ? "基督徒生活情境"
-              : "生活情境"}
-        </p>
-        <blockquote className="text-lg font-semibold leading-relaxed text-slate-900">
-          {contextSentence}
-        </blockquote>
-        <p className="mt-2 text-sm text-slate-600">{question.reference}</p>
-        {glosses.length > 0 ? (
-          <div className="mt-4 border-t border-slate-300 pt-3">
-            <h3 className="font-bold text-slate-800">故事词语提示</h3>
-            <dl className="mt-2 space-y-1">
-              {glosses.map((gloss) => (
-                <div key={`${gloss.term}-${gloss.meaningZh}`}>
-                  <dt className="inline font-bold">{gloss.term}</dt>
-                  <dd className="inline">：{gloss.meaningZh}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ) : null}
-      </section>
-
-      <section className="space-y-3" aria-label="题目提示">
-        <button
-          type="button"
-          className={`${buttonClass} w-full border-sky-400 bg-sky-50 text-sky-900`}
-          aria-label={
-            mode === "listening" && !answered ? "播放单词" : "朗读单词"
-          }
-          onClick={() => onSpeak(question.targetWord)}
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6">
+        <section
+          data-section="bible-context"
+          className="rounded-3xl border-2 border-amber-200 bg-amber-50 p-5 shadow-sm"
         >
-          🔊 {mode === "listening" && !answered ? "播放单词" : "朗读单词"}
-        </button>
-        {question.type === "phonics-scaffold" ? (
-          <p className="rounded-2xl bg-slate-100 p-4 text-center text-3xl font-black tracking-widest text-slate-900">
-            {question.prompt}
+          <p className="mb-2 text-sm font-bold text-amber-800">
+            {contextKind === "bible-story"
+              ? "圣经情境"
+              : contextKind === "christian-life"
+                ? "基督徒生活情境"
+                : "生活情境"}
           </p>
-        ) : null}
-      </section>
+          <blockquote className="text-lg leading-relaxed font-semibold text-slate-900">
+            {contextSentence}
+          </blockquote>
+          <p className="mt-2 text-sm text-slate-600">{question.reference}</p>
+          {glosses.length > 0 ? (
+            <div className="mt-4 border-t border-slate-300 pt-3">
+              <h3 className="font-bold text-slate-800">故事词语提示</h3>
+              <dl className="mt-2 space-y-1">
+                {glosses.map((gloss) => (
+                  <div key={`${gloss.term}-${gloss.meaningZh}`}>
+                    <dt className="inline font-bold">{gloss.term}</dt>
+                    <dd className="inline">：{gloss.meaningZh}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
+        </section>
 
-      <section
-        data-section="answer-controls"
-        className="space-y-3"
-        aria-label="答案选项"
-      >
-        {isOrdering ? (
-          <>
-            <output
-              className="block min-h-12 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 p-3 text-center text-2xl font-black tracking-widest text-violet-950"
-              aria-label="当前拼词答案"
+        <section className="quiz-prompt" aria-label="题目提示">
+          <p className="text-base font-bold text-[var(--ink-600)]">
+            {questionInstruction(question, mode, answered)}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+            {showTargetWord ? (
+              <h1 className="font-[var(--font-en)] text-4xl leading-tight font-black text-[var(--ink-900)] sm:text-5xl">
+                {question.targetWord}
+              </h1>
+            ) : null}
+            <button
+              type="button"
+              className={`${buttonClass} quiz-speak-button`}
+              aria-label={speakLabel}
+              onClick={() => onSpeak(question.targetWord)}
             >
-              {selectedAnswer || "…"}
-            </output>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {question.tiles.map((tile, index) => (
-                <button
-                  key={`${tile}-${index}`}
-                  type="button"
-                  className={`${buttonClass} border-violet-300 bg-white text-xl text-violet-950`}
-                  data-tile-index={index}
-                  disabled={answered || selectedTileIndexes.includes(index)}
-                  aria-label={`选择字母块 ${tile}`}
-                  onClick={() => onSelectTile(index)}
-                >
-                  {tile}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                className={`${buttonClass} border-slate-300 bg-white text-slate-800`}
-                disabled={answered || selectedTileIndexes.length === 0}
-                onClick={onUndoTile}
-              >
-                撤销
-              </button>
-              <button
-                type="button"
-                className={`${buttonClass} border-slate-300 bg-white text-slate-800`}
-                disabled={answered || selectedTileIndexes.length === 0}
-                onClick={onClearTiles}
-              >
-                清空
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="grid gap-3">
-            {question.choices.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                className={`${buttonClass} border-emerald-300 bg-white text-slate-900 aria-pressed:border-emerald-600 aria-pressed:bg-emerald-50`}
-                disabled={answered}
-                aria-pressed={selectedAnswer === choice}
-                onClick={() => onAnswer(choice)}
-              >
-                {choice}
-              </button>
-            ))}
+              <span aria-hidden="true">🔊</span>
+              <span>{speakLabel}</span>
+            </button>
           </div>
-        )}
+          {question.type === "phonics-scaffold" ? (
+            <p className="mt-4 rounded-2xl bg-slate-100 p-4 text-center text-3xl font-black tracking-widest text-slate-900">
+              {question.prompt}
+            </p>
+          ) : null}
+        </section>
 
-        {isOrdering ? (
-          <button
-            type="button"
-            className={`${buttonClass} w-full border-emerald-600 bg-emerald-500 text-white`}
-            disabled={answered || !hasAnswer}
-            onClick={onCheck}
-          >
-            检查答案
-          </button>
-        ) : null}
-      </section>
+        <section
+          data-section="answer-controls"
+          className="space-y-3"
+          aria-label="答案选项"
+        >
+          {isOrdering ? (
+            <>
+              <output
+                className="block min-h-12 rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 p-3 text-center text-2xl font-black tracking-widest text-violet-950"
+                aria-label="当前拼词答案"
+              >
+                {selectedAnswer || "…"}
+              </output>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {question.tiles.map((tile, index) => (
+                  <button
+                    key={`${tile}-${index}`}
+                    type="button"
+                    className={`${buttonClass} border-violet-300 bg-white text-xl text-violet-950 disabled:opacity-50`}
+                    data-tile-index={index}
+                    disabled={answered || selectedTileIndexes.includes(index)}
+                    aria-label={`选择字母块 ${tile}`}
+                    onClick={() => onSelectTile(index)}
+                  >
+                    {tile}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  className={`${buttonClass} border-slate-300 bg-white text-slate-800 disabled:opacity-50`}
+                  disabled={answered || selectedTileIndexes.length === 0}
+                  onClick={onUndoTile}
+                >
+                  撤销
+                </button>
+                <button
+                  type="button"
+                  className={`${buttonClass} border-slate-300 bg-white text-slate-800 disabled:opacity-50`}
+                  disabled={answered || selectedTileIndexes.length === 0}
+                  onClick={onClearTiles}
+                >
+                  清空
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="grid gap-3" role="radiogroup" aria-label="选择答案">
+              {question.choices.map((choice, index) => {
+                const state = choiceState(
+                  choice,
+                  question.correctAnswer,
+                  selectedAnswer,
+                  answered,
+                );
+                return (
+                  <button
+                    key={choice}
+                    type="button"
+                    className="quiz-option"
+                    data-answer={choice}
+                    data-state={state}
+                    disabled={answered}
+                    role="radio"
+                    aria-checked={selectedAnswer === choice}
+                    onClick={() => onAnswer(choice)}
+                  >
+                    <span className="quiz-option__number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <span className="flex-1 text-left">{choice}</span>
+                    {state === "correct" ? (
+                      <span className="quiz-option__status" aria-label="正确答案">✓</span>
+                    ) : state === "wrong" ? (
+                      <span className="quiz-option__status" aria-label="所选答案错误">✕</span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {isOrdering ? (
+            <button
+              type="button"
+              className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white disabled:opacity-50`}
+              disabled={answered || !hasAnswer}
+              onClick={onCheck}
+            >
+              检查答案
+            </button>
+          ) : null}
+        </section>
+      </div>
 
       {answered ? (
         <section
-          className={`rounded-3xl border-2 p-5 ${
-            correct
-              ? "border-emerald-300 bg-emerald-50"
-              : "border-rose-300 bg-rose-50"
-          }`}
+          className="quiz-feedback-bar"
+          data-result={correct ? "correct" : "wrong"}
+          role="status"
           aria-live="polite"
         >
-          <h2 className="text-xl font-extrabold text-slate-900">
-            {correct ? "回答正确！" : "回答错误，再接再厉！"}
-          </h2>
-          <p className="mt-2 font-semibold text-slate-800">
-            正确答案：{question.correctAnswer}
-            {mode === "listening" ? `（${question.targetWord}）` : ""}
-          </p>
+          <div className="quiz-feedback-bar__inner">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="quiz-feedback-icon" aria-hidden="true">
+                {correct ? "✓" : "✕"}
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-lg font-black text-[var(--ink-900)]">
+                  {correct ? "回答正确！" : "回答错误，再接再厉！"}
+                </h2>
+                <p className="text-sm font-bold text-[var(--ink-600)]">
+                  正确答案：{question.correctAnswer}
+                  {mode === "listening" ? `（${question.targetWord}）` : ""}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="quiz-next-button"
+              aria-label="下一题"
+              onClick={onContinue}
+            >
+              下一题 <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </section>
-      ) : null}
-
-      {answered ? (
-        <button
-          type="button"
-          className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white`}
-          onClick={onContinue}
-        >
-          继续
-        </button>
       ) : null}
     </div>
   );

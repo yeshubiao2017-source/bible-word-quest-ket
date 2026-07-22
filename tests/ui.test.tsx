@@ -87,7 +87,9 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   const baseProps = {
     question: meaning,
     mode: "meaning" as const,
-    progressLabel: "第 1 / 6 题",
+    stageLabel: "第 1 关 · 启程",
+    currentQuestion: 1,
+    totalQuestions: 6,
     contextSentence: meaning.sentence,
     contextKind: boat.contextKind,
     glosses: meaning.glosses,
@@ -130,6 +132,23 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   assert.doesNotMatch(before, /boat：/);
   assert.doesNotMatch(before, /朗读情境句/);
   assert.doesNotMatch(before, /检查答案/);
+  const progress = elements(beforeTree).find(
+    (element) => element.props.role === "progressbar",
+  );
+  assert.ok(progress);
+  assert.equal(progress.props["aria-valuemin"], 0);
+  assert.equal(progress.props["aria-valuenow"], 1);
+  assert.equal(progress.props["aria-valuemax"], 6);
+  assert.match(before, /第 1 关 · 启程/);
+  assert.match(before, /1 \/ 6/);
+  const idleChoices = elements(beforeTree).filter(
+    (element) => typeof element.props["data-answer"] === "string",
+  );
+  assert.equal(idleChoices.length, 4);
+  assert.deepEqual(
+    idleChoices.map((element) => element.props["data-state"]),
+    ["idle", "idle", "idle", "idle"],
+  );
   const contextSpeak = elements(beforeTree).find(
     (element) => element.props["aria-label"] === "朗读情境句",
   );
@@ -145,13 +164,14 @@ test("question card keeps Bible context first and submits a Chinese choice immed
 
   const correctChoice = elements(beforeTree).find(
     (element) =>
-      element.type === "button" && element.props.children === meaning.correctAnswer,
+      element.type === "button" &&
+      element.props["data-answer"] === meaning.correctAnswer,
   );
   assert.ok(correctChoice);
   (correctChoice.props.onClick as () => void)();
   assert.equal(submittedAnswer, meaning.correctAnswer);
 
-  assert.match(before, /返回功能首页/);
+  assert.match(before, /返回关卡地图/);
   let backCount = 0;
   const withBackTree = LearningQuestionCard({
     ...baseProps,
@@ -160,14 +180,14 @@ test("question card keeps Bible context first and submits a Chinese choice immed
     },
   });
   const withBack = renderToStaticMarkup(withBackTree);
-  assert.match(withBack, /返回功能首页/);
+  assert.match(withBack, /返回关卡地图/);
   const back = elements(withBackTree).find(
-    (element) => element.props["aria-label"] === "返回功能首页",
+    (element) => element.props["aria-label"] === "返回关卡地图",
   );
   assert.ok(back);
   assert.equal(back.type, "button");
   assert.equal(back.props.type, "button");
-  assert.match(String(back.props.className), /min-h-12/);
+  assert.match(String(back.props.className), /quiz-back-button/);
   (back.props.onClick as () => void)();
   assert.equal(backCount, 1);
 
@@ -191,18 +211,64 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   assert.match(christianLifeContext, /基督徒生活情境/);
   assert.doesNotMatch(christianLifeContext, />生活情境</);
 
+  const wrongChoice = meaning.choices.find(
+    (choice: string) => choice !== meaning.correctAnswer,
+  );
+  assert.ok(wrongChoice);
   const afterTree = LearningQuestionCard({
     ...baseProps,
     answered: true,
     correct: false,
-    selectedAnswer: "房子",
+    selectedAnswer: wrongChoice,
   });
   const after = renderToStaticMarkup(afterTree);
   assert.match(after, /回答错误/);
   assert.match(after, /正确答案/);
   assert.match(after, /disciples/);
   assert.match(after, /门徒/);
-  assert.match(after, /继续/);
+  assert.match(after, /下一题/);
+  const answeredChoices = elements(afterTree).filter(
+    (element) => typeof element.props["data-answer"] === "string",
+  );
+  assert.equal(
+    answeredChoices.find(
+      (element) => element.props["data-answer"] === wrongChoice,
+    )?.props["data-state"],
+    "wrong",
+  );
+  assert.equal(
+    answeredChoices.find(
+      (element) => element.props["data-answer"] === meaning.correctAnswer,
+    )?.props["data-state"],
+    "correct",
+  );
+  assert.equal(
+    answeredChoices.filter(
+      (element) => element.props["data-state"] === "dimmed",
+    ).length,
+    2,
+  );
+  const feedback = elements(afterTree).find(
+    (element) => element.props["data-result"] === "wrong",
+  );
+  assert.ok(feedback);
+  assert.equal(feedback.props.role, "status");
+  const next = elements(afterTree).find(
+    (element) => element.props["aria-label"] === "下一题",
+  );
+  assert.ok(next);
+
+  const correctTree = LearningQuestionCard({
+    ...baseProps,
+    answered: true,
+    correct: true,
+    selectedAnswer: meaning.correctAnswer,
+  });
+  const correctSelected = elements(correctTree).find(
+    (element) => element.props["data-answer"] === meaning.correctAnswer,
+  );
+  assert.equal(correctSelected?.props["data-state"], "correct");
+  assert.equal(correctSelected?.props["aria-checked"], true);
   const answeredWordSpeak = elements(afterTree).find(
     (element) => element.props["aria-label"] === "朗读单词",
   );
