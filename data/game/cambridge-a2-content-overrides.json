@@ -9,6 +9,11 @@
     "meaningZh": "覆盖层",
     "contextSentence": "The family put a fresh coat of paint on the old chair."
   },
+  "collect::v": {
+    "sense": "to bring things together from different places or people",
+    "meaningZh": "收集",
+    "contextSentence": "The disciples used baskets to collect the bread left after everyone ate."
+  },
   "congratulations!::exclam": {
     "sense": "an expression used to praise someone's success",
     "meaningZh": "祝贺",
@@ -719,6 +724,11 @@
   "pound (£)::n": {
     "sense": "a British unit of money or a unit of weight",
     "meaningZh": "英镑；磅"
+  },
+  "quarter::n": {
+    "sense": "one of four equal parts of something",
+    "meaningZh": "四分之一",
+    "contextSentence": "Mia spent a quarter of an hour reading a Bible story."
   },
   "rap::n": {
     "sense": "a style of music with spoken words and a strong rhythm",

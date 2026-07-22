@@ -181,6 +181,16 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   assert.match(lifeContext, /生活情境/);
   assert.doesNotMatch(lifeContext, /圣经情境/);
 
+  const christianLifeContext = renderToStaticMarkup(
+    LearningQuestionCard({
+      ...baseProps,
+      contextKind: "christian-life",
+      contextSentence: "Mia can follow the church Bible club online with a parent.",
+    }),
+  );
+  assert.match(christianLifeContext, /基督徒生活情境/);
+  assert.doesNotMatch(christianLifeContext, />生活情境</);
+
   const afterTree = LearningQuestionCard({
     ...baseProps,
     answered: true,

@@ -137,7 +137,11 @@ function inspectCatalog(input: unknown): string[] {
     if (!isNonEmptyString(reference)) {
       errors.push(`${path}.reference must be a non-empty string`);
     }
-    if (contextKind !== "bible-story" && contextKind !== "faith-life") {
+    if (
+      contextKind !== "bible-story" &&
+      contextKind !== "christian-life" &&
+      contextKind !== "faith-life"
+    ) {
       errors.push(`${path}.contextKind must be valid`);
     }
 

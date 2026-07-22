@@ -1,7 +1,7 @@
 import { defineFullLevelSeeds } from "./define";
 
 export const LEVEL_37_SEEDS = defineFullLevelSeeds(37, 40, [
-  ["a2-quarter","a2-quarter","quarter","n","a district of a city having some distinguishing character","四分之一","In a family story, “quarter” refers to a district of a city having some distinguishing character.","faith-life","faith-life-level-19","Faith-life context · original"],
+  ["a2-quarter","a2-quarter","quarter","n","one of four equal parts of something","四分之一","Mia spent a quarter of an hour reading a Bible story.","faith-life","faith-life-level-19","Faith-life context · original"],
   ["a2-tonight","a2-tonight","tonight","n & adv","the present or immediately coming night","今晚","In a family story, “tonight” refers to the present or immediately coming night.","faith-life","faith-life-level-19","Faith-life context · original"],
   ["a2-weekday","a2-weekday","weekday","n","a day from Monday to Friday","工作日","In a family story, “weekday” refers to a day from Monday to Friday.","faith-life","faith-life-level-19","Faith-life context · original"],
   ["a2-weekend","a2-weekend","weekend","n","a time period usually extending from Friday night through Sunday","周末","In a family story, “weekend” refers to a time period usually extending from Friday night through Sunday.","faith-life","faith-life-level-19","Faith-life context · original"],
@@ -32,7 +32,7 @@ export const LEVEL_37_SEEDS = defineFullLevelSeeds(37, 40, [
   ["a2-stomach","a2-stomach","stomach","n","an enlarged and muscular saclike organ of the alimentary canal","胃","In a family story, “stomach” refers to an enlarged and muscular saclike organ of the alimentary canal.","faith-life","faith-life-level-24","Faith-life context · original"],
   ["a2-bicycle","a2-bicycle","bicycle","n","a wheeled vehicle that has two wheels and is moved by foot pedals","自行车","In a family story, “bicycle” refers to a wheeled vehicle that has two wheels and is moved by foot pedals.","faith-life","faith-life-level-25","Faith-life context · original"],
   ["a2-camping","a2-camping","camping","n","the act of encamping and living in tents in a camp","野营","In a family story, “camping” refers to the act of encamping and living in tents in a camp.","faith-life","faith-life-level-25","Faith-life context · original"],
-  ["a2-collect","a2-collect","collect","v","call for and obtain payment of","收集","In a family story, “collect” describes an action: call for and obtain payment of.","faith-life","faith-life-level-25","Faith-life context · original"],
+  ["a2-collect","a2-collect","collect","v","to bring things together from different places or people","收集","The disciples used baskets to collect the bread left after everyone ate.","faith-life","faith-life-level-25","Faith-life context · original"],
   ["a2-cycling","a2-cycling","cycling","n","the sport of traveling on a bicycle or motorcycle","骑脚踏车兜风","In a family story, “cycling” refers to the sport of traveling on a bicycle or motorcycle.","faith-life","faith-life-level-25","Faith-life context · original"],
   ["a2-cricket","a2-cricket","cricket","n","a sport played with a bat and ball by two teams","板球","In a family story, “cricket” refers to a sport played with a bat and ball by two teams.","faith-life","faith-life-level-26","Faith-life context · original"],
   ["a2-fishing","a2-fishing","fishing","n","the act of someone who fishes as a diversion","钓鱼","In a family story, “fishing” refers to the act of someone who fishes as a diversion.","faith-life","faith-life-level-26","Faith-life context · original"],

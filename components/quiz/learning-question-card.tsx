@@ -85,7 +85,11 @@ export function LearningQuestionCard({
         className="rounded-3xl border-2 border-amber-200 bg-amber-50 p-5 shadow-sm"
       >
         <p className="mb-2 text-sm font-bold text-amber-800">
-          {contextKind === "bible-story" ? "圣经情境" : "生活情境"}
+          {contextKind === "bible-story"
+            ? "圣经情境"
+            : contextKind === "christian-life"
+              ? "基督徒生活情境"
+              : "生活情境"}
         </p>
         <blockquote className="text-lg font-semibold leading-relaxed text-slate-900">
           {contextSentence}

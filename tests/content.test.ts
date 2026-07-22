@@ -34,7 +34,11 @@ test("catalog has forty-nine levels, 1727 questions, 1722 cards, and four choice
   assert.ok(Object.isFrozen(LEVELS));
   for (const word of WORDS) {
     assert.match(word.cardId, /^a2-/);
-    assert.ok(word.contextKind === "bible-story" || word.contextKind === "faith-life");
+    assert.ok(
+      word.contextKind === "bible-story" ||
+      word.contextKind === "christian-life" ||
+      word.contextKind === "faith-life",
+    );
     assert.equal(word.choicesZh.length, 4);
     assert.equal(new Set(word.choicesZh).size, 4);
     assert.equal(

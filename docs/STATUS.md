@@ -2,6 +2,13 @@
 
 更新时间：2026-07-21
 
+## 2026-07-21｜Level 37 基督徒生活情境试点已确认，后续开发开始
+
+- 用户已确认三类内容风格可以继续：具体且准确的圣经事件显示“圣经情境”；现代教会、基督徒家庭、主日学、服事与圣经历史学习显示“基督徒生活情境”；不自然的关联保留“生活情境”。
+- 已保存独立试点：Level 37 的 40 题为 12 条圣经故事、28 条基督徒生活、0 条普通生活；`follow=关注` 保留社交媒体词义，`quarter` 与 `collect` 的英文释义错配已修正。
+- 试点通过 103 项应用测试、50 项 Python 构建器测试、lint、typecheck、生产构建及本地管理员页面抽查；详细证据见 `docs/audits/2026-07-21-level-37-christian-context-pilot.md` 与 `docs/handoffs/2026-07-21-level-37-christian-context-pilot-confirmed.md`。
+- Sites Version 10 继续冻结且未修改；下一步按当前运行时 question ID 审计并分批处理 Level 31–49，完整质量门后再由用户决定私有发布。
+
 ## 2026-07-21｜Level 1–49 词长优先课程已私有发布为 Sites Version 10
 
 - 冻结的 Sites Version 9 未改动，仍保留在版本历史中；新运行时在独立分支 `codex/difficulty-order-runtime` 实施，并从精确源码提交 `de25718` 保存为私有 Sites Version 10：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。

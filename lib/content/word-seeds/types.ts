@@ -3,7 +3,7 @@ export type StoryGlossSeed = Readonly<{
   meaningZh: string;
 }>;
 
-export type ContextKind = "bible-story" | "faith-life";
+export type ContextKind = "bible-story" | "christian-life" | "faith-life";
 
 export type WordSeed = Readonly<{
   id: string;

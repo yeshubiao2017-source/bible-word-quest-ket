@@ -1,5 +1,6 @@
 import { ALL_WORD_SEEDS, WORD_SEED_LEVELS } from "./word-seeds";
 import { BIBLE_STORY_CONTEXT_OVERRIDES } from "./bible-story-contexts";
+import { LEVEL_37_CHRISTIAN_LIFE_CONTEXT_SENTENCES } from "./christian-life-contexts/level-37";
 import { buildCardIndex } from "./card-index";
 import { LEVEL_11_20_CONTEXT_SENTENCES } from "./level-11-20-contexts";
 import { LEVEL_21_23_CONTEXT_SENTENCES } from "./level-21-23-contexts";
@@ -22,7 +23,7 @@ export type WordEntry = Readonly<{
   id: string; cardId: string; word: string; levelId: number; level: Level; difficulty: Difficulty;
   partOfSpeech: string; sense: string; meaningZh: string;
   choicesZh: readonly [string, string, string, string]; contextSentence: string;
-  contextKind: "bible-story" | "faith-life";
+  contextKind: "bible-story" | "christian-life" | "faith-life";
   storyId: string; reference: string; storyGlosses: readonly StoryGloss[];
   sourceStableId: string; coverageStatus: "matched"; acceptedSpellings: readonly string[];
   phonics: PhonicsExercise | null;
@@ -67,8 +68,10 @@ function toEntry(levelId: number, index: number): WordEntry {
   const seed = seeds[index]!;
   const choices = buildMeaningChoices(seed, seeds, ALL_WORD_SEEDS);
   const bibleStoryContext = BIBLE_STORY_CONTEXT_OVERRIDES[seed.id];
+  const christianLifeContext = LEVEL_37_CHRISTIAN_LIFE_CONTEXT_SENTENCES[seed.id];
   const contextSentence =
     bibleStoryContext?.contextSentence ??
+    christianLifeContext ??
     PLACEMENT_CONTEXT_SENTENCES[seed.id] ??
     LEVEL_11_20_CONTEXT_SENTENCES[seed.id] ??
     LEVEL_21_23_CONTEXT_SENTENCES[seed.id] ??
@@ -89,6 +92,12 @@ function toEntry(levelId: number, index: number): WordEntry {
           storyId: bibleStoryContext.storyId,
           reference: bibleStoryContext.reference,
         }
+      : christianLifeContext
+        ? {
+            contextKind: "christian-life" as const,
+            storyId: "christian-life-level-37",
+            reference: "Christian-life context · original",
+          }
       : {}),
     contextSentence,
     difficulty: levelId === 1 ? "a2-easy" as const : "a2-standard" as const,
