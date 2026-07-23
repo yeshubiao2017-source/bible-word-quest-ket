@@ -2,7 +2,7 @@
 
 更新时间：2026-07-23
 
-## 2026-07-23｜80 题分段词汇测评本地候选已完成，尚未发布
+## 2026-07-23｜80 题分段词汇测评已公开发布为 Sites Version 19
 
 - 已把固定 50 题测评升级为 80 题课程内词义测评：4 组 × 20 题，五个难度带依次为 12、12、16、20、20 题；每组依次包含 3、3、4、5、5 题，较难的第 4–5 带合计占 50%。
 - 原 50 个代表题全部保留；同一难度带内按课程顺序首尾配对并分散到四组，避免后组机械地更难，保证四组可用于疲劳比较。
@@ -11,7 +11,9 @@
 - 旧 50 题未完成 session 会安全清除；旧完成结果在新 80 题完成前继续使用，完成新测评后转为独立历史记录。档案、词卡进度、皇冠和已解锁关卡不回退。
 - 没有修改 D1 schema。离线累计答题事件改为每批最多 100 条同步，且测评答案只有在点击“下一题”后才与分数一起进入保存和上传队列。
 - 自动验证通过：应用测试 124 / 124、UI 测试 10 / 10、云端测试 9 / 9、selection source 6 / 6、full source 13 / 13、Python 来源测试 27 / 27、lint、typecheck、production build、难度运行时核对、全课程来源元数据审计和 `git diff --check`。
-- 当前仅为未提交的本地候选；加权蓝图使用 placement version 5，未发布的五带等量 version 4 result／draft 会安全清除，已转存的旧 50 题历史结果继续保留。本地 production preview 已真实完成 80 题：未点击“下一题”的答案不计分、刷新恢复、第 20／40／60 题休息页、暂停后恢复、完整结果持久化和重新测评均通过；375×667 与 768×1024 的题目页、休息页、结果页均无横向溢出，浏览器控制台无应用 error/warn。旧 50 题历史兼容继续以存储迁移和 UI 自动测试为证据。本地 preview 没有 Sites 注入的 D1 binding 时，云端路由现在稳定返回 `503 CLOUD_STORAGE_UNAVAILABLE`，前端显示离线提示并保存在本机，vinext 服务日志不再出现 `env.DB` TypeError；真实 Sites 云端路径仍留到发布候选后复验。尚未保存或部署新的 Sites Version；公开站点继续运行 Version 18，Version 10–18 均未覆盖、未删除。实施定义见 `docs/plans/2026-07-23-80-question-placement.md`，交接见 `docs/handoffs/2026-07-23-80-question-placement-local-candidate.md`。
+- 加权蓝图使用 placement version 5；未发布的五带等量 version 4 result／draft 会安全清除，已转存的旧 50 题历史结果继续保留。本地 production preview 已真实完成 80 题：未点击“下一题”的答案不计分、刷新恢复、第 20／40／60 题休息页、暂停后恢复、完整结果持久化和重新测评均通过；375×667 与 768×1024 的题目页、休息页、结果页均无横向溢出，浏览器控制台无应用 error/warn。旧 50 题历史兼容继续以存储迁移和 UI 自动测试为证据。
+- 已从精确源码提交 `c4108a417027a36f2a5b2614e914b4d9146d03c9` 保存并公开部署独立 Sites Version 19：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。访问模式继续为 `public`，没有修改 D1 schema 或访问策略；Version 10–18 均完整保留。
+- 线上真实浏览器使用既有验收档案确认状态为“已保存到本机和云端”，并以该档案的家长恢复码成功恢复；匿名排行榜显示预期空榜。Worker 日志确认 `POST /api/cloud/sync`、`POST /api/cloud/recover` 与 `GET /api/cloud/leaderboard` 均为 `200`、`outcome: ok`，站点自身控制台 0 error/warn。实施定义见 `docs/plans/2026-07-23-80-question-placement.md`，发布交接见 `docs/handoffs/2026-07-23-sites-v19-80-question-placement-release.md`。
 
 ## 2026-07-23｜无文字头像选择器已公开发布为 Sites Version 18
 

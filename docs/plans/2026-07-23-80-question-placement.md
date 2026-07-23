@@ -1,7 +1,7 @@
 # 80 题儿童词汇分级测评实施计划
 
 日期：2026-07-23
-状态：本地候选已完成并通过机械验证；未发布
+状态：已公开发布为 Sites Version 19
 适用分支：`codex/christian-context-pilot`
 
 ## 1. 已确认目标
@@ -72,12 +72,22 @@
 4. 云端事件层：提交时机原子化和每批 100 条同步。
 5. 验证与文档：完整质量门、本机交互验收、状态与交接记录。
 
-本轮不做自适应测试、题目参数校准、D1 migration 或 Sites 发布。适应性测试待积累代表性儿童样本、题目难度与区分度证据后另立阶段。
+本轮初始实施范围不做自适应测试、题目参数校准、D1 migration 或未经确认的 Sites 发布。用户完成开发验收并明确授权后，按独立发布门禁公开部署为 Sites Version 19。适应性测试待积累代表性儿童样本、题目难度与区分度证据后另立阶段。
 
 ## 7. 本地实施结果
 
 - 领域模型、加权难度蓝图、迁移、分段休息页、结果页、答题事件提交时机和云端分批同步均已实现。
 - 自动验证通过：应用测试 124 / 124、UI 测试 10 / 10、云端测试 9 / 9、selection source 6 / 6、full source 13 / 13、Python 来源测试 27 / 27，以及 lint、typecheck、production build、难度运行时核对、全课程来源元数据审计和 `git diff --check`。
 - 本地 production preview 已从新档案完整走完 80 题，确认未提交答案不计分、刷新恢复、20／40／60 题休息页、暂停恢复、最终结果持久化和重新测评；375×667 与 768×1024 的题目页、休息页和结果页均无横向溢出，浏览器控制台无应用 error/warn。
-- 旧 50 题历史兼容继续以 storage／progress／UI 自动测试为验收证据；本地没有旧档案且无 D1 binding，未把它写成浏览器已复验。`vinext start` 缺少 Sites D1 binding 时，云端路由现在稳定返回 `503 CLOUD_STORAGE_UNAVAILABLE`，前端离线降级正常且服务端不再记录 `env.DB` TypeError；真实云端路径留到 Sites 候选发布后复验。
-- 当前公开站点继续为 Sites Version 18；Version 10–18 未覆盖、未删除。
+- 旧 50 题历史兼容继续以 storage／progress／UI 自动测试为验收证据；本地没有旧档案且无 D1 binding，未把它写成浏览器已复验。`vinext start` 缺少 Sites D1 binding 时，云端路由稳定返回 `503 CLOUD_STORAGE_UNAVAILABLE`，前端离线降级正常且服务端不再记录 `env.DB` TypeError。
+- 已从精确源码提交 `c4108a417027a36f2a5b2614e914b4d9146d03c9` 保存并公开部署 Sites Version 19；Version 10–18 未覆盖、未删除。
+
+## 8. 发布与线上验收
+
+- 公开地址：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>
+- Sites Version：19；访问模式继续为 `public`。
+- 没有修改 D1 schema、D1 migration 或访问策略。
+- 线上真实浏览器确认首页显示“可选 80 题分层测评”，既有验收档案同步后显示“已保存到本机和云端”，使用其家长恢复码可成功恢复同一档案，匿名排行榜返回预期空榜。
+- Worker 日志确认 `POST /api/cloud/sync`、`POST /api/cloud/recover` 与 `GET /api/cloud/leaderboard` 均返回 `200` 且 `outcome: ok`；公开排行榜 API 返回 `{"entries":[]}`。
+- 站点自身控制台 0 error/warn；验收结束后已把浏览器活动档案还原为发布前的 `du`。
+- 完整发布交接见 `docs/handoffs/2026-07-23-sites-v19-80-question-placement-release.md`。
