@@ -2,15 +2,16 @@
 
 更新时间：2026-07-23
 
-## 2026-07-23｜答题页 P0 视觉修复完成，形成 Sites Version 15 发布候选
+## 2026-07-23｜答题页 P0 视觉修复已公开发布为 Sites Version 15
 
 - 已按 UI 改造 brief 修复答题选项颜色语义：未作答四项统一为中性灰；答错时所选项显示红色，正确答案同时显示绿色，其余选项弱化。
 - 答题页现使用紧凑 sticky header、题目计数与可访问进度条；“返回功能首页”已改为弱化的“返回关卡地图”图标按钮。目标单词与朗读按钮成为同一视觉焦点。
 - 作答后反馈与“下一题”固定在视口底部；支持数字键 `1`–`4` 选答案，以及 `Enter` / `Space` 进入下一题。`prefers-reduced-motion` 会关闭非必要动画。
 - 自动验证通过：应用测试 115 / 115、lint、typecheck、生产 build、难度运行时核对、强制来源核对 13 / 13 与 `git diff --check`。
 - 本地生产浏览器在 375×667 复核：未作答边框为灰色；红色错误项与绿色正确项完整同屏；底部反馈和下一题无需滚动即可看到；数字键作答及 Enter 前进到 2 / 25 正常；页面无横向溢出，控制台 0 error/warn。
-- 公开站点仍为 Sites Version 14，Version 15 尚未保存或部署；Version 10–14 均未覆盖或删除。头像重组和匿名排行榜分别留待后续 Version 16、Version 17。
-- 计划与验收定义见 `docs/plans/2026-07-23-v15-quiz-ui-p0.md`；发布候选交接见 `docs/handoffs/2026-07-23-sites-v15-quiz-ui-p0-candidate.md`。
+- 已从精确源码提交 `cfd3015baff6816e581c498e6a3eb5f28356ea94` 保存并部署公开 Sites Version 15：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。Version 10–14 均完整保留，未覆盖或删除；访问模式继续为 `public`，没有修改 D1 schema 或学习记录规则。
+- 线上真实浏览器复核确认新 sticky header、1 / 25 进度条、中性未作答选项、红色错误项、绿色正确项与固定“下一题”反馈均已生效；页面控制台 0 error/warn。头像重组和匿名排行榜分别留待后续 Version 16、Version 17。
+- 计划与验收定义见 `docs/plans/2026-07-23-v15-quiz-ui-p0.md`；发布交接见 `docs/handoffs/2026-07-23-sites-v15-quiz-ui-p0-release.md`。
 
 ## 2026-07-22｜管理员审阅入口已从公开页面关闭，发布为 Sites Version 14
 
