@@ -5,7 +5,7 @@ import { LEVELS } from "../../lib/content/levels";
 import { WORD_CARD_INDEX } from "../../lib/content/words";
 import { MASTERED_AT } from "../../lib/learning/levels";
 import type { ChildProfile } from "../../lib/learning/progress";
-import { avatarOptionFor } from "../../lib/cloud/avatars";
+import { AvatarImage } from "./avatar-image";
 import { LevelPath } from "./level-path";
 
 export type LearningHomeProps = Readonly<{
@@ -40,7 +40,7 @@ export function LearningHome({
     <div className="mx-auto w-full max-w-3xl space-y-6 p-4 sm:p-6">
       <header className="rounded-3xl border-2 border-emerald-200 bg-emerald-50 p-5">
         <div className="flex items-center gap-3">
-          <span className="text-4xl" aria-hidden="true">{avatarOptionFor(profile.avatar).emoji}</span>
+          <AvatarImage avatar={profile.avatar} decorative className="size-16" priority />
           <div>
             <p className="text-sm font-bold text-emerald-700">
               {reviewMode ? "课程质量审阅" : "KET 单词冒险"}

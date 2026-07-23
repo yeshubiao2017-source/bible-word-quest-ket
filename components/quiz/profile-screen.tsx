@@ -4,9 +4,9 @@ import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import type { ChildProfile } from "../../lib/learning/progress";
 import {
   AVATAR_OPTIONS,
-  avatarOptionFor,
   type AvatarOption,
 } from "../../lib/cloud/avatars";
+import { AvatarImage } from "./avatar-image";
 
 export type ProfileScreenProps = Readonly<{
   profiles: readonly ChildProfile[];
@@ -24,6 +24,12 @@ export type ProfileScreenProps = Readonly<{
 
 const buttonClass =
   "min-h-12 rounded-2xl border-2 px-4 py-3 font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+
+const avatarGroups = [
+  { id: "girl", title: "女孩角色" },
+  { id: "boy", title: "男孩角色" },
+  { id: "companion", title: "圣经与动物伙伴" },
+] as const;
 
 function profileStatus(profile: ChildProfile): string {
   if (profile.placementSession) {
@@ -97,7 +103,7 @@ export function ProfileScreen({
                 aria-pressed={active}
                 onClick={() => onSelectProfile(profile.id)}
               >
-                <span className="text-3xl" aria-hidden="true">{avatarOptionFor(profile.avatar).emoji}</span>
+                <AvatarImage avatar={profile.avatar} decorative className="size-14" />
                 <span>
                   <span className="block">{profile.name}</span>
                   <span className="mt-1 block text-sm font-semibold text-slate-600">
@@ -133,25 +139,42 @@ export function ProfileScreen({
           <fieldset>
             <legend className="font-bold text-slate-800">选择学习伙伴</legend>
             <p className="mt-1 text-sm font-semibold text-slate-600">
-              选一个喜欢的女孩角色，或一位圣经故事小伙伴。
+              选一个喜欢的女孩、男孩，或拟人化圣经动物伙伴。
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {AVATAR_OPTIONS.map((candidate: AvatarOption) => (
-                <button
-                  key={candidate.id}
-                  type="button"
-                  className={`${buttonClass} flex min-h-24 flex-col items-center justify-center gap-1 text-3xl ${
-                    avatar === candidate.id
-                      ? "border-sky-600 bg-white"
-                      : "border-sky-200 bg-sky-100"
-                  }`}
-                  aria-label={`选择头像 ${candidate.label}`}
-                  aria-pressed={avatar === candidate.id}
-                  onClick={() => onAvatarChange(candidate.id)}
-                >
-                  <span aria-hidden="true">{candidate.emoji}</span>
-                  <span className="text-xs font-extrabold text-slate-700">{candidate.label}</span>
-                </button>
+            <div className="mt-3 space-y-4">
+              {avatarGroups.map((group) => (
+                <section key={group.id} aria-label={group.title}>
+                  <h3 className="mb-2 text-sm font-extrabold text-slate-700">
+                    {group.title}
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {AVATAR_OPTIONS.filter(
+                      (candidate: AvatarOption) => candidate.group === group.id,
+                    ).map((candidate: AvatarOption) => (
+                      <button
+                        key={candidate.id}
+                        type="button"
+                        className={`${buttonClass} flex min-h-32 flex-col items-center justify-center gap-2 px-2 ${
+                          avatar === candidate.id
+                            ? "border-sky-600 bg-white shadow-[0_4px_0_#bae6fd]"
+                            : "border-sky-200 bg-sky-100"
+                        }`}
+                        aria-label={`选择头像 ${candidate.label}`}
+                        aria-pressed={avatar === candidate.id}
+                        onClick={() => onAvatarChange(candidate.id)}
+                      >
+                        <AvatarImage
+                          avatar={candidate.id}
+                          decorative
+                          className="size-20"
+                        />
+                        <span className="text-xs font-extrabold text-slate-700">
+                          {candidate.label}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           </fieldset>

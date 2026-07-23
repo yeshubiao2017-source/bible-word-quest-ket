@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -71,6 +73,30 @@ function profileFixture(
     progress: {},
   } as const;
 }
+
+test("V16 avatar roster is balanced, project-local, and keeps legacy IDs readable", async () => {
+  const { AVATAR_OPTIONS, avatarOptionFor } = await import("../lib/cloud/avatars");
+  assert.equal(AVATAR_OPTIONS.length, 12);
+  assert.deepEqual(
+    Object.fromEntries(
+      ["girl", "boy", "companion"].map((group) => [
+        group,
+        AVATAR_OPTIONS.filter((avatar) => avatar.group === group).length,
+      ]),
+    ),
+    { girl: 4, boy: 4, companion: 4 },
+  );
+  assert.equal(new Set(AVATAR_OPTIONS.map((avatar) => avatar.id)).size, 12);
+  assert.equal(new Set(AVATAR_OPTIONS.map((avatar) => avatar.imageSrc)).size, 12);
+  for (const avatar of AVATAR_OPTIONS) {
+    assert.ok(avatar.imageSrc?.startsWith("/avatars/v16/"));
+    assert.equal(existsSync(join(process.cwd(), "public", avatar.imageSrc!.slice(1))), true);
+  }
+  assert.equal(avatarOptionFor("bible-lamb").imageSrc, "/avatars/v16/bible-lamb.jpg");
+  assert.equal(avatarOptionFor("girl-buns").emoji, "👧🏻");
+  assert.equal(avatarOptionFor("bible-rainbow").emoji, "🌈");
+  assert.equal(avatarOptionFor("bible-ark").emoji, "⛵");
+});
 
 test("question card keeps Bible context first and submits a Chinese choice immediately", async () => {
   const {
@@ -407,7 +433,7 @@ test("profile and learning home expose controlled child and meaning-only levels"
       profiles={profiles}
       activeProfileId="mary"
       name="Esther"
-      avatar="🐑"
+      avatar="bible-lamb"
       error="请输入名字"
       onSelectProfile={() => {}}
       onNameChange={() => {}}
@@ -420,12 +446,13 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(profileHtml, /Mary/);
   assert.match(profileHtml, /Esther/);
   assert.match(profileHtml, /🌟/);
-  assert.match(profileHtml, /🐑/);
-  assert.match(profileHtml, /⛵/);
+  assert.match(profileHtml, /\/avatars\/v16\/bible-lamb\.jpg/);
+  assert.match(profileHtml, /\/avatars\/v16\/boy-cap\.jpg/);
+  assert.match(profileHtml, /\/avatars\/v16\/bible-donkey\.jpg/);
   assert.match(profileHtml, /可选 50 题分层测评/);
   assert.match(profileHtml, /5 个大等级 · 49 关/);
   assert.match(profileHtml, /本机 \+ 云端双重备份/);
-  assert.match(profileHtml, /小羊伙伴/);
+  assert.match(profileHtml, /读书小羊/);
   assert.match(profileHtml, /和平鸽伙伴/);
   assert.match(profileHtml, /家长小工具/);
   assert.match(profileHtml, />创建档案</);
