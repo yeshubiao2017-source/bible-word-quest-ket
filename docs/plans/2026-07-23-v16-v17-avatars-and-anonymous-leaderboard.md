@@ -1,7 +1,7 @@
 # Sites Version 16–17｜头像重组与匿名排行榜计划
 
 日期：2026-07-23  
-状态：执行中  
+状态：已完成
 真实源码：`/private/tmp/bible-ket-christian-context-pilot`  
 分支：`codex/christian-context-pilot`
 
@@ -49,4 +49,4 @@
 - Task 2/5：实现并验证 Version 16 头像 — `completed`
 - Task 3/5：保存并公开部署 Version 16 — `completed`
 - Task 4/5：实现并验证 Version 17 排行榜 — `completed`
-- Task 5/5：保存并公开部署 Version 17、线上验收和交接 — `in_progress`
+- Task 5/5：保存并公开部署 Version 17、线上验收和交接 — `completed`
