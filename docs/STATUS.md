@@ -2,6 +2,18 @@
 
 更新时间：2026-07-23
 
+## 2026-07-23｜档案永久删除与独立 Cloudflare Workers 已公开发布
+
+- 家长工具新增当前档案的永久删除入口：必须输入准确档案名确认，并使用该档案自己的恢复码在服务端鉴权。服务端批量删除该档案的答题事件和云端档案；只有云端成功后才清除本机档案、恢复码与待同步事件，云端不可用时完整保留本机数据。
+- UI 明确提示删除后无法恢复；如果其他设备仍保存同一档案，也必须分别删除，避免再次同步上传。没有增加账号、公开档案列表、昵称查询、管理员通用删除接口或 D1 schema。
+- 已从精确内容提交 `225a8380b71d6f90a8051cfd45b94afc9bbc3e14` 保存并公开部署 Sites Version 20：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。访问模式继续为 `public`；Version 10–19 均完整保留。
+- 截图中的 `du` 测试档案已从当前浏览器和 Sites 云端删除；页面显示本机与云端删除成功，生产 Worker 日志确认 `POST /api/cloud/delete` 为 `200`、`outcome: ok`。既有 `线上验收` 档案继续保留。
+- 同一提交另以 Cloudflare Workers + Static Assets 和独立 D1 并行发布：<https://bible-word-quest-ket.yeshubiao2017.workers.dev>。两个既有 migration 均已应用，无待应用 migration；没有复制 Sites D1 或浏览器 `localStorage`。
+- 新 Workers 地址真实完成临时档案创建、云端同步、恢复、空排行榜读取、永久删除和删除后恢复失败复验；临时档案随后已清理，远端 D1 最终为 0 个档案、0 条答题事件。
+- 新地址在 375×667 与 768×1024 下均无横向溢出，最小可见按钮高度为 52px。页面自身没有 console error/warn；记录到的 warning 均来自浏览器扩展。
+- 自动质量门：应用测试 128 / 128、云端测试 10 / 10、UI 测试 11 / 11、full source 13 / 13、Python 来源测试 27 / 27、lint、typecheck、Sites build、Cloudflare build、难度运行时核对、全课程来源元数据审计和 `git diff --check` 全部通过。
+- 本机命令行通过当前代理访问 `workers.dev` 时出现 LibreSSL TLS handshake failure，因此未把该 `curl` 结果用作上线证据；真实 Chrome 页面、Wrangler 成功发布和远端 D1 只读检查均通过。完整交接见 `docs/handoffs/2026-07-23-sites-v20-cloudflare-workers-profile-deletion-release.md`。
+
 ## 2026-07-23｜80 题分段词汇测评已公开发布为 Sites Version 19
 
 - 已把固定 50 题测评升级为 80 题课程内词义测评：4 组 × 20 题，五个难度带依次为 12、12、16、20、20 题；每组依次包含 3、3、4、5、5 题，较难的第 4–5 带合计占 50%。

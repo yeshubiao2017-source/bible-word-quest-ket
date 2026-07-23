@@ -1,7 +1,7 @@
 # Cloudflare Workers 并行发布与儿童档案删除计划
 
 日期：2026-07-23
-状态：本地实现与质量门通过，等待双环境发布和生产验收
+状态：已完成双环境发布、生产验收和测试档案清理
 
 ## 1. 目标与边界
 
@@ -52,4 +52,7 @@
 - lint、typecheck、Sites production build、直接 Cloudflare production build、难度运行时核对、来源元数据审计、selection/full source 与 Python 来源测试均通过。
 - 本地真实浏览器确认：只有准确输入当前档案名才可点击永久删除；D1 binding 缺失时返回明确错误并完整保留本机档案；手机和 iPad 关键视口无横向溢出。
 - 已创建独立 Cloudflare D1 `bible-word-quest-ket-db` 并成功应用 `0000`、`0001` 两个既有 migration；没有从 Sites D1 复制档案。
-- Sites 当前仍为 Version 19；Version 10–19 均已只读核对并完整保留。生产发布、`du` 删除与双环境复验尚未在本节记录为完成。
+- Sites 已从精确提交 `225a8380b71d6f90a8051cfd45b94afc9bbc3e14` 保存并公开发布为 Version 20；Version 10–19 均已复核并完整保留。
+- `du` 已从当前 Sites 浏览器和 Sites D1 删除，生产 Worker 日志确认 `POST /api/cloud/delete` 返回 `200`、`outcome: ok`；其他既有档案保持。
+- 独立 Cloudflare Worker 已发布到 <https://bible-word-quest-ket.yeshubiao2017.workers.dev>。临时验收档案依次通过创建、同步、恢复、排行榜读取、删除和删除后不可恢复复验，随后已清理；独立 D1 最终为 0 个档案、0 条答题事件。
+- 新地址在 375×667 和 768×1024 下均无横向溢出，最小可见按钮高度为 52px；页面自身无 console error/warn。

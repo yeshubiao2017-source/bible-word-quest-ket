@@ -59,6 +59,10 @@ pixi run npm run deploy:cloudflare
 
 直接 Cloudflare 地址与 Sites 地址是两个不同浏览器 origin，本机 `localStorage` 不会自动互通；两个托管环境的 D1 也保持独立。
 
+当前可供其他孩子直接访问的 Cloudflare Workers 地址：
+
+<https://bible-word-quest-ket.yeshubiao2017.workers.dev>
+
 ## 测试与质量门
 
 ```bash
