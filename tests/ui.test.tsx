@@ -484,8 +484,21 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(profileHtml, /可选 50 题分层测评/);
   assert.match(profileHtml, /5 个大等级 · 49 关/);
   assert.match(profileHtml, /本机 \+ 云端双重备份/);
-  assert.match(profileHtml, /读书小羊/);
-  assert.match(profileHtml, /和平鸽伙伴/);
+  assert.match(profileHtml, /class="sr-only">选择学习伙伴/);
+  assert.doesNotMatch(profileHtml, /选一个喜欢的女孩/);
+  assert.doesNotMatch(profileHtml, /<h3(?:\s|>)/);
+  for (const group of ["女孩角色", "男孩角色", "圣经与动物伙伴"]) {
+    assert.match(profileHtml, new RegExp(`aria-label="${group}"`));
+    assert.equal((profileHtml.match(new RegExp(group, "g")) ?? []).length, 1);
+  }
+  const { AVATAR_OPTIONS } = await import("../lib/cloud/avatars");
+  for (const option of AVATAR_OPTIONS) {
+    assert.match(profileHtml, new RegExp(`aria-label="选择头像 ${option.label}"`));
+    assert.equal(
+      (profileHtml.match(new RegExp(option.label, "g")) ?? []).length,
+      1,
+    );
+  }
   assert.match(profileHtml, /家长小工具/);
   assert.match(profileHtml, />创建档案</);
   assert.doesNotMatch(profileHtml, /创建并开始/);

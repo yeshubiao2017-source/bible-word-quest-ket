@@ -26,9 +26,9 @@ const buttonClass =
   "min-h-12 rounded-2xl border-2 px-4 py-3 font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
 
 const avatarGroups = [
-  { id: "girl", title: "女孩角色" },
-  { id: "boy", title: "男孩角色" },
-  { id: "companion", title: "圣经与动物伙伴" },
+  { id: "girl", ariaLabel: "女孩角色" },
+  { id: "boy", ariaLabel: "男孩角色" },
+  { id: "companion", ariaLabel: "圣经与动物伙伴" },
 ] as const;
 
 function profileStatus(profile: ChildProfile): string {
@@ -137,16 +137,10 @@ export function ProfileScreen({
             />
           </label>
           <fieldset>
-            <legend className="font-bold text-slate-800">选择学习伙伴</legend>
-            <p className="mt-1 text-sm font-semibold text-slate-600">
-              选一个喜欢的女孩、男孩，或拟人化圣经动物伙伴。
-            </p>
+            <legend className="sr-only">选择学习伙伴</legend>
             <div className="mt-3 space-y-4">
               {avatarGroups.map((group) => (
-                <section key={group.id} aria-label={group.title}>
-                  <h3 className="mb-2 text-sm font-extrabold text-slate-700">
-                    {group.title}
-                  </h3>
+                <section key={group.id} aria-label={group.ariaLabel}>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {AVATAR_OPTIONS.filter(
                       (candidate: AvatarOption) => candidate.group === group.id,
@@ -154,7 +148,7 @@ export function ProfileScreen({
                       <button
                         key={candidate.id}
                         type="button"
-                        className={`${buttonClass} flex min-h-32 flex-col items-center justify-center gap-2 px-2 ${
+                        className={`${buttonClass} flex aspect-square min-h-28 flex-col items-center justify-center px-2 ${
                           avatar === candidate.id
                             ? "border-sky-600 bg-white shadow-[0_4px_0_#bae6fd]"
                             : "border-sky-200 bg-sky-100"
@@ -168,9 +162,6 @@ export function ProfileScreen({
                           decorative
                           className="size-20"
                         />
-                        <span className="text-xs font-extrabold text-slate-700">
-                          {candidate.label}
-                        </span>
                       </button>
                     ))}
                   </div>
