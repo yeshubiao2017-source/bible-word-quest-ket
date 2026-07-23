@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 type ElementProps = Readonly<Record<string, unknown> & { children?: ReactNode }>;
 
 const loadUi = async () => {
-  const [content, learning, progress, questionCard, profileScreen, home, story] =
+  const [content, learning, progress, questionCard, profileScreen, home, story, leaderboard] =
     await Promise.all([
       import("../lib/content/words"),
       import("../lib/learning/learning"),
@@ -17,6 +17,7 @@ const loadUi = async () => {
       import("../components/quiz/profile-screen"),
       import("../components/quiz/learning-home"),
       import("../components/quiz/story-listening-screen"),
+      import("../components/quiz/leaderboard-card"),
     ]);
   return {
     ...content,
@@ -26,6 +27,7 @@ const loadUi = async () => {
     ...profileScreen,
     ...home,
     ...story,
+    ...leaderboard,
   };
 };
 
@@ -96,6 +98,36 @@ test("V16 avatar roster is balanced, project-local, and keeps legacy IDs readabl
   assert.equal(avatarOptionFor("girl-buns").emoji, "👧🏻");
   assert.equal(avatarOptionFor("bible-rainbow").emoji, "🌈");
   assert.equal(avatarOptionFor("bible-ark").emoji, "⛵");
+});
+
+test("V17 leaderboard renders only the approved anonymous public fields", async () => {
+  const { LeaderboardList } = await loadUi();
+  const html = renderToStaticMarkup(
+    <LeaderboardList
+      entries={[
+        {
+          rank: 1,
+          anonymousAlias: "勇敢小舟-123456",
+          avatarId: "bible-lamb",
+          highestLevel: 18,
+          masteredWords: 84,
+        },
+        {
+          rank: 2,
+          anonymousAlias: "喜乐晨星-654321",
+          avatarId: "boy-cap",
+          highestLevel: 16,
+          masteredWords: 72,
+        },
+      ]}
+    />,
+  );
+  assert.match(html, /匿名闯关排行榜/);
+  assert.match(html, /勇敢小舟-123456/);
+  assert.match(html, /最高第 18 关/);
+  assert.match(html, /掌握 84 词/);
+  assert.match(html, /\/avatars\/v16\/bible-lamb\.jpg/);
+  assert.doesNotMatch(html, /profileId|recoveryCode|孩子的名字/);
 });
 
 test("question card keeps Bible context first and submits a Chinese choice immediately", async () => {
@@ -502,6 +534,9 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.doesNotMatch(homeHtml, /<main(?:\s|>)/);
   assert.match(homeHtml, /Mary/);
   assert.match(homeHtml, /KET 单词冒险/);
+  assert.match(homeHtml, /匿名闯关排行榜/);
+  assert.match(homeHtml, /完成第 10 关后/);
+  assert.match(homeHtml, /不显示孩子的档案名/);
   assert.match(homeHtml, /可选 50 题分层测评/);
   assert.match(homeHtml, /5 个大等级 · 49 关/);
   assert.match(homeHtml, /本机 \+ 云端双重备份/);

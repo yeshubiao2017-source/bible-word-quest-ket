@@ -1,4 +1,8 @@
 import type { ChildProfile } from "../learning/progress";
+import {
+  isLeaderboardPayload,
+  type LeaderboardPayload,
+} from "./leaderboard";
 import { isAnswerEvent, isRecoveryCode, type AnswerEvent } from "./protocol";
 
 export type CloudExportPayload = Readonly<{
@@ -93,4 +97,16 @@ export async function exportCloudProfile(
     throw new Error("CLOUD_RESPONSE_INVALID");
   }
   return { profile: body.profile as ChildProfile, events: body.events };
+}
+
+export async function fetchLeaderboard(
+  fetcher: FetchLike,
+): Promise<LeaderboardPayload> {
+  const response = await fetcher("/api/cloud/leaderboard", {
+    method: "GET",
+    headers: { accept: "application/json" },
+  });
+  const body: unknown = await parseResponse(response);
+  if (!isLeaderboardPayload(body)) throw new Error("CLOUD_RESPONSE_INVALID");
+  return body;
 }

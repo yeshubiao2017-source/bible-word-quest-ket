@@ -121,3 +121,9 @@ export function avatarOptionFor(avatar: string): AvatarOption {
     }
   );
 }
+
+export function leaderboardAvatarId(avatar: string): string {
+  return ALL_AVATAR_OPTIONS.some((candidate) => candidate.id === avatar)
+    ? avatar
+    : DEFAULT_AVATAR_ID;
+}

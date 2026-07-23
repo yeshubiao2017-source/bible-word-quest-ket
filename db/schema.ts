@@ -1,14 +1,31 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-export const cloudProfiles = sqliteTable("cloud_profiles", {
-  id: text("id").primaryKey(),
-  recoveryCodeHash: text("recovery_code_hash").notNull().unique(),
-  displayName: text("display_name").notNull(),
-  avatar: text("avatar").notNull(),
-  snapshotJson: text("snapshot_json").notNull(),
-  createdAt: text("created_at").notNull(),
-  updatedAt: text("updated_at").notNull(),
-});
+export const cloudProfiles = sqliteTable(
+  "cloud_profiles",
+  {
+    id: text("id").primaryKey(),
+    recoveryCodeHash: text("recovery_code_hash").notNull().unique(),
+    displayName: text("display_name").notNull(),
+    avatar: text("avatar").notNull(),
+    snapshotJson: text("snapshot_json").notNull(),
+    anonymousAlias: text("anonymous_alias"),
+    leaderboardEligible: integer("leaderboard_eligible", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    highestLevel: integer("highest_level").notNull().default(0),
+    masteredWords: integer("mastered_words").notNull().default(0),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("cloud_profiles_leaderboard_idx").on(
+      table.leaderboardEligible,
+      table.highestLevel,
+      table.masteredWords,
+      table.anonymousAlias,
+    ),
+  ],
+);
 
 export const answerEvents = sqliteTable(
   "answer_events",

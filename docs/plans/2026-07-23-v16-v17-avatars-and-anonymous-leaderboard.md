@@ -48,5 +48,5 @@
 - Task 1/5：恢复 V15 基线并固定验收标准 — `completed`
 - Task 2/5：实现并验证 Version 16 头像 — `completed`
 - Task 3/5：保存并公开部署 Version 16 — `completed`
-- Task 4/5：实现并验证 Version 17 排行榜 — `in_progress`
-- Task 5/5：保存并公开部署 Version 17、线上验收和交接 — `pending`
+- Task 4/5：实现并验证 Version 17 排行榜 — `completed`
+- Task 5/5：保存并公开部署 Version 17、线上验收和交接 — `in_progress`

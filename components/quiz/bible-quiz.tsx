@@ -67,6 +67,7 @@ import {
 } from "../../lib/cloud/export";
 import {
   appendPendingEvent,
+  CLOUD_PROFILE_SYNCED_EVENT,
   confirmPendingEvents,
   createAnswerEvent,
   createInitialCloudCache,
@@ -314,6 +315,11 @@ export function BibleQuiz() {
       );
       saveCloudCache(confirmPendingEvents(cloudCacheRef.current, profile.id, acceptedEventIds));
       setCloudStatus((current) => ({ ...current, [profile.id]: "已保存到本机和云端" }));
+      window.dispatchEvent(
+        new CustomEvent(CLOUD_PROFILE_SYNCED_EVENT, {
+          detail: { profileId: profile.id },
+        }),
+      );
     } catch {
       setCloudStatus((current) => ({ ...current, [profile.id]: "本机已保存，等待云端同步" }));
       addNotice(CLOUD_PENDING_NOTICE);

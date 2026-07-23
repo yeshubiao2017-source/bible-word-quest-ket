@@ -17,6 +17,12 @@ import {
   type AnswerEvent,
 } from "../lib/cloud/protocol";
 import {
+  anonymousAliasFor,
+  isLeaderboardPayload,
+  leaderboardStatsFor,
+} from "../lib/cloud/leaderboard";
+import { fetchLeaderboard } from "../lib/cloud/client";
+import {
   handleCloudRequest,
   type D1DatabaseLike,
   type D1PreparedStatementLike,
@@ -112,7 +118,7 @@ test("local pending events join cloud export by event ID without duplicate rows"
 });
 
 class FakeD1 implements D1DatabaseLike {
-  readonly profiles = new Map<string, Record<string, string>>();
+  readonly profiles = new Map<string, Record<string, unknown>>();
   readonly events = new Map<string, Record<string, unknown>>();
 
   prepare(query: string): D1PreparedStatementLike {
@@ -138,26 +144,34 @@ class FakeD1 implements D1DatabaseLike {
       },
       async run<T>() {
         if (query.startsWith("INSERT INTO cloud_profiles")) {
-          const [id, recoveryCodeHash, displayName, avatar, snapshotJson, createdAt, updatedAt] = values.map(String);
-          profiles.set(id, {
-            id,
-            recovery_code_hash: recoveryCodeHash,
-            display_name: displayName,
-            avatar,
-            snapshot_json: snapshotJson,
-            created_at: createdAt,
-            updated_at: updatedAt,
+          const [id, recoveryCodeHash, displayName, avatar, snapshotJson, anonymousAlias, leaderboardEligible, highestLevel, masteredWords, createdAt, updatedAt] = values;
+          profiles.set(String(id), {
+            id: String(id),
+            recovery_code_hash: String(recoveryCodeHash),
+            display_name: String(displayName),
+            avatar: String(avatar),
+            snapshot_json: String(snapshotJson),
+            anonymous_alias: String(anonymousAlias),
+            leaderboard_eligible: Number(leaderboardEligible),
+            highest_level: Number(highestLevel),
+            mastered_words: Number(masteredWords),
+            created_at: String(createdAt),
+            updated_at: String(updatedAt),
           });
         } else if (query.startsWith("UPDATE cloud_profiles")) {
-          const [displayName, avatar, snapshotJson, updatedAt, id] = values.map(String);
-          const previous = profiles.get(id);
+          const [displayName, avatar, snapshotJson, anonymousAlias, leaderboardEligible, highestLevel, masteredWords, updatedAt, id] = values;
+          const previous = profiles.get(String(id));
           if (previous) {
-            profiles.set(id, {
+            profiles.set(String(id), {
               ...previous,
-              display_name: displayName,
-              avatar,
-              snapshot_json: snapshotJson,
-              updated_at: updatedAt,
+              display_name: String(displayName),
+              avatar: String(avatar),
+              snapshot_json: String(snapshotJson),
+              anonymous_alias: String(anonymousAlias),
+              leaderboard_eligible: Number(leaderboardEligible),
+              highest_level: Number(highestLevel),
+              mastered_words: Number(masteredWords),
+              updated_at: String(updatedAt),
             });
           }
         } else if (query.startsWith("INSERT INTO answer_events")) {
@@ -181,6 +195,22 @@ class FakeD1 implements D1DatabaseLike {
           return {
             results: [...events.values()].filter((event) => event.profile_id === profileId),
           } as { results: readonly T[] };
+        } else if (query.startsWith("SELECT anonymous_alias")) {
+          const ranked = [...profiles.values()]
+            .filter((row) => row.leaderboard_eligible === 1 && typeof row.anonymous_alias === "string")
+            .sort((left, right) =>
+              Number(right.highest_level) - Number(left.highest_level) ||
+              Number(right.mastered_words) - Number(left.mastered_words) ||
+              String(left.anonymous_alias).localeCompare(String(right.anonymous_alias)),
+            )
+            .slice(0, 20)
+            .map((row) => ({
+              anonymous_alias: row.anonymous_alias,
+              avatar: row.avatar,
+              highest_level: row.highest_level,
+              mastered_words: row.mastered_words,
+            }));
+          return { results: ranked } as unknown as { results: readonly T[] };
         }
         return { results: [] } as { results: readonly T[] };
       },
@@ -224,4 +254,143 @@ test("protected cloud endpoints require the per-profile recovery code and dedupl
   assert.equal(allowed?.status, 200);
   const payload = await allowed?.json() as { events: readonly AnswerEvent[] };
   assert.deepEqual(payload.events.map((event) => event.id).sort(), [CORRECT_EVENT.id, WRONG_EVENT.id]);
+});
+
+test("leaderboard stats are server-derived from valid crowns and known mastered cards", async () => {
+  const eligibleProfile = {
+    ...PROFILE,
+    crowns: [3, 10, 12],
+    progress: {
+      ...PROFILE.progress,
+      "a2-boat": {
+        ...PROFILE.progress["a2-boat"],
+        meaning: { mastery: 2, nextReviewAt: "2026-07-23", attempts: 2 },
+      },
+      "not-a-course-card": {
+        ...PROFILE.progress["a2-boat"],
+        meaning: { mastery: 3, nextReviewAt: "2026-07-23", attempts: 3 },
+      },
+    },
+  } as unknown as ChildProfile;
+  assert.deepEqual(leaderboardStatsFor(eligibleProfile), {
+    eligible: true,
+    highestLevel: 12,
+    masteredWords: 1,
+  });
+
+  const recoveryHash = "9".repeat(64);
+  const alias = await anonymousAliasFor(PROFILE.id, recoveryHash);
+  assert.equal(alias, await anonymousAliasFor(PROFILE.id, recoveryHash));
+  assert.match(alias, /^[^-]+-\d{6}$/);
+  assert.doesNotMatch(alias, /profile|ester/i);
+});
+
+test("public leaderboard defaults eligible profiles in and exposes only anonymous allowlisted fields", async () => {
+  const database = new FakeD1();
+  const request = (pathname: string, method: "GET" | "POST", body?: unknown) =>
+    new Request(`https://example.test${pathname}`, {
+      method,
+      headers: body === undefined ? undefined : { "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  const first = {
+    ...PROFILE,
+    id: "profile-first-child",
+    name: "Real Child One",
+    avatar: "bible-lamb",
+    crowns: [10, 12],
+    progress: {
+      ...PROFILE.progress,
+      "a2-boat": {
+        ...PROFILE.progress["a2-boat"],
+        meaning: { mastery: 2, nextReviewAt: "2026-07-23", attempts: 2 },
+      },
+    },
+  } as const satisfies ChildProfile;
+  const second = {
+    ...PROFILE,
+    id: "profile-second-child",
+    name: "Real Child Two",
+    avatar: "private-user-string",
+    crowns: [10, 20],
+    progress: {},
+  } as const satisfies ChildProfile;
+  const notEligible = {
+    ...PROFILE,
+    id: "profile-not-eligible",
+    name: "Hidden Child",
+    crowns: [9, 30],
+  } as const satisfies ChildProfile;
+  const codes = [
+    makeRecoveryCode(new Uint8Array(24).fill(3)),
+    makeRecoveryCode(new Uint8Array(24).fill(4)),
+    makeRecoveryCode(new Uint8Array(24).fill(5)),
+  ];
+  for (const [index, profile] of [first, second, notEligible].entries()) {
+    const synced = await handleCloudRequest(
+      request("/api/cloud/sync", "POST", {
+        profile,
+        recoveryCode: codes[index],
+        events: [],
+      }),
+      { DB: database },
+    );
+    assert.equal(synced?.status, 200);
+  }
+
+  const result = await handleCloudRequest(
+    request("/api/cloud/leaderboard", "GET"),
+    { DB: database },
+  );
+  assert.equal(result?.status, 200);
+  const payload: unknown = await result?.json();
+  assert.equal(isLeaderboardPayload(payload), true);
+  const entries = (payload as { entries: readonly Record<string, unknown>[] }).entries;
+  assert.equal(entries.length, 2);
+  assert.deepEqual(entries.map((entry) => entry.highestLevel), [20, 12]);
+  assert.equal(entries[0]?.avatarId, "girl-ribbon");
+  assert.equal(entries[1]?.avatarId, "bible-lamb");
+  assert.deepEqual(Object.keys(entries[0] ?? {}).sort(), [
+    "anonymousAlias",
+    "avatarId",
+    "highestLevel",
+    "masteredWords",
+    "rank",
+  ]);
+  const serialized = JSON.stringify(payload);
+  for (const privateValue of [
+    first.id,
+    second.id,
+    notEligible.id,
+    first.name,
+    second.name,
+    notEligible.name,
+    ...codes,
+  ]) {
+    assert.doesNotMatch(serialized, new RegExp(privateValue));
+  }
+
+  const deniedMethod = await handleCloudRequest(
+    request("/api/cloud/leaderboard", "POST", {}),
+    { DB: database },
+  );
+  assert.equal(deniedMethod?.status, 405);
+  assert.equal(deniedMethod?.headers.get("allow"), "GET");
+});
+
+test("leaderboard client rejects any response that adds a profile identifier", async () => {
+  const unsafe = {
+    entries: [{
+      rank: 1,
+      anonymousAlias: "勇敢小舟-000001",
+      avatarId: "bible-lamb",
+      highestLevel: 10,
+      masteredWords: 25,
+      profileId: "must-not-leak",
+    }],
+  };
+  await assert.rejects(
+    fetchLeaderboard(async () => Response.json(unsafe)),
+    /CLOUD_RESPONSE_INVALID/,
+  );
 });

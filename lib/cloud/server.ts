@@ -1,4 +1,12 @@
 import type { ChildProfile } from "../learning/progress";
+import { leaderboardAvatarId } from "./avatars";
+import {
+  LEADERBOARD_LIMIT,
+  anonymousAliasFor,
+  isLeaderboardEntry,
+  leaderboardStatsFor,
+  type LeaderboardEntry,
+} from "./leaderboard";
 import {
   isAnswerEvent,
   isCanonicalString,
@@ -25,6 +33,14 @@ type CloudProfileRow = Readonly<{
   id: string;
   recovery_code_hash: string;
   snapshot_json: string;
+  anonymous_alias: string | null;
+}>;
+
+type LeaderboardRow = Readonly<{
+  anonymous_alias: string;
+  avatar: string;
+  highest_level: number;
+  mastered_words: number;
 }>;
 
 type EventRow = Readonly<{
@@ -57,8 +73,8 @@ function error(message: string, status: number): Response {
   return response({ error: message }, status);
 }
 
-function methodNotAllowed(): Response {
-  return new Response(null, { status: 405, headers: { allow: "POST" } });
+function methodNotAllowed(allow: "GET" | "POST"): Response {
+  return new Response(null, { status: 405, headers: { allow } });
 }
 
 async function requestBody(request: Request): Promise<unknown> {
@@ -138,7 +154,7 @@ async function requireProfile(
   }
   const row = await db
     .prepare(
-      "SELECT id, recovery_code_hash, snapshot_json FROM cloud_profiles WHERE id = ?",
+      "SELECT id, recovery_code_hash, snapshot_json, anonymous_alias FROM cloud_profiles WHERE id = ?",
     )
     .bind(profileId)
     .first<CloudProfileRow>();
@@ -167,25 +183,41 @@ async function sync(request: Request, db: D1DatabaseLike): Promise<Response> {
   const timestamp = now();
   const snapshotJson = JSON.stringify(profile);
   const recoveryCodeHash = await hashRecoveryCode(recoveryCode);
+  const leaderboardStats = leaderboardStatsFor(profile);
   const previous = await db
-    .prepare("SELECT id, recovery_code_hash, snapshot_json FROM cloud_profiles WHERE id = ?")
+    .prepare(
+      "SELECT id, recovery_code_hash, snapshot_json, anonymous_alias FROM cloud_profiles WHERE id = ?",
+    )
     .bind(profile.id)
     .first<CloudProfileRow>();
 
   if (previous && previous.recovery_code_hash !== recoveryCodeHash) {
     return error("RECOVERY_CODE_REJECTED", 403);
   }
+  const anonymousAlias =
+    previous?.anonymous_alias ??
+    (await anonymousAliasFor(profile.id, recoveryCodeHash));
 
   const statements: D1PreparedStatementLike[] = [
     previous
       ? db
           .prepare(
-            "UPDATE cloud_profiles SET display_name = ?, avatar = ?, snapshot_json = ?, updated_at = ? WHERE id = ?",
+            "UPDATE cloud_profiles SET display_name = ?, avatar = ?, snapshot_json = ?, anonymous_alias = ?, leaderboard_eligible = ?, highest_level = ?, mastered_words = ?, updated_at = ? WHERE id = ?",
           )
-          .bind(profile.name, profile.avatar, snapshotJson, timestamp, profile.id)
+          .bind(
+            profile.name,
+            profile.avatar,
+            snapshotJson,
+            anonymousAlias,
+            leaderboardStats.eligible ? 1 : 0,
+            leaderboardStats.highestLevel,
+            leaderboardStats.masteredWords,
+            timestamp,
+            profile.id,
+          )
       : db
           .prepare(
-            "INSERT INTO cloud_profiles (id, recovery_code_hash, display_name, avatar, snapshot_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO cloud_profiles (id, recovery_code_hash, display_name, avatar, snapshot_json, anonymous_alias, leaderboard_eligible, highest_level, mastered_words, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
           )
           .bind(
             profile.id,
@@ -193,6 +225,10 @@ async function sync(request: Request, db: D1DatabaseLike): Promise<Response> {
             profile.name,
             profile.avatar,
             snapshotJson,
+            anonymousAlias,
+            leaderboardStats.eligible ? 1 : 0,
+            leaderboardStats.highestLevel,
+            leaderboardStats.masteredWords,
             timestamp,
             timestamp,
           ),
@@ -227,7 +263,9 @@ async function recover(request: Request, db: D1DatabaseLike): Promise<Response> 
   if (!isRecoveryCode(recoveryCode)) return error("INVALID_RECOVERY_CODE", 400);
   const hash = await hashRecoveryCode(recoveryCode);
   const row = await db
-    .prepare("SELECT id, recovery_code_hash, snapshot_json FROM cloud_profiles WHERE recovery_code_hash = ?")
+    .prepare(
+      "SELECT id, recovery_code_hash, snapshot_json, anonymous_alias FROM cloud_profiles WHERE recovery_code_hash = ?",
+    )
     .bind(hash)
     .first<CloudProfileRow>();
   if (!row) return error("PROFILE_NOT_FOUND", 404);
@@ -256,15 +294,42 @@ async function exportRecords(request: Request, db: D1DatabaseLike): Promise<Resp
   return response({ profile, events: (result.results ?? []).map(eventFromRow) });
 }
 
+async function leaderboard(db: D1DatabaseLike): Promise<Response> {
+  const result = await db
+    .prepare(
+      "SELECT anonymous_alias, avatar, highest_level, mastered_words FROM cloud_profiles WHERE leaderboard_eligible = 1 AND anonymous_alias IS NOT NULL ORDER BY highest_level DESC, mastered_words DESC, anonymous_alias ASC LIMIT 20",
+    )
+    .run<LeaderboardRow>();
+  const safeRows = (result.results ?? [])
+    .map((row) => ({
+      rank: 1,
+      anonymousAlias: row.anonymous_alias,
+      avatarId: leaderboardAvatarId(row.avatar),
+      highestLevel: row.highest_level,
+      masteredWords: row.mastered_words,
+    }))
+    .filter(isLeaderboardEntry)
+    .slice(0, LEADERBOARD_LIMIT);
+  const entries: LeaderboardEntry[] = safeRows.map((entry, index) => ({
+    ...entry,
+    rank: index + 1,
+  }));
+  return response({ entries });
+}
+
 export async function handleCloudRequest(
   request: Request,
   env: CloudWorkerEnv,
 ): Promise<Response | null> {
   const pathname = new URL(request.url).pathname;
   if (!pathname.startsWith("/api/cloud/")) return null;
-  if (request.method !== "POST") return methodNotAllowed();
   if (!env.DB) return error("CLOUD_STORAGE_UNAVAILABLE", 503);
   try {
+    if (pathname === "/api/cloud/leaderboard") {
+      if (request.method !== "GET") return methodNotAllowed("GET");
+      return await leaderboard(env.DB);
+    }
+    if (request.method !== "POST") return methodNotAllowed("POST");
     if (pathname === "/api/cloud/sync") return await sync(request, env.DB);
     if (pathname === "/api/cloud/recover") return await recover(request, env.DB);
     if (pathname === "/api/cloud/export") return await exportRecords(request, env.DB);

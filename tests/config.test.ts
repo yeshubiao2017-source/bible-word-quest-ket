@@ -25,6 +25,39 @@ test("Sites deployment build declares the protected D1 learning-record binding",
   assert.match(worker, /handleCloudRequest/);
 });
 
+test("V17 D1 migration adds only anonymous leaderboard fields and its ranking index", async () => {
+  const [migration, journalText, snapshotText] = await Promise.all([
+    readFile("drizzle/0001_anonymous_leaderboard.sql", "utf8"),
+    readFile("drizzle/meta/_journal.json", "utf8"),
+    readFile("drizzle/meta/0001_snapshot.json", "utf8"),
+  ]);
+  const journal = JSON.parse(journalText) as {
+    entries?: readonly { idx?: number; tag?: string }[];
+  };
+  const snapshot = JSON.parse(snapshotText) as {
+    tables?: Record<string, { columns?: Record<string, unknown> }>;
+  };
+
+  for (const column of [
+    "anonymous_alias",
+    "leaderboard_eligible",
+    "highest_level",
+    "mastered_words",
+  ]) {
+    assert.ok(migration.includes("ADD `" + column + "`"));
+    assert.ok(snapshot.tables?.cloud_profiles?.columns?.[column]);
+  }
+  assert.match(migration, /cloud_profiles_leaderboard_idx/);
+  assert.deepEqual(journal.entries?.at(-1), {
+    idx: 1,
+    version: "6",
+    when: 1784779200000,
+    tag: "0001_anonymous_leaderboard",
+    breakpoints: true,
+  });
+  assert.doesNotMatch(migration, /display_name|recovery_code|answer_events/);
+});
+
 test("GitHub automation validates the server build instead of uploading a removed out directory", async () => {
   const workflow = await readFile(".github/workflows/deploy.yml", "utf8");
 

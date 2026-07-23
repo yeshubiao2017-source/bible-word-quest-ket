@@ -6,6 +6,7 @@ import { WORD_CARD_INDEX } from "../../lib/content/words";
 import { MASTERED_AT } from "../../lib/learning/levels";
 import type { ChildProfile } from "../../lib/learning/progress";
 import { AvatarImage } from "./avatar-image";
+import { LeaderboardCard } from "./leaderboard-card";
 import { LevelPath } from "./level-path";
 
 export type LearningHomeProps = Readonly<{
@@ -57,6 +58,8 @@ export function LearningHome({
           </p>
         </div>
       </header>
+
+      {!reviewMode ? <LeaderboardCard profile={profile} /> : null}
 
       {reviewMode ? (
         <>
