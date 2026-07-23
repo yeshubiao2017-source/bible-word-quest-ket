@@ -81,8 +81,8 @@ function completePersistedState() {
   };
 }
 
-function placementWordIds(prefix = "placement") {
-  return Array.from({ length: 50 }, (_, index) => `${prefix}-${index + 1}`);
+function placementWordIds(prefix = "placement", count = 80) {
+  return Array.from({ length: count }, (_, index) => `${prefix}-${index + 1}`);
 }
 
 function completeVersionThreeState() {
@@ -94,7 +94,7 @@ function completeVersionThreeState() {
       ester: {
         ...complete.profiles.ester,
         placementSession: {
-          wordIds: placementWordIds("old-placement"),
+          wordIds: placementWordIds("old-placement", 50),
           index: 12,
           levelScores: [5, 4, 0, 0, 0, 0, 0, 0, 0, 0],
         },
@@ -119,6 +119,7 @@ function completeVersionFourState() {
           recommendedLevelId: 37,
           completedAt: NOW,
         },
+        priorPlacement: null,
         legacyPlacement: old.profiles.ester.placement,
         placementSession: null,
         unlockedThrough: 37,
@@ -140,9 +141,38 @@ function previousDifficultyVersionFourState() {
         },
         placementSession: {
           version: 2 as const,
-          wordIds: placementWordIds("previous-placement"),
+          wordIds: placementWordIds("previous-placement", 50),
           index: 7,
           bandScores: [7, 0, 0, 0, 0] as const,
+        },
+      },
+    },
+  };
+}
+
+function supersededEqualBandVersionFourState() {
+  const current = completeVersionFourState();
+  return {
+    ...current,
+    profiles: {
+      ester: {
+        ...current.profiles.ester,
+        placement: {
+          version: 4 as const,
+          totalScore: 61,
+          bandScores: [16, 14, 13, 12, 6] as const,
+          blockScores: [16, 16, 15, 14] as const,
+          recommendedBandId: 4 as const,
+          recommendedLevelId: 37,
+          completedAt: NOW,
+        },
+        priorPlacement: current.profiles.ester.placement,
+        placementSession: {
+          version: 4 as const,
+          wordIds: placementWordIds("equal-band-placement"),
+          index: 27,
+          bandScores: [6, 6, 5, 5, 5] as const,
+          blockScores: [20, 7, 0, 0] as const,
         },
       },
     },
@@ -163,6 +193,7 @@ test("version one state migrates without losing profiles or word progress", asyn
   assert.deepEqual(loaded.state.profiles.ester.diagnostics, legacy.profiles.ester.diagnostics);
   assert.deepEqual(loaded.state.profiles.ester.progress, legacy.profiles.ester.progress);
   assert.equal(loaded.state.profiles.ester.placement, null);
+  assert.equal(loaded.state.profiles.ester.priorPlacement, null);
   assert.equal(loaded.state.profiles.ester.legacyPlacement, null);
   assert.equal(loaded.state.profiles.ester.placementSession, null);
   assert.equal(loaded.state.profiles.ester.unlockedThrough, 1);
@@ -197,6 +228,7 @@ test("version two state migrates to version four and preserves its completed res
     versionTwo.profiles.ester.placement,
   );
   assert.equal(loaded.state.profiles.ester.placement, null);
+  assert.equal(loaded.state.profiles.ester.priorPlacement, null);
   assert.equal(loaded.state.profiles.ester.placementSession, null);
   assert.equal(
     loaded.state.profiles.ester.unlockedThrough,
@@ -223,6 +255,7 @@ test("version three migration clears its old draft but preserves profile progres
   assert.equal(loaded.state.version, 4);
   assert.equal(loaded.state.activeProfileId, "ester");
   assert.equal(loaded.state.profiles.ester.placement, null);
+  assert.equal(loaded.state.profiles.ester.priorPlacement, null);
   assert.deepEqual(
     loaded.state.profiles.ester.legacyPlacement,
     versionThree.profiles.ester.placement,
@@ -238,28 +271,36 @@ test("version three migration clears its old draft but preserves profile progres
 
 test("new course safely clears old placement version while retaining child progress and crowns", async () => {
   const { createStore } = await loadStorage();
-  const previous = previousDifficultyVersionFourState();
-  const loaded = createStore(
-    memoryStorage({ [DEFAULT_KEY]: JSON.stringify(previous) }),
-  ).load();
+  for (const previous of [
+    previousDifficultyVersionFourState(),
+    supersededEqualBandVersionFourState(),
+  ]) {
+    const loaded = createStore(
+      memoryStorage({ [DEFAULT_KEY]: JSON.stringify(previous) }),
+    ).load();
 
-  assert.equal(loaded.recovered, false);
-  assert.equal(loaded.shouldPersist, true);
-  assert.equal(loaded.state.version, 4);
-  assert.equal(loaded.state.profiles.ester.placement, null);
-  assert.equal(loaded.state.profiles.ester.placementSession, null);
-  assert.equal(
-    loaded.state.profiles.ester.unlockedThrough,
-    previous.profiles.ester.unlockedThrough,
-  );
-  assert.deepEqual(
-    loaded.state.profiles.ester.crowns,
-    previous.profiles.ester.crowns,
-  );
-  assert.deepEqual(
-    loaded.state.profiles.ester.progress,
-    previous.profiles.ester.progress,
-  );
+    assert.equal(loaded.recovered, false);
+    assert.equal(loaded.shouldPersist, true);
+    assert.equal(loaded.state.version, 4);
+    assert.equal(loaded.state.profiles.ester.placement, null);
+    assert.equal(loaded.state.profiles.ester.placementSession, null);
+    assert.equal(
+      loaded.state.profiles.ester.unlockedThrough,
+      previous.profiles.ester.unlockedThrough,
+    );
+    assert.deepEqual(
+      loaded.state.profiles.ester.priorPlacement,
+      previous.profiles.ester.priorPlacement,
+    );
+    assert.deepEqual(
+      loaded.state.profiles.ester.crowns,
+      previous.profiles.ester.crowns,
+    );
+    assert.deepEqual(
+      loaded.state.profiles.ester.progress,
+      previous.profiles.ester.progress,
+    );
+  }
 });
 
 test("old placement recommendations do not keep levels unlocked without crowns", async () => {
@@ -386,12 +427,19 @@ test("store round-trips complete versioned state", async () => {
   assert.throws(() => failingStore.clear(), (error) => error === removeError);
 });
 
-test("valid version four placement session round-trips as an isolated snapshot", async () => {
+test("valid version five placement session round-trips as an isolated snapshot", async () => {
   const { createStore } = await loadStorage();
   const base = completeVersionFourState();
   const wordIds = placementWordIds();
-  const bandScores: [number, number, number, number, number] = [10, 10, 3, 0, 0];
-  const placementSession = { version: 3 as const, wordIds, index: 27, bandScores };
+  const bandScores: [number, number, number, number, number] = [4, 4, 5, 7, 7];
+  const blockScores: [number, number, number, number] = [20, 7, 0, 0];
+  const placementSession = {
+    version: 5 as const,
+    wordIds,
+    index: 27,
+    bandScores,
+    blockScores,
+  };
   const state = {
     ...base,
     profiles: {
@@ -408,15 +456,17 @@ test("valid version four placement session round-trips as an isolated snapshot",
 
   assert.equal(firstLoad.recovered, false);
   assert.deepEqual(firstLoad.state.profiles.ester.placementSession, {
-    version: 3,
+    version: 5,
     wordIds: placementWordIds(),
     index: 27,
-    bandScores: [10, 10, 3, 0, 0],
+    bandScores: [4, 4, 5, 7, 7],
+    blockScores: [20, 7, 0, 0],
   });
 
-  placementSession.index = 49;
+  placementSession.index = 79;
   wordIds[0] = "mutated-word";
   bandScores[0] = 0;
+  blockScores[0] = 0;
 
   const secondLoad = store.load();
   assert.equal(secondLoad.recovered, false);
@@ -426,29 +476,85 @@ test("valid version four placement session round-trips as an isolated snapshot",
   );
 });
 
-test("invalid version four placement sessions are cleared profile by profile", async () => {
+test("eighty-question result round-trips with the previous fifty-question result kept separately", async () => {
+  const { createStore } = await loadStorage();
+  const base = completeVersionFourState();
+  const previousPlacement = base.profiles.ester.placement;
+  const currentPlacement = {
+    version: 5 as const,
+    totalScore: 61,
+    bandScores: [12, 10, 13, 15, 11] as const,
+    blockScores: [16, 16, 15, 14] as const,
+    recommendedBandId: 4 as const,
+    recommendedLevelId: 37,
+    completedAt: NOW,
+  };
+  const state = {
+    ...base,
+    profiles: {
+      ester: {
+        ...base.profiles.ester,
+        placement: currentPlacement,
+        priorPlacement: previousPlacement,
+        placementSession: null,
+      },
+    },
+  };
+
+  const loaded = createStore(
+    memoryStorage({ [DEFAULT_KEY]: JSON.stringify(state) }),
+  ).load();
+
+  assert.equal(loaded.recovered, false);
+  assert.deepEqual(loaded.state.profiles.ester.placement, currentPlacement);
+  assert.deepEqual(
+    loaded.state.profiles.ester.priorPlacement,
+    previousPlacement,
+  );
+  assert.notStrictEqual(
+    loaded.state.profiles.ester.placement,
+    currentPlacement,
+  );
+  assert.notStrictEqual(
+    loaded.state.profiles.ester.priorPlacement,
+    previousPlacement,
+  );
+});
+
+test("invalid version five placement sessions are cleared profile by profile", async () => {
   const { createStore } = await loadStorage();
   const base = completeVersionFourState();
   const wordIds = placementWordIds();
   const validSession = {
-    version: 3 as const,
+    version: 5 as const,
     wordIds,
     index: 12,
-    bandScores: [10, 2, 0, 0, 0],
+    bandScores: [2, 2, 2, 3, 3],
+    blockScores: [12, 0, 0, 0],
   };
   const duplicateWordIds = [...wordIds];
-  duplicateWordIds[49] = duplicateWordIds[0]!;
+  duplicateWordIds[79] = duplicateWordIds[0]!;
   const invalidSessions: ReadonlyArray<readonly [string, unknown]> = [
-    ["index at fifty", { ...validSession, index: 50 }],
-    ["forty-nine word ids", { ...validSession, wordIds: wordIds.slice(0, 49) }],
+    ["index at eighty", { ...validSession, index: 80 }],
+    ["seventy-nine word ids", { ...validSession, wordIds: wordIds.slice(0, 79) }],
     ["duplicate word ids", { ...validSession, wordIds: duplicateWordIds }],
     [
       "score above answered count",
-      { ...validSession, index: 6, bandScores: [7, 0, 0, 0, 0] },
+      {
+        ...validSession,
+        index: 6,
+        bandScores: [2, 1, 1, 1, 1],
+        blockScores: [6, 0, 0, 0],
+      },
     ],
     [
-      "score above ten",
-      { ...validSession, bandScores: [11, 2, 0, 0, 0] },
+      "score above first-band maximum",
+      {
+        ...validSession,
+        index: 79,
+        bandScores: [13, 0, 0, 0, 0],
+        blockScores: [13, 0, 0, 0],
+      },
     ],
     ["missing placement session", undefined],
   ];
@@ -457,10 +563,11 @@ test("invalid version four placement sessions are cleared profile by profile", a
     id: "sam",
     name: "Sam",
     placementSession: {
-      version: 3,
+      version: 5,
       wordIds: placementWordIds("other"),
       index: 4,
       bandScores: [0, 0, 0, 0, 0],
+      blockScores: [0, 0, 0, 0],
     },
   };
 

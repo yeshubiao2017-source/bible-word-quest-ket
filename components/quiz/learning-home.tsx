@@ -92,7 +92,7 @@ export function LearningHome({
             aria-label="学习功能概览"
           >
             <p className="rounded-2xl border-2 border-emerald-200 bg-white p-4 text-center font-bold text-emerald-900">
-              可选 50 题分层测评
+              可选 80 题分层测评
             </p>
             <p className="rounded-2xl border-2 border-sky-200 bg-white p-4 text-center font-bold text-sky-900">
               5 个大等级 · 49 关
@@ -132,7 +132,7 @@ export function LearningHome({
                 onClick={onStartPlacement}
               >
                 {profile.placementSession
-                  ? `继续测评 · 已完成 ${profile.placementSession.index} / 50 题`
+                  ? `继续测评 · 已完成 ${profile.placementSession.index} / 80 题`
                   : "参加可选分级测评"}
               </button>
             </div>
@@ -155,6 +155,11 @@ export function LearningHome({
           <p className="rounded-2xl bg-white p-4 text-center font-bold text-emerald-900">
             上次测评推荐第 {profile.placement.recommendedLevelId} 关
           </p>
+          {profile.placement.version === 5 && profile.priorPlacement ? (
+            <p className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 text-center text-sm font-semibold text-slate-700">
+              旧 50 题结果已作为历史记录保留，不与本次 80 题分数合并。
+            </p>
+          ) : null}
           <LevelPath
             levels={LEVELS}
             profile={profile}
@@ -172,7 +177,7 @@ export function LearningHome({
             aria-label="继续测评"
             onClick={onStartPlacement}
           >
-            继续测评 · 已完成 {profile.placementSession.index} / 50 题
+            继续测评 · 已完成 {profile.placementSession.index} / 80 题
           </button>
         ) : !reviewMode && profile.placement ? (
           <button

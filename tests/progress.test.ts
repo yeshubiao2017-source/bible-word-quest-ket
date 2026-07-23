@@ -67,6 +67,7 @@ test("profiles are separate, normalized, immutable, and limited to three", async
     createdAt: OFFSET_NOW,
     diagnostics: { meaning: null, phonics: null },
     placement: null,
+    priorPlacement: null,
     legacyPlacement: null,
     placementSession: null,
     unlockedThrough: 1,
@@ -559,11 +560,12 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
     NOW,
   );
   const previousPlacement = {
-    version: 3,
-    totalScore: 31,
-    bandScores: [10, 8, 7, 4, 2],
-    recommendedBandId: 3,
-    recommendedLevelId: 27,
+    version: 5,
+    totalScore: 61,
+    bandScores: [12, 10, 13, 15, 11],
+    blockScores: [16, 16, 15, 14],
+    recommendedBandId: 4,
+    recommendedLevelId: 37,
     completedAt: NOW,
   } as const;
   state = setPlacementSummary(state, "a", previousPlacement);
@@ -576,9 +578,16 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
     answeredAt: NOW,
   });
 
-  const wordIds = Array.from({ length: 50 }, (_, index) => `word-${index + 1}`);
-  const bandScores: [number, number, number, number, number] = [10, 4, 0, 0, 0];
-  const draft = { version: 3 as const, wordIds, index: 15, bandScores };
+  const wordIds = Array.from({ length: 80 }, (_, index) => `word-${index + 1}`);
+  const bandScores: [number, number, number, number, number] = [3, 2, 2, 1, 1];
+  const blockScores: [number, number, number, number] = [9, 0, 0, 0];
+  const draft = {
+    version: 5 as const,
+    wordIds,
+    index: 15,
+    bandScores,
+    blockScores,
+  };
   const beforeDraft = state;
   const otherProfileBeforeDraft = state.profiles.b;
 
@@ -594,25 +603,30 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
   assert.notStrictEqual(savedDraft, draft);
   assert.notStrictEqual(savedDraft?.wordIds, wordIds);
   assert.notStrictEqual(savedDraft?.bandScores, bandScores);
+  assert.notStrictEqual(savedDraft?.blockScores, blockScores);
   assert.equal(Object.isFrozen(savedDraft), true);
   assert.equal(Object.isFrozen(savedDraft?.wordIds), true);
   assert.equal(Object.isFrozen(savedDraft?.bandScores), true);
+  assert.equal(Object.isFrozen(savedDraft?.blockScores), true);
 
   wordIds[0] = "changed-word";
   bandScores[0] = 0;
-  draft.index = 49;
+  blockScores[0] = 0;
+  draft.index = 79;
   assert.equal(savedDraft?.wordIds[0], "word-1");
-  assert.equal(savedDraft?.bandScores[0], 10);
+  assert.equal(savedDraft?.bandScores[0], 3);
+  assert.equal(savedDraft?.blockScores[0], 9);
   assert.equal(savedDraft?.index, 15);
   assert.deepEqual(state.profiles.a.placement, previousPlacement);
   assert.deepEqual(state.profiles.a.crowns, [5]);
   assert.equal(state.profiles.a.progress["a2-boat"].meaning.mastery, 1);
 
   const secondDraft = {
-    version: 3 as const,
-    wordIds: Array.from({ length: 50 }, (_, index) => `second-${index + 1}`),
+    version: 5 as const,
+    wordIds: Array.from({ length: 80 }, (_, index) => `second-${index + 1}`),
     index: 4,
     bandScores: [1, 0, 0, 0, 0] as const,
+    blockScores: [1, 0, 0, 0] as const,
   };
   const firstProfileBeforeSecondDraft = state.profiles.a;
   state = setPlacementSession(state, "b", secondDraft);
@@ -624,11 +638,12 @@ test("placement drafts are copied, frozen, and isolated by profile", async () =>
 
   const beforeCompletedPlacement = state;
   const completedPlacement = {
-    version: 3,
+    version: 5,
     totalScore: 10,
-    bandScores: [5, 3, 2, 0, 0],
+    bandScores: [2, 2, 2, 2, 2],
+    blockScores: [10, 0, 0, 0],
     recommendedBandId: 1,
-    recommendedLevelId: 4,
+    recommendedLevelId: 1,
     completedAt: "2026-07-12T12:00:00.000Z",
   } as const;
   state = setPlacementSummary(state, "a", completedPlacement);
@@ -675,7 +690,7 @@ test("placement unlocks a starting level and crowns unlock the next level", asyn
   assert.equal(state.profiles.ester.unlockedThrough, 1);
   assert.deepEqual(state.profiles.ester.crowns, []);
 
-  const summary = {
+  const previousFiftyQuestionSummary = {
     version: 3,
     totalScore: 31,
     bandScores: [10, 8, 7, 4, 2],
@@ -683,8 +698,32 @@ test("placement unlocks a starting level and crowns unlock the next level", asyn
     recommendedLevelId: 27,
     completedAt: NOW,
   } as const;
+  state = {
+    ...state,
+    profiles: {
+      ...state.profiles,
+      ester: {
+        ...state.profiles.ester,
+        placement: previousFiftyQuestionSummary,
+      },
+    },
+  };
+
+  const summary = {
+    version: 5,
+    totalScore: 52,
+    bandScores: [12, 10, 12, 10, 8],
+    blockScores: [13, 13, 13, 13],
+    recommendedBandId: 3,
+    recommendedLevelId: 27,
+    completedAt: NOW,
+  } as const;
   state = setPlacementSummary(state, "ester", summary);
   assert.deepEqual(state.profiles.ester.placement, summary);
+  assert.deepEqual(
+    state.profiles.ester.priorPlacement,
+    previousFiftyQuestionSummary,
+  );
   assert.notStrictEqual(state.profiles.ester.placement, summary);
   assert.equal(state.profiles.ester.unlockedThrough, 27);
   assert.throws(
@@ -706,9 +745,10 @@ test("placement unlocks a starting level and crowns unlock the next level", asyn
   const lowerRetest = setPlacementSummary(duplicate, "ester", {
     ...summary,
     totalScore: 10,
-    bandScores: [5, 3, 2, 0, 0],
+    bandScores: [2, 2, 2, 2, 2],
+    blockScores: [10, 0, 0, 0],
     recommendedBandId: 1,
-    recommendedLevelId: 4,
+    recommendedLevelId: 1,
   });
   assert.equal(lowerRetest.profiles.ester.unlockedThrough, 28);
   assert.deepEqual(lowerRetest.profiles.ester.crowns, [27]);

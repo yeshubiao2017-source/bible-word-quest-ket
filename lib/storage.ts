@@ -1,5 +1,6 @@
 import { classifyDiagnostic } from "./learning/learning";
 import {
+  PLACEMENT_BAND_QUESTION_COUNTS,
   parsePlacementSession,
   recommendPlacement,
 } from "./learning/placement";
@@ -197,8 +198,24 @@ function hasValidLegacyPlacement(value: unknown): boolean {
   return true;
 }
 
-function hasValidPlacement(value: unknown): boolean {
-  if (value === null) return true;
+function previousPlacementRecommendation(
+  bandScores: readonly number[],
+): Readonly<{ recommendedBandId: number; recommendedLevelId: number }> {
+  for (let index = 0; index < bandScores.length; index += 1) {
+    const score = bandScores[index]!;
+    if (score < 8) {
+      const firstLevelId = index * 10 + 1;
+      return {
+        recommendedBandId: index + 1,
+        recommendedLevelId:
+          firstLevelId + (score >= 7 ? 6 : score >= 4 ? 3 : 0),
+      };
+    }
+  }
+  return { recommendedBandId: 5, recommendedLevelId: 41 };
+}
+
+function hasValidPreviousPlacement(value: unknown): boolean {
   if (
     !isRecord(value) ||
     !hasOwn(value, "version") ||
@@ -226,6 +243,52 @@ function hasValidPlacement(value: unknown): boolean {
   ) {
     return false;
   }
+  const recommendation = previousPlacementRecommendation(value.bandScores);
+  return (
+    recommendation.recommendedBandId === value.recommendedBandId &&
+    recommendation.recommendedLevelId === value.recommendedLevelId
+  );
+}
+
+function hasValidCurrentPlacement(value: unknown): boolean {
+  if (
+    !isRecord(value) ||
+    !hasOwn(value, "version") ||
+    value.version !== 5 ||
+    !hasOwn(value, "totalScore") ||
+    !hasOwn(value, "bandScores") ||
+    !hasOwn(value, "blockScores") ||
+    !hasOwn(value, "recommendedBandId") ||
+    !hasOwn(value, "recommendedLevelId") ||
+    !hasOwn(value, "completedAt") ||
+    !Array.isArray(value.bandScores) ||
+    value.bandScores.length !== 5 ||
+    !value.bandScores.every(
+      (score, bandIndex) =>
+        Number.isSafeInteger(score) &&
+        score >= 0 &&
+        score <= PLACEMENT_BAND_QUESTION_COUNTS[bandIndex]!,
+    ) ||
+    !Array.isArray(value.blockScores) ||
+    value.blockScores.length !== 4 ||
+    !value.blockScores.every(
+      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 20,
+    ) ||
+    !Number.isSafeInteger(value.totalScore) ||
+    value.totalScore !==
+      value.bandScores.reduce<number>((sum, score) => sum + Number(score), 0) ||
+    value.totalScore !==
+      value.blockScores.reduce<number>((sum, score) => sum + Number(score), 0) ||
+    !Number.isSafeInteger(value.recommendedBandId) ||
+    (value.recommendedBandId as number) < 1 ||
+    (value.recommendedBandId as number) > 5 ||
+    !Number.isSafeInteger(value.recommendedLevelId) ||
+    (value.recommendedLevelId as number) < 1 ||
+    (value.recommendedLevelId as number) > 49 ||
+    !isStrictIsoTimestamp(value.completedAt)
+  ) {
+    return false;
+  }
   try {
     const recommendation = recommendPlacement(value.bandScores);
     return (
@@ -235,6 +298,11 @@ function hasValidPlacement(value: unknown): boolean {
   } catch {
     return false;
   }
+}
+
+function hasValidPlacement(value: unknown): boolean {
+  if (value === null) return true;
+  return hasValidPreviousPlacement(value) || hasValidCurrentPlacement(value);
 }
 
 function hasValidCrowns(
@@ -377,6 +445,7 @@ function migrateOldPlacementState(state: UnknownRecord): StoreLoadResult {
         {
           ...profile,
           placement: null,
+          priorPlacement: null,
           legacyPlacement,
           placementSession: null,
           unlockedThrough,
@@ -404,6 +473,7 @@ function migrateLegacyState(state: UnknownRecord): LearningState {
         {
           ...profile,
           placement: null,
+          priorPlacement: null,
           legacyPlacement: null,
           placementSession: null,
           unlockedThrough: 1,
@@ -427,13 +497,23 @@ function loadVersionFourState(state: UnknownRecord): StoreLoadResult {
     Object.keys(storedProfiles).map((profileId) => {
       const profile = storedProfiles[profileId] as UnknownRecord;
       const stalePlacement = isRecord(profile.placement) &&
-        profile.placement.version === 2;
+        (profile.placement.version === 2 ||
+          profile.placement.version === 4);
       const stalePlacementSession = isRecord(profile.placementSession) &&
-        profile.placementSession.version === 2;
+        (profile.placementSession.version === 2 ||
+          profile.placementSession.version === 3 ||
+          profile.placementSession.version === 4);
       const placement = stalePlacement
         ? null
         : hasValidPlacement(profile.placement)
         ? profile.placement
+        : null;
+      const missingPriorPlacement = !hasOwn(profile, "priorPlacement");
+      const priorPlacement = missingPriorPlacement
+        ? null
+        : profile.priorPlacement === null ||
+          hasValidPreviousPlacement(profile.priorPlacement)
+        ? profile.priorPlacement
         : null;
       const legacyPlacement = profile.legacyPlacement === null ||
         hasValidLegacyPlacement(profile.legacyPlacement)
@@ -447,16 +527,24 @@ function loadVersionFourState(state: UnknownRecord): StoreLoadResult {
         : null;
       if (
         placement === profile.placement &&
+        priorPlacement === profile.priorPlacement &&
         legacyPlacement === profile.legacyPlacement &&
         placementSession === profile.placementSession
       ) {
         return [profileId, profile];
       }
       migrated = true;
-      if (!stalePlacement && !stalePlacementSession) recovered = true;
+      if (
+        !stalePlacement &&
+        !stalePlacementSession &&
+        !missingPriorPlacement
+      ) {
+        recovered = true;
+      }
       return [profileId, {
         ...profile,
         placement,
+        priorPlacement,
         legacyPlacement,
         placementSession,
       }];

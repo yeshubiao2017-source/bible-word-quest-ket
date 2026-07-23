@@ -3,6 +3,7 @@ import type { Track } from "../learning/progress";
 export const CLOUD_CACHE_KEY = "bible-vocabulary-cloud-cache-v1";
 export const CLOUD_CACHE_VERSION = 1 as const;
 export const MAX_PENDING_EVENTS = 500;
+export const MAX_EVENTS_PER_SYNC = 100;
 export const CLOUD_PROFILE_SYNCED_EVENT = "bible-word-quest:cloud-profile-synced";
 
 export type LearningEventMode = "placement" | "practice" | "challenge";

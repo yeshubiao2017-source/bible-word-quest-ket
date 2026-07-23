@@ -33,7 +33,7 @@ const avatarGroups = [
 
 function profileStatus(profile: ChildProfile): string {
   if (profile.placementSession) {
-    return `继续测评 · 已完成 ${profile.placementSession.index} / 50 题`;
+    return `继续测评 · 已完成 ${profile.placementSession.index} / 80 题`;
   }
   if (profile.placement) {
     return `进入关卡 · 推荐第 ${profile.placement.recommendedLevelId} 关`;
@@ -77,7 +77,7 @@ export function ProfileScreen({
         aria-label="学习功能概览"
       >
         <p className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-center font-bold text-emerald-900">
-          可选 50 题分层测评
+          可选 80 题分层测评
         </p>
         <p className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 text-center font-bold text-sky-900">
           5 个大等级 · 49 关

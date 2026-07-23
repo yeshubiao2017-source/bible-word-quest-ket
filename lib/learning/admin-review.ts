@@ -11,6 +11,7 @@ export const ADMIN_REVIEW_PROFILE: ChildProfile = Object.freeze({
   createdAt: "2026-07-20T00:00:00.000Z",
   diagnostics: Object.freeze({ meaning: null, phonics: null }),
   placement: null,
+  priorPlacement: null,
   legacyPlacement: null,
   placementSession: null,
   unlockedThrough: 49,

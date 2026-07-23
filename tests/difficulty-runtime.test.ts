@@ -66,7 +66,7 @@ test("runtime course follows every approved candidate card assignment", () => {
   }
 });
 
-test("new fixed placement set samples ten unique cards from each candidate band", () => {
+test("source selection retains ten placement anchors from each candidate band", () => {
   const expected = expectedRepresentativeQuestionIds();
   const actual = new Set(
     selection

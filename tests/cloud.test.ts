@@ -21,7 +21,11 @@ import {
   isLeaderboardPayload,
   leaderboardStatsFor,
 } from "../lib/cloud/leaderboard";
-import { fetchLeaderboard } from "../lib/cloud/client";
+import {
+  fetchLeaderboard,
+  syncCloudProfile,
+  syncCloudProfileBatches,
+} from "../lib/cloud/client";
 import {
   handleCloudRequest,
   type D1DatabaseLike,
@@ -35,6 +39,7 @@ const PROFILE = {
   createdAt: "2026-07-22T12:00:00.000Z",
   diagnostics: { meaning: null, phonics: null },
   placement: null,
+  priorPlacement: null,
   legacyPlacement: null,
   placementSession: null,
   unlockedThrough: 1,
@@ -115,6 +120,42 @@ test("export separates correct and wrong records and packs all four promised CSV
 test("local pending events join cloud export by event ID without duplicate rows", () => {
   const merged = mergeEvents([CORRECT_EVENT], [CORRECT_EVENT, WRONG_EVENT]);
   assert.deepEqual(merged.map((event) => event.id), [CORRECT_EVENT.id, WRONG_EVENT.id]);
+});
+
+test("cloud client splits accumulated answer events into requests of at most one hundred", async () => {
+  const recoveryCode = makeRecoveryCode(new Uint8Array(24).fill(9));
+  const events = Array.from({ length: 205 }, (_, index) => ({
+    ...CORRECT_EVENT,
+    id: `event-batch-${index + 1}`,
+    answeredAt: new Date(
+      Date.parse(CORRECT_EVENT.answeredAt) + index * 1000,
+    ).toISOString(),
+  }));
+  const batchSizes: number[] = [];
+  const fetcher = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body)) as {
+      events: readonly AnswerEvent[];
+    };
+    batchSizes.push(body.events.length);
+    return Response.json({
+      acceptedEventIds: body.events.map((event) => event.id),
+    });
+  }) as typeof fetch;
+
+  const accepted = await syncCloudProfileBatches(
+    fetcher,
+    PROFILE,
+    recoveryCode,
+    events,
+  );
+
+  assert.deepEqual(batchSizes, [100, 100, 5]);
+  assert.deepEqual(accepted, events.map((event) => event.id));
+  await assert.rejects(
+    () => syncCloudProfile(fetcher, PROFILE, recoveryCode, events),
+    /INVALID_CLOUD_SYNC/,
+  );
+  assert.deepEqual(batchSizes, [100, 100, 5]);
 });
 
 class FakeD1 implements D1DatabaseLike {
@@ -221,6 +262,22 @@ class FakeD1 implements D1DatabaseLike {
     return Promise.all(statements.map((statement) => statement.run()));
   }
 }
+
+test("cloud routes return 503 when the worker env or D1 binding is unavailable", async () => {
+  for (const env of [undefined, {}] as const) {
+    const result = await handleCloudRequest(
+      new Request("https://example.test/api/cloud/leaderboard"),
+      env,
+    );
+    assert.equal(result?.status, 503);
+    assert.deepEqual(await result?.json(), { error: "CLOUD_STORAGE_UNAVAILABLE" });
+  }
+
+  assert.equal(
+    await handleCloudRequest(new Request("https://example.test/"), undefined),
+    null,
+  );
+});
 
 test("protected cloud endpoints require the per-profile recovery code and deduplicate events", async () => {
   const database = new FakeD1();

@@ -20,7 +20,7 @@ test("five bands cover all forty-nine levels without gaps", () => {
   assert.ok(BANDS.every(({ levelIds }) => Object.isFrozen(levelIds)));
 });
 
-test("forty-nine runtime levels use unique card ids and fifty placement questions", () => {
+test("forty-nine runtime levels use unique card ids and retain fifty placement anchors", () => {
   assert.equal(LEVELS.length, 49);
   assert.deepEqual(validateLevels(LEVELS, WORDS), []);
   assert.deepEqual(

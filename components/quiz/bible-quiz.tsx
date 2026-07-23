@@ -22,7 +22,9 @@ import {
   resolveQuestionIds,
 } from "../../lib/learning/levels";
 import {
+  PLACEMENT_TOTAL_QUESTIONS,
   currentPlacementWordId,
+  isPlacementBreakIndex,
   type PlacementSession,
   type PlacementSummary,
 } from "../../lib/learning/placement";
@@ -56,7 +58,7 @@ import { createCloudCacheStore, type CloudStorageLike } from "../../lib/cloud/ca
 import {
   exportCloudProfile,
   recoverCloudProfile,
-  syncCloudProfile as syncCloudProfileRequest,
+  syncCloudProfileBatches as syncCloudProfileRequest,
 } from "../../lib/cloud/client";
 import {
   createAnswerCsv,
@@ -78,6 +80,7 @@ import {
 } from "../../lib/cloud/protocol";
 import { LearningHome } from "./learning-home";
 import { LearningQuestionCard } from "./learning-question-card";
+import { PlacementBreak } from "./placement-break";
 import { PlacementResult } from "./placement-result";
 import { ParentTools } from "./parent-tools";
 import { ProfileScreen } from "./profile-screen";
@@ -105,6 +108,13 @@ type RoundScreen = Readonly<{
   review: boolean;
 }>;
 
+type PlacementBreakScreen = Readonly<{
+  kind: "placement-break";
+  session: PlacementSession;
+  autoReadScope: string;
+  allowVolatile: boolean;
+}>;
+
 type RoundResult = Readonly<{
   kind: "round-result";
   levelId: number;
@@ -118,6 +128,7 @@ type RoundResult = Readonly<{
 type Screen =
   | Readonly<{ kind: "profiles" }>
   | PlacementScreen
+  | PlacementBreakScreen
   | Readonly<{ kind: "placement-result"; summary: PlacementSummary }>
   | Readonly<{ kind: "home" }>
   | Readonly<{ kind: "parent-tools" }>
@@ -171,6 +182,21 @@ function placementScreen(
     autoReadScope,
     allowVolatile,
   };
+}
+
+function placementProgressScreen(
+  session: PlacementSession,
+  autoReadScope: string,
+  allowVolatile: boolean,
+): PlacementScreen | PlacementBreakScreen {
+  return isPlacementBreakIndex(session.index)
+    ? {
+        kind: "placement-break",
+        session,
+        autoReadScope,
+        allowVolatile,
+      }
+    : placementScreen(session, autoReadScope, allowVolatile);
 }
 
 function roundScreen(
@@ -257,6 +283,7 @@ export function BibleQuiz() {
   const [correct, setCorrect] = useState<boolean | null>(null);
   const hydratedRef = useRef(false);
   const answeredRef = useRef(false);
+  const placementAnswerEventRef = useRef<AnswerEvent | null>(null);
   const stateRef = useRef<LearningState | null>(null);
   const storeRef = useRef<Store | null>(null);
   const cloudStoreRef = useRef<CloudStore | null>(null);
@@ -273,6 +300,7 @@ export function BibleQuiz() {
 
   function resetAnswer() {
     answeredRef.current = false;
+    placementAnswerEventRef.current = null;
     setSelectedAnswer("");
     setAnswered(false);
     setCorrect(null);
@@ -611,7 +639,7 @@ export function BibleQuiz() {
       if (prepared.state !== current) commit(prepared.state);
       resetAnswer();
       setScreen(
-        placementScreen(
+        placementProgressScreen(
           prepared.session,
           scope.value,
           !resuming || scope.persistent,
@@ -728,7 +756,7 @@ export function BibleQuiz() {
         return;
       }
     } else if (screen.kind === "placement") {
-      queueAnswerEvent(currentProfile, event);
+      placementAnswerEventRef.current = event;
     }
 
     setCorrect(isCorrect);
@@ -750,6 +778,7 @@ export function BibleQuiz() {
         return;
       }
       try {
+        const placementEvent = placementAnswerEventRef.current;
         const advanced = continuePlacement(
           current,
           currentProfile.id,
@@ -757,12 +786,12 @@ export function BibleQuiz() {
           correct,
           new Date().toISOString(),
         );
-        commit(advanced.state);
+        commit(advanced.state, placementEvent ?? undefined);
         resetAnswer();
         setScreen(
           advanced.done
             ? { kind: "placement-result", summary: advanced.summary }
-            : placementScreen(
+            : placementProgressScreen(
                 advanced.session,
                 screen.autoReadScope,
                 screen.allowVolatile,
@@ -964,7 +993,9 @@ export function BibleQuiz() {
         ? screen.session.index + 1
         : screen.round.index + 1;
     const totalQuestions =
-      screen.kind === "placement" ? 50 : screen.round.wordIds.length;
+      screen.kind === "placement"
+        ? PLACEMENT_TOTAL_QUESTIONS
+        : screen.round.wordIds.length;
     const stageLabel =
       screen.kind === "placement"
         ? "入门测评"
@@ -993,6 +1024,26 @@ export function BibleQuiz() {
         onContinue={handleContinue}
         onSpeak={handleSpeak}
         onBack={handleQuestionBack}
+      />
+    );
+  } else if (screen.kind === "placement-break") {
+    content = (
+      <PlacementBreak
+        completedQuestions={screen.session.index}
+        onContinue={() => {
+          resetAnswer();
+          setScreen(
+            placementScreen(
+              screen.session,
+              screen.autoReadScope,
+              screen.allowVolatile,
+            ),
+          );
+        }}
+        onBack={() => {
+          resetAnswer();
+          setScreen({ kind: "home" });
+        }}
       />
     );
   } else if (screen.kind === "placement-result") {

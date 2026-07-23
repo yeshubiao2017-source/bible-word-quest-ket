@@ -130,19 +130,20 @@ export function continuePlacement(
   }
 
   const summary: PlacementSummary = {
-    version: 3,
+    version: 5,
     totalScore: advanced.bandScores.reduce(
       (sum, score) => sum + score,
       0,
     ),
     bandScores: advanced.bandScores,
+    blockScores: advanced.blockScores,
     recommendedBandId: advanced.recommendedBandId,
     recommendedLevelId: advanced.recommendedLevelId,
     completedAt,
   };
   const next = setPlacementSummary(state, profileId, summary);
   const storedSummary = requireProfile(next, profileId).placement;
-  if (!storedSummary) {
+  if (!storedSummary || storedSummary.version !== 5) {
     throw new Error(`PLACEMENT_SUMMARY_MISSING:${profileId}`);
   }
   return { done: true, state: next, summary: storedSummary };

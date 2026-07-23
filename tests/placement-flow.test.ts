@@ -26,9 +26,10 @@ import {
 const CREATED_AT = "2026-07-12T12:00:00Z";
 const COMPLETED_AT = "2026-07-12T13:00:00Z";
 const SUMMARY: PlacementSummary = {
-  version: 3,
-  totalScore: 37,
-  bandScores: [10, 9, 8, 7, 3],
+  version: 5,
+  totalScore: 61,
+  bandScores: [12, 10, 13, 15, 11],
+  blockScores: [16, 16, 15, 14],
   recommendedBandId: 4,
   recommendedLevelId: 37,
   completedAt: "2026-07-11T13:00:00Z",
@@ -99,13 +100,14 @@ test("reconcile keeps compatible drafts and clears only incompatible drafts", ()
   state = setPlacementSummary(state, "outdated", SUMMARY);
   state = awardCrown(state, "outdated", 1);
   const outdatedDraft: PlacementSession = {
-    version: 3,
+    version: 5,
     wordIds: Array.from(
-      { length: 50 },
+      { length: 80 },
       (_, index) => `old-word-${index + 1}`,
     ),
     index: 2,
     bandScores: [1, 0, 0, 0, 0],
+    blockScores: [1, 0, 0, 0],
   };
   state = setPlacementSession(state, "outdated", outdatedDraft);
 
@@ -199,7 +201,7 @@ test("prepare creates, resumes, and restarts placement without erasing results",
   assert.equal(completed.profiles.ester?.placementSession?.index, 12);
 });
 
-test("continue persists each advance and atomically completes the placement", () => {
+test("continue persists each advance and atomically completes all eighty questions", () => {
   const fresh = addChild(createInitialState(), "ester");
   const prepared = preparePlacement(fresh, "ester", LEVELS, false);
   const beforeContinue = structuredClone(prepared.state);
@@ -221,10 +223,11 @@ test("continue persists each advance and atomically completes the placement", ()
 
   assert.deepEqual(prepared.state, beforeContinue);
   assert.equal(session.index, 3);
-  assert.deepEqual(session.bandScores, [2, 0, 0, 0, 0]);
+  assert.deepEqual(session.bandScores, [1, 1, 0, 0, 0]);
+  assert.deepEqual(session.blockScores, [2, 0, 0, 0]);
   assert.strictEqual(state.profiles.ester?.placementSession, session);
 
-  while (session.index < 49) {
+  while (session.index < 79) {
     const advanced = continuePlacement(
       state,
       "ester",
@@ -232,7 +235,7 @@ test("continue persists each advance and atomically completes the placement", ()
       false,
       COMPLETED_AT,
     );
-    if (advanced.done) assert.fail("placement completed before question 50");
+    if (advanced.done) assert.fail("placement completed before question 80");
     state = advanced.state;
     session = advanced.session;
   }
@@ -246,11 +249,9 @@ test("continue persists each advance and atomically completes the placement", ()
   );
   if (!completed.done) assert.fail("placement did not complete");
   assert.equal(completed.summary.totalScore, 2);
-  assert.deepEqual(
-    completed.summary.bandScores,
-    [2, 0, 0, 0, 0],
-  );
-  assert.equal(completed.summary.version, 3);
+  assert.deepEqual(completed.summary.bandScores, [1, 1, 0, 0, 0]);
+  assert.deepEqual(completed.summary.blockScores, [2, 0, 0, 0]);
+  assert.equal(completed.summary.version, 5);
   assert.equal(completed.summary.recommendedBandId, 1);
   assert.equal(completed.summary.recommendedLevelId, 1);
   assert.equal(completed.summary.completedAt, COMPLETED_AT);

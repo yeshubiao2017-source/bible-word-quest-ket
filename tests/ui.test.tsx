@@ -32,14 +32,21 @@ const loadUi = async () => {
 };
 
 const loadLevelUi = async () => {
-  const [contentLevels, levelRules, levelPath, placementResult] =
+  const [contentLevels, levelRules, levelPath, placementResult, placementBreak] =
     await Promise.all([
       import("../lib/content/levels"),
       import("../lib/learning/levels"),
       import("../components/quiz/level-path"),
       import("../components/quiz/placement-result"),
+      import("../components/quiz/placement-break"),
     ]);
-  return { ...contentLevels, ...levelRules, ...levelPath, ...placementResult };
+  return {
+    ...contentLevels,
+    ...levelRules,
+    ...levelPath,
+    ...placementResult,
+    ...placementBreak,
+  };
 };
 
 function elements(node: ReactNode): ReactElement<ElementProps>[] {
@@ -68,6 +75,7 @@ function profileFixture(
       phonics: { score: 3, supportLevel },
     },
     placement: null,
+    priorPlacement: null,
     legacyPlacement: null,
     placementSession: null,
     unlockedThrough: 1,
@@ -395,12 +403,13 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   assert.equal(contextSpoken, ordering.targetWord);
 });
 
-test("placement result and five-band level path expose recommendation and four level states", async () => {
+test("placement result exposes eighty-question mastery, confidence, and five-band scores", async () => {
   const { LEVELS, LevelPath, PlacementResult, levelStatusFor } = await loadLevelUi();
   const summary = {
-    version: 3,
-    totalScore: 42,
-    bandScores: [10, 10, 8, 7, 7],
+    version: 5,
+    totalScore: 61,
+    bandScores: [12, 10, 13, 15, 11],
+    blockScores: [16, 16, 15, 14],
     recommendedBandId: 4,
     recommendedLevelId: 37,
     completedAt: "2026-07-11T12:00:00Z",
@@ -412,10 +421,33 @@ test("placement result and five-band level path expose recommendation and four l
       onRetake={() => {}}
     />,
   );
-  assert.match(resultHtml, /42 \/ 50/);
+  assert.match(resultHtml, /61 \/ 80/);
+  assert.match(resultHtml, /76%/);
+  assert.match(resultHtml, /掌握到大等级 3/);
   assert.match(resultHtml, /推荐大等级 4/);
   assert.match(resultHtml, /从第 37 关开始/);
-  assert.equal((resultHtml.match(/\/ 10<\/span>/g) ?? []).length, 5);
+  assert.equal((resultHtml.match(/\/ 12<\/span>/g) ?? []).length, 2);
+  assert.equal((resultHtml.match(/\/ 16<\/span>/g) ?? []).length, 1);
+  assert.equal((resultHtml.match(/\/ 20<\/span>/g) ?? []).length, 6);
+  assert.match(resultHtml, /完成度 100% · 完整结果/);
+
+  const fatigueHtml = renderToStaticMarkup(
+    <PlacementResult
+      summary={{
+        version: 5,
+        totalScore: 60,
+        bandScores: [12, 10, 13, 14, 11],
+        blockScores: [20, 20, 10, 10],
+        recommendedBandId: 4,
+        recommendedLevelId: 34,
+        completedAt: "2026-07-11T12:00:00Z",
+      }}
+      onEnterRecommended={() => {}}
+      onRetake={() => {}}
+    />,
+  );
+  assert.match(fatigueHtml, /可能受疲劳影响/);
+  assert.match(fatigueHtml, /不是能力上限/);
 
   const base = profileFixture("mary", "Mary", "🌟");
   const masteredWordProgress = {
@@ -456,6 +488,41 @@ test("placement result and five-band level path expose recommendation and four l
   assert.equal(levelStatusFor(LEVELS[3], profile), "locked");
 });
 
+test("placement break marks each twenty-question boundary without giving an early level", async () => {
+  const { PlacementBreak } = await loadLevelUi();
+  let continued = 0;
+  let returned = 0;
+  const tree = PlacementBreak({
+    completedQuestions: 20,
+    onContinue() {
+      continued += 1;
+    },
+    onBack() {
+      returned += 1;
+    },
+  });
+  const html = renderToStaticMarkup(tree);
+  assert.match(html, /第 1 组完成/);
+  assert.match(html, /20 \/ 80/);
+  assert.match(html, /完成度 25%/);
+  assert.match(html, /阶段进度，不代表最终等级/);
+  assert.match(html, /建议休息 2–5 分钟/);
+  assert.doesNotMatch(html, /推荐第 \d+ 关/);
+
+  const continueButton = elements(tree).find(
+    (element) => element.props["aria-label"] === "开始第 2 组",
+  );
+  const backButton = elements(tree).find(
+    (element) => element.props["aria-label"] === "先回关卡地图",
+  );
+  assert.ok(continueButton);
+  assert.ok(backButton);
+  (continueButton.props.onClick as () => void)();
+  (backButton.props.onClick as () => void)();
+  assert.equal(continued, 1);
+  assert.equal(returned, 1);
+});
+
 test("profile and learning home expose controlled child and meaning-only levels", async () => {
   const { ProfileScreen, LearningHome } = await loadUi();
   const mary = profileFixture("mary", "Mary", "🌟");
@@ -481,7 +548,7 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(profileHtml, /\/avatars\/v16\/bible-lamb\.jpg/);
   assert.match(profileHtml, /\/avatars\/v16\/boy-cap\.jpg/);
   assert.match(profileHtml, /\/avatars\/v16\/bible-donkey\.jpg/);
-  assert.match(profileHtml, /可选 50 题分层测评/);
+  assert.match(profileHtml, /可选 80 题分层测评/);
   assert.match(profileHtml, /5 个大等级 · 49 关/);
   assert.match(profileHtml, /本机 \+ 云端双重备份/);
   assert.match(profileHtml, /class="sr-only">选择学习伙伴/);
@@ -550,7 +617,7 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(homeHtml, /匿名闯关排行榜/);
   assert.match(homeHtml, /完成第 10 关后/);
   assert.match(homeHtml, /不显示孩子的档案名/);
-  assert.match(homeHtml, /可选 50 题分层测评/);
+  assert.match(homeHtml, /可选 80 题分层测评/);
   assert.match(homeHtml, /5 个大等级 · 49 关/);
   assert.match(homeHtml, /本机 \+ 云端双重备份/);
   assert.match(homeHtml, /直接开始第 1 关/);
@@ -635,7 +702,8 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
   const draft = {
     ...startPlacement(LEVELS),
     index: 12,
-    bandScores: [10, 2, 0, 0, 0] as const,
+    bandScores: [2, 2, 1, 1, 1] as const,
+    blockScores: [7, 0, 0, 0] as const,
   } as const;
   assert.equal(
     isPlacementSessionCompatible(draft, buildPlacementWordIds(LEVELS)),
@@ -669,7 +737,7 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
   );
   assert.match(profilesHtml, /可直接进入第 1 关/);
   assert.match(profilesHtml, /进入关卡 · 推荐第 37 关/);
-  assert.match(profilesHtml, /继续测评 · 已完成 12 \/ 50 题/);
+  assert.match(profilesHtml, /继续测评 · 已完成 12 \/ 80 题/);
   assert.equal((profilesHtml.match(/进入关卡 · 推荐第 37 关/g) ?? []).length, 1);
 
   let startCount = 0;
@@ -692,7 +760,7 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
   } as const;
   const draftHomeTree = LearningHome({ profile: draftOnly, ...callbacks });
   const draftHomeHtml = renderToStaticMarkup(draftHomeTree);
-  assert.match(draftHomeHtml, /继续测评 · 已完成 12 \/ 50 题/);
+  assert.match(draftHomeHtml, /继续测评 · 已完成 12 \/ 80 题/);
   assert.match(draftHomeHtml, /直接开始第 1 关/);
   assert.equal((draftHomeHtml.match(/data-level-status="locked"/g) ?? []).length, 48);
   const draftButton = elements(draftHomeTree).find(
@@ -721,12 +789,33 @@ test("profile statuses and learning home distinguish fresh, draft, and completed
 
   const retakingHomeTree = LearningHome({ profile: retaking, ...callbacks });
   const retakingHomeHtml = renderToStaticMarkup(retakingHomeTree);
-  assert.match(retakingHomeHtml, /继续测评 · 已完成 12 \/ 50 题/);
+  assert.match(retakingHomeHtml, /继续测评 · 已完成 12 \/ 80 题/);
   assert.equal((retakingHomeHtml.match(/data-level-id=/g) ?? []).length, 49);
   assert.ok(
     (retakingHomeHtml.match(/data-level-status="locked"/g) ?? []).length < 49,
   );
   assert.doesNotMatch(retakingHomeHtml, /参加可选分级测评/);
+
+  const completedEighty = {
+    ...completed,
+    placement: {
+      version: 5,
+      totalScore: 61,
+      bandScores: [12, 10, 13, 15, 11],
+      blockScores: [16, 16, 15, 14],
+      recommendedBandId: 4,
+      recommendedLevelId: 37,
+      completedAt: "2026-07-12T13:00:00Z",
+    },
+    priorPlacement: summary,
+  } as const;
+  const completedEightyHtml = renderToStaticMarkup(
+    <LearningHome profile={completedEighty} {...callbacks} />,
+  );
+  assert.match(
+    completedEightyHtml,
+    /旧 50 题结果已作为历史记录保留，不与本次 80 题分数合并/,
+  );
 
   const legacyOnly = {
     ...fresh,

@@ -8,6 +8,7 @@ import {
   type LeaderboardEntry,
 } from "./leaderboard";
 import {
+  MAX_EVENTS_PER_SYNC,
   isAnswerEvent,
   isCanonicalString,
   isRecoveryCode,
@@ -57,8 +58,6 @@ type EventRow = Readonly<{
 
 const MAX_REQUEST_BYTES = 900_000;
 const MAX_SNAPSHOT_BYTES = 800_000;
-const MAX_EVENTS_PER_SYNC = 100;
-
 function response(body: unknown, status = 200): Response {
   return Response.json(body, {
     status,
@@ -319,20 +318,21 @@ async function leaderboard(db: D1DatabaseLike): Promise<Response> {
 
 export async function handleCloudRequest(
   request: Request,
-  env: CloudWorkerEnv,
+  env?: CloudWorkerEnv,
 ): Promise<Response | null> {
   const pathname = new URL(request.url).pathname;
   if (!pathname.startsWith("/api/cloud/")) return null;
-  if (!env.DB) return error("CLOUD_STORAGE_UNAVAILABLE", 503);
+  const db = env?.DB;
+  if (!db) return error("CLOUD_STORAGE_UNAVAILABLE", 503);
   try {
     if (pathname === "/api/cloud/leaderboard") {
       if (request.method !== "GET") return methodNotAllowed("GET");
-      return await leaderboard(env.DB);
+      return await leaderboard(db);
     }
     if (request.method !== "POST") return methodNotAllowed("POST");
-    if (pathname === "/api/cloud/sync") return await sync(request, env.DB);
-    if (pathname === "/api/cloud/recover") return await recover(request, env.DB);
-    if (pathname === "/api/cloud/export") return await exportRecords(request, env.DB);
+    if (pathname === "/api/cloud/sync") return await sync(request, db);
+    if (pathname === "/api/cloud/recover") return await recover(request, db);
+    if (pathname === "/api/cloud/export") return await exportRecords(request, db);
     return error("CLOUD_ROUTE_NOT_FOUND", 404);
   } catch (caught) {
     const message = caught instanceof Error ? caught.message : "CLOUD_REQUEST_FAILED";

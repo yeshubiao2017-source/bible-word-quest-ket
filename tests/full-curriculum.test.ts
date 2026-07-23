@@ -122,7 +122,7 @@ test("runtime seeds cover every selected question and card across all 49 levels"
   }
 });
 
-test("full selection keeps exactly ten placement questions in each band", () => {
+test("full selection keeps exactly ten placement anchors in each band", () => {
   const selection = loadFullSelection();
 
   for (let bandId = 1; bandId <= 5; bandId += 1) {

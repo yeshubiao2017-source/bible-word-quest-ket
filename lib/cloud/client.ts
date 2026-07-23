@@ -3,7 +3,12 @@ import {
   isLeaderboardPayload,
   type LeaderboardPayload,
 } from "./leaderboard";
-import { isAnswerEvent, isRecoveryCode, type AnswerEvent } from "./protocol";
+import {
+  MAX_EVENTS_PER_SYNC,
+  isAnswerEvent,
+  isRecoveryCode,
+  type AnswerEvent,
+} from "./protocol";
 
 export type CloudExportPayload = Readonly<{
   profile: ChildProfile;
@@ -44,7 +49,12 @@ export async function syncCloudProfile(
   recoveryCode: string,
   events: readonly AnswerEvent[],
 ): Promise<readonly string[]> {
-  if (!validProfile(profile) || !isRecoveryCode(recoveryCode) || !events.every(isAnswerEvent)) {
+  if (
+    !validProfile(profile) ||
+    !isRecoveryCode(recoveryCode) ||
+    events.length > MAX_EVENTS_PER_SYNC ||
+    !events.every(isAnswerEvent)
+  ) {
     throw new Error("INVALID_CLOUD_SYNC");
   }
   const response = await fetcher("/api/cloud/sync", {
@@ -57,6 +67,39 @@ export async function syncCloudProfile(
     throw new Error("CLOUD_RESPONSE_INVALID");
   }
   return body.acceptedEventIds;
+}
+
+export async function syncCloudProfileBatches(
+  fetcher: FetchLike,
+  profile: ChildProfile,
+  recoveryCode: string,
+  events: readonly AnswerEvent[],
+): Promise<readonly string[]> {
+  if (
+    !validProfile(profile) ||
+    !isRecoveryCode(recoveryCode) ||
+    !events.every(isAnswerEvent)
+  ) {
+    throw new Error("INVALID_CLOUD_SYNC");
+  }
+  const batches =
+    events.length === 0
+      ? [events]
+      : Array.from(
+          { length: Math.ceil(events.length / MAX_EVENTS_PER_SYNC) },
+          (_, index) =>
+            events.slice(
+              index * MAX_EVENTS_PER_SYNC,
+              (index + 1) * MAX_EVENTS_PER_SYNC,
+            ),
+        );
+  const acceptedEventIds: string[] = [];
+  for (const batch of batches) {
+    acceptedEventIds.push(
+      ...(await syncCloudProfile(fetcher, profile, recoveryCode, batch)),
+    );
+  }
+  return acceptedEventIds;
 }
 
 export async function recoverCloudProfile(

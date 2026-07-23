@@ -3,8 +3,12 @@ import type {
   LegacyPlacementSummary,
   PlacementSession,
   PlacementSummary,
+  PreviousPlacementSummary,
 } from "./placement";
-import { recommendPlacement } from "./placement";
+import {
+  PLACEMENT_BAND_QUESTION_COUNTS,
+  recommendPlacement,
+} from "./placement";
 
 export const TRACKS = Object.freeze([
   "meaning",
@@ -43,7 +47,8 @@ export type ChildProfile = Readonly<{
   avatar: string;
   createdAt: string;
   diagnostics: Diagnostics;
-  placement: PlacementSummary | null;
+  placement: PlacementSummary | PreviousPlacementSummary | null;
+  priorPlacement: PreviousPlacementSummary | null;
   legacyPlacement: LegacyPlacementSummary | null;
   placementSession: PlacementSession | null;
   unlockedThrough: number;
@@ -127,14 +132,15 @@ export function addProfile(
     id: normalizedId,
     name: normalizedName,
     avatar: normalizedAvatar,
-        createdAt: now,
-        diagnostics: { meaning: null, phonics: null },
-        placement: null,
-        legacyPlacement: null,
-        placementSession: null,
-        unlockedThrough: 1,
-        crowns: [],
-        progress: {},
+    createdAt: now,
+    diagnostics: { meaning: null, phonics: null },
+    placement: null,
+    priorPlacement: null,
+    legacyPlacement: null,
+    placementSession: null,
+    unlockedThrough: 1,
+    crowns: [],
+    progress: {},
   };
 
   return {
@@ -186,6 +192,7 @@ export function restoreCloudProfile(
         id: profileId,
         name,
         avatar,
+        priorPlacement: candidate.priorPlacement ?? null,
       },
     },
   };
@@ -353,17 +360,27 @@ export function recordAnswer(
 
 function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
   const bandScores = summary?.bandScores;
+  const blockScores = summary?.blockScores;
   if (
     typeof summary !== "object" ||
     summary === null ||
-    summary.version !== 3 ||
+    summary.version !== 5 ||
     !Array.isArray(bandScores) ||
     bandScores.length !== 5 ||
     !bandScores.every(
-      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 10,
+      (score, bandIndex) =>
+        Number.isSafeInteger(score) &&
+        score >= 0 &&
+        score <= PLACEMENT_BAND_QUESTION_COUNTS[bandIndex]!,
+    ) ||
+    !Array.isArray(blockScores) ||
+    blockScores.length !== 4 ||
+    !blockScores.every(
+      (score) => Number.isSafeInteger(score) && score >= 0 && score <= 20,
     ) ||
     !Number.isSafeInteger(summary.totalScore) ||
     summary.totalScore !== bandScores.reduce((sum, score) => sum + score, 0) ||
+    summary.totalScore !== blockScores.reduce((sum, score) => sum + score, 0) ||
     !Number.isSafeInteger(summary.recommendedBandId) ||
     summary.recommendedBandId < 1 ||
     summary.recommendedBandId > 5 ||
@@ -382,9 +399,10 @@ function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
     throw new Error("INVALID_PLACEMENT_SUMMARY");
   }
   return {
-    version: 3,
+    version: 5,
     totalScore: summary.totalScore,
     bandScores: [...bandScores] as [number, number, number, number, number],
+    blockScores: [...blockScores] as [number, number, number, number],
     recommendedBandId: summary.recommendedBandId,
     recommendedLevelId: summary.recommendedLevelId,
     completedAt: summary.completedAt,
@@ -393,10 +411,11 @@ function copyPlacementSummary(summary: PlacementSummary): PlacementSummary {
 
 function copyPlacementSession(session: PlacementSession): PlacementSession {
   return Object.freeze({
-    version: 3 as const,
+    version: 5 as const,
     wordIds: Object.freeze([...session.wordIds]),
     index: session.index,
     bandScores: Object.freeze([...session.bandScores]) as PlacementSession["bandScores"],
+    blockScores: Object.freeze([...session.blockScores]) as PlacementSession["blockScores"],
   });
 }
 
@@ -433,6 +452,10 @@ export function setPlacementSummary(
       [profileId]: {
         ...profile,
         placement: copied,
+        priorPlacement:
+          profile.placement?.version === 3
+            ? structuredClone(profile.placement)
+            : profile.priorPlacement,
         placementSession: null,
         unlockedThrough: Math.max(
           profile.unlockedThrough,
