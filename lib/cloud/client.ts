@@ -6,6 +6,7 @@ import {
 import {
   MAX_EVENTS_PER_SYNC,
   isAnswerEvent,
+  isCanonicalString,
   isRecoveryCode,
   type AnswerEvent,
 } from "./protocol";
@@ -140,6 +141,23 @@ export async function exportCloudProfile(
     throw new Error("CLOUD_RESPONSE_INVALID");
   }
   return { profile: body.profile as ChildProfile, events: body.events };
+}
+
+export async function deleteCloudProfile(
+  fetcher: FetchLike,
+  profileId: string,
+  recoveryCode: string,
+): Promise<void> {
+  if (!isCanonicalString(profileId, 160) || !isRecoveryCode(recoveryCode)) {
+    throw new Error("INVALID_CLOUD_DELETE");
+  }
+  const response = await fetcher("/api/cloud/delete", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ profileId, recoveryCode }),
+  });
+  const body = await parseResponse<{ deleted?: unknown }>(response);
+  if (body.deleted !== true) throw new Error("CLOUD_RESPONSE_INVALID");
 }
 
 export async function fetchLeaderboard(

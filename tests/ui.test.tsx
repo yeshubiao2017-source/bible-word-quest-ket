@@ -643,6 +643,58 @@ test("profile and learning home expose controlled child and meaning-only levels"
   assert.match(homeHtml, /min-h-12/);
 });
 
+test("parent tools requires the exact profile name before permanent deletion", async () => {
+  const { ParentTools } = await import("../components/quiz/parent-tools");
+  const mary = profileFixture("mary", "Mary", "bible-lamb");
+  const baseProps = {
+    profile: mary,
+    recoveryCode: "BWQ1-000000000000000000000000000000000000000000000000",
+    cloudStatus: "已保存到本机和云端",
+    error: "",
+    recoveryInput: "",
+    deleting: false,
+    onBack() {},
+    onCopyRecoveryCode() {},
+    onExport() {},
+    onRecoveryInputChange() {},
+    onRecover() {},
+    onDeleteConfirmationChange() {},
+    onDelete() {},
+  } as const;
+
+  const lockedHtml = renderToStaticMarkup(
+    <ParentTools {...baseProps} deleteConfirmation="mary" />,
+  );
+  assert.match(lockedHtml, /永久删除档案/);
+  assert.match(lockedHtml, /本机和云端/);
+  assert.match(lockedHtml, /无法恢复/);
+  assert.match(lockedHtml, /其他设备/);
+  assert.match(lockedHtml, /再次同步上传/);
+  assert.match(lockedHtml, /输入档案名 Mary/);
+  assert.match(
+    lockedHtml,
+    /aria-label="永久删除 Mary 的档案"[^>]*disabled/,
+  );
+
+  let deleted = 0;
+  const readyTree = ParentTools({
+    ...baseProps,
+    deleteConfirmation: "Mary",
+    onDelete() {
+      deleted += 1;
+    },
+  });
+  const deleteButton = elements(readyTree).find(
+    (element) =>
+      element.type === "button" &&
+      element.props["aria-label"] === "永久删除 Mary 的档案",
+  );
+  assert.ok(deleteButton);
+  assert.equal(deleteButton.props.disabled, false);
+  (deleteButton.props.onClick as () => void)();
+  assert.equal(deleted, 1);
+});
+
 test("public profile screen does not expose the administrator review entry", async () => {
   const { ProfileScreen, LearningHome } = await loadUi();
   const { ADMIN_REVIEW_PROFILE } = await import("../lib/learning/admin-review");

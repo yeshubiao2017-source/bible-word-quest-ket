@@ -39,6 +39,7 @@ import {
   awardCrown,
   createInitialState,
   recordAnswer,
+  removeProfile,
   restoreCloudProfile,
   selectProfile,
   type ChildProfile,
@@ -56,6 +57,7 @@ import { createStore, type StorageLike } from "../../lib/storage";
 import { DEFAULT_AVATAR_ID } from "../../lib/cloud/avatars";
 import { createCloudCacheStore, type CloudStorageLike } from "../../lib/cloud/cache";
 import {
+  deleteCloudProfile,
   exportCloudProfile,
   recoverCloudProfile,
   syncCloudProfileBatches as syncCloudProfileRequest,
@@ -74,6 +76,7 @@ import {
   createAnswerEvent,
   createInitialCloudCache,
   makeRecoveryCode,
+  removeCloudProfile,
   withCloudProfile,
   type AnswerEvent,
   type CloudCache,
@@ -276,6 +279,8 @@ export function BibleQuiz() {
   const [profileError, setProfileError] = useState("");
   const [actionError, setActionError] = useState("");
   const [recoveryInput, setRecoveryInput] = useState("");
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deletingProfile, setDeletingProfile] = useState(false);
   const [cloudStatus, setCloudStatus] = useState<Readonly<Record<string, string>>>({});
   const [notices, setNotices] = useState<readonly string[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState("");
@@ -289,6 +294,7 @@ export function BibleQuiz() {
   const cloudStoreRef = useRef<CloudStore | null>(null);
   const cloudCacheRef = useRef<CloudCache>(createInitialCloudCache());
   const cloudSyncQueueRef = useRef<Record<string, Promise<void>>>({});
+  const deletingProfileIdsRef = useRef<Set<string>>(new Set());
   const autoReaderRef = useRef<QuestionAutoReader | null>(null);
   const questionShortcutsRef = useRef<QuestionShortcuts | null>(null);
 
@@ -325,6 +331,7 @@ export function BibleQuiz() {
   }
 
   async function syncCloudProfileNow(profile: ChildProfile): Promise<void> {
+    if (deletingProfileIdsRef.current.has(profile.id)) return;
     let entry;
     try {
       entry = cloudEntryFor(profile.id);
@@ -355,6 +362,9 @@ export function BibleQuiz() {
   }
 
   function syncCloudProfile(profile: ChildProfile): Promise<void> {
+    if (deletingProfileIdsRef.current.has(profile.id)) {
+      return Promise.resolve();
+    }
     const previous = cloudSyncQueueRef.current[profile.id] ?? Promise.resolve();
     const queued = previous
       .catch(() => undefined)
@@ -847,6 +857,7 @@ export function BibleQuiz() {
   function openParentTools() {
     resetAnswer();
     setActionError("");
+    setDeleteConfirmation("");
     setScreen({ kind: "parent-tools" });
   }
 
@@ -937,6 +948,63 @@ export function BibleQuiz() {
     }
   }
 
+  async function handleDeleteProfile() {
+    const current = stateRef.current;
+    const currentProfile = current ? activeProfile(current) : null;
+    if (!current || !currentProfile) {
+      setActionError("请先选择一个学习档案。");
+      return;
+    }
+    if (deleteConfirmation !== currentProfile.name) {
+      setActionError(`请输入档案名 ${currentProfile.name} 后再删除。`);
+      return;
+    }
+
+    const profileId = currentProfile.id;
+    const profileName = currentProfile.name;
+    let deleted = false;
+    setDeletingProfile(true);
+    setActionError("");
+    deletingProfileIdsRef.current.add(profileId);
+    try {
+      const entry = cloudEntryFor(profileId);
+      await (cloudSyncQueueRef.current[profileId] ?? Promise.resolve()).catch(
+        () => undefined,
+      );
+      await deleteCloudProfile(
+        window.fetch.bind(window),
+        profileId,
+        entry.recoveryCode,
+      );
+
+      const latest = stateRef.current;
+      if (!latest || !Object.hasOwn(latest.profiles, profileId)) {
+        throw new Error(`PROFILE_NOT_FOUND:${profileId}`);
+      }
+      saveCloudCache(removeCloudProfile(cloudCacheRef.current, profileId));
+      delete cloudSyncQueueRef.current[profileId];
+      setCloudStatus((currentStatuses) => {
+        const next = { ...currentStatuses };
+        delete next[profileId];
+        return next;
+      });
+      commit(removeProfile(latest, profileId));
+      setDeleteConfirmation("");
+      addNotice(`${profileName} 的本机和云端档案已永久删除。`);
+      setScreen({ kind: "profiles" });
+      deleted = true;
+    } catch (error) {
+      setActionError(
+        error instanceof Error && error.message === "CLOUD_STORAGE_UNAVAILABLE"
+          ? "云端暂时不可用，尚未删除任何档案，请联网后重试。"
+          : friendlyError(error),
+      );
+    } finally {
+      if (!deleted) deletingProfileIdsRef.current.delete(profileId);
+      setDeletingProfile(false);
+    }
+  }
+
   let content;
   if (screen.kind === "profiles") {
     content = (
@@ -968,6 +1036,8 @@ export function BibleQuiz() {
         cloudStatus={profile ? (cloudStatus[profile.id] ?? "等待首次备份") : "可使用恢复码取回档案"}
         error={actionError}
         recoveryInput={recoveryInput}
+        deleteConfirmation={deleteConfirmation}
+        deleting={deletingProfile}
         onBack={() => {
           setActionError("");
           setScreen({ kind: "profiles" });
@@ -984,6 +1054,13 @@ export function BibleQuiz() {
         }}
         onRecover={() => {
           void handleRecoverProfile();
+        }}
+        onDeleteConfirmationChange={(value) => {
+          setDeleteConfirmation(value);
+          setActionError("");
+        }}
+        onDelete={() => {
+          void handleDeleteProfile();
         }}
       />
     );

@@ -8,6 +8,9 @@
     },
     "scripts": {
         "build": "vinext build",
+        "build:cloudflare": "BIBLE_WORD_QUEST_CLOUDFLARE_DIRECT=1 vinext build",
+        "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy --config dist/server/wrangler.json",
+        "migrate:cloudflare": "wrangler d1 migrations apply bible-word-quest-ket-db --remote --config wrangler.cloudflare.jsonc",
         "dev": "vinext dev",
         "lint": "eslint . --max-warnings=0",
         "start": "vinext start",

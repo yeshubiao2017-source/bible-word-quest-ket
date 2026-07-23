@@ -4,6 +4,8 @@ import { defineConfig } from "vite";
 import { sites } from "./config/sites-vite-plugin";
 
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
+const isDirectCloudflareBuild =
+  process.env.BIBLE_WORD_QUEST_CLOUDFLARE_DIRECT === "1";
 
 export default defineConfig(async () => ({
   server: isCodexSeatbeltSandbox
@@ -13,10 +15,15 @@ export default defineConfig(async () => ({
     vinext(),
     sites(),
     cloudflare({
+      configPath: isDirectCloudflareBuild
+        ? "./wrangler.cloudflare.jsonc"
+        : undefined,
       viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
       config: {
         main: "./worker/index.ts",
-        compatibility_flags: ["nodejs_compat"],
+        ...(isDirectCloudflareBuild
+          ? {}
+          : { compatibility_flags: ["nodejs_compat"] }),
       },
     }),
   ],

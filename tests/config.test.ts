@@ -25,6 +25,44 @@ test("Sites deployment build declares the protected D1 learning-record binding",
   assert.match(worker, /handleCloudRequest/);
 });
 
+test("direct Cloudflare deployment stays isolated from the Sites binding", async () => {
+  const [packageText, directConfigText, viteConfig] = await Promise.all([
+    readFile("package.json", "utf8"),
+    readFile("wrangler.cloudflare.jsonc", "utf8"),
+    readFile("vite.config.ts", "utf8"),
+  ]);
+  const packageJson = JSON.parse(packageText) as {
+    scripts?: Record<string, unknown>;
+  };
+  const directConfig = JSON.parse(directConfigText) as {
+    name?: unknown;
+    d1_databases?: readonly Record<string, unknown>[];
+  };
+
+  assert.equal(directConfig.name, "bible-word-quest-ket");
+  assert.deepEqual(directConfig.d1_databases?.map((binding) => binding.binding), [
+    "DB",
+  ]);
+  assert.equal(
+    directConfig.d1_databases?.[0]?.database_name,
+    "bible-word-quest-ket-db",
+  );
+  assert.match(viteConfig, /BIBLE_WORD_QUEST_CLOUDFLARE_DIRECT/);
+  assert.match(viteConfig, /wrangler\.cloudflare\.jsonc/);
+  assert.equal(
+    packageJson.scripts?.["build:cloudflare"],
+    "BIBLE_WORD_QUEST_CLOUDFLARE_DIRECT=1 vinext build",
+  );
+  assert.equal(
+    packageJson.scripts?.["deploy:cloudflare"],
+    "npm run build:cloudflare && wrangler deploy --config dist/server/wrangler.json",
+  );
+  assert.match(
+    String(packageJson.scripts?.["migrate:cloudflare"]),
+    /d1 migrations apply bible-word-quest-ket-db --remote/,
+  );
+});
+
 test("V17 D1 migration adds only anonymous leaderboard fields and its ranking index", async () => {
   const [migration, journalText, snapshotText] = await Promise.all([
     readFile("drizzle/0001_anonymous_leaderboard.sql", "utf8"),

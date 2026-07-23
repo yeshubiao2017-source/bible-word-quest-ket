@@ -13,6 +13,7 @@ import {
   confirmPendingEvents,
   createInitialCloudCache,
   makeRecoveryCode,
+  removeCloudProfile,
   withCloudProfile,
   type AnswerEvent,
 } from "../lib/cloud/protocol";
@@ -22,6 +23,7 @@ import {
   leaderboardStatsFor,
 } from "../lib/cloud/leaderboard";
 import {
+  deleteCloudProfile,
   fetchLeaderboard,
   syncCloudProfile,
   syncCloudProfileBatches,
@@ -75,7 +77,9 @@ const WRONG_EVENT: AnswerEvent = {
 
 test("per-profile cloud queue is idempotent and never mixes profile IDs", () => {
   const recoveryCode = makeRecoveryCode(new Uint8Array(24).fill(7));
+  const otherRecoveryCode = makeRecoveryCode(new Uint8Array(24).fill(8));
   let cache = withCloudProfile(createInitialCloudCache(), PROFILE.id, recoveryCode);
+  cache = withCloudProfile(cache, "profile-other", otherRecoveryCode);
   cache = appendPendingEvent(cache, CORRECT_EVENT);
   cache = appendPendingEvent(cache, CORRECT_EVENT);
   cache = appendPendingEvent(cache, WRONG_EVENT);
@@ -90,6 +94,18 @@ test("per-profile cloud queue is idempotent and never mixes profile IDs", () => 
   assert.deepEqual(
     confirmed.profiles[PROFILE.id]?.pendingEvents.map((event) => event.id),
     [WRONG_EVENT.id],
+  );
+
+  const removed = removeCloudProfile(confirmed, PROFILE.id);
+  assert.equal(Object.hasOwn(removed.profiles, PROFILE.id), false);
+  assert.strictEqual(
+    removed.profiles["profile-other"],
+    confirmed.profiles["profile-other"],
+  );
+  assert.equal(Object.hasOwn(confirmed.profiles, PROFILE.id), true);
+  assert.throws(
+    () => removeCloudProfile(confirmed, " "),
+    /INVALID_CLOUD_PROFILE/,
   );
 });
 
@@ -231,6 +247,13 @@ class FakeD1 implements D1DatabaseLike {
               received_at: receivedAt,
             });
           }
+        } else if (query.startsWith("DELETE FROM answer_events")) {
+          const profileId = String(values[0]);
+          for (const [id, event] of events) {
+            if (event.profile_id === profileId) events.delete(id);
+          }
+        } else if (query.startsWith("DELETE FROM cloud_profiles")) {
+          profiles.delete(String(values[0]));
         } else if (query.startsWith("SELECT id, profile_id")) {
           const profileId = String(values[0]);
           return {
@@ -265,12 +288,16 @@ class FakeD1 implements D1DatabaseLike {
 
 test("cloud routes return 503 when the worker env or D1 binding is unavailable", async () => {
   for (const env of [undefined, {}] as const) {
-    const result = await handleCloudRequest(
-      new Request("https://example.test/api/cloud/leaderboard"),
-      env,
-    );
-    assert.equal(result?.status, 503);
-    assert.deepEqual(await result?.json(), { error: "CLOUD_STORAGE_UNAVAILABLE" });
+    for (const pathname of ["/api/cloud/leaderboard", "/api/cloud/delete"]) {
+      const result = await handleCloudRequest(
+        new Request(`https://example.test${pathname}`),
+        env,
+      );
+      assert.equal(result?.status, 503);
+      assert.deepEqual(await result?.json(), {
+        error: "CLOUD_STORAGE_UNAVAILABLE",
+      });
+    }
   }
 
   assert.equal(
@@ -311,6 +338,48 @@ test("protected cloud endpoints require the per-profile recovery code and dedupl
   assert.equal(allowed?.status, 200);
   const payload = await allowed?.json() as { events: readonly AnswerEvent[] };
   assert.deepEqual(payload.events.map((event) => event.id).sort(), [CORRECT_EVENT.id, WRONG_EVENT.id]);
+});
+
+test("protected deletion removes the exact cloud profile and its events idempotently", async () => {
+  const database = new FakeD1();
+  const recoveryCode = makeRecoveryCode(new Uint8Array(24).fill(9));
+  const wrongRecoveryCode = makeRecoveryCode(new Uint8Array(24).fill(2));
+  const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(new URL(String(input), "https://example.test"), init);
+    const result = await handleCloudRequest(request, { DB: database });
+    return result ?? Response.json({ error: "NOT_FOUND" }, { status: 404 });
+  }) as typeof fetch;
+
+  const synced = await handleCloudRequest(
+    new Request("https://example.test/api/cloud/sync", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        profile: PROFILE,
+        recoveryCode,
+        events: [CORRECT_EVENT, WRONG_EVENT],
+      }),
+    }),
+    { DB: database },
+  );
+  assert.equal(synced?.status, 200);
+  assert.equal(database.profiles.size, 1);
+  assert.equal(database.events.size, 2);
+
+  await assert.rejects(
+    deleteCloudProfile(fetcher, PROFILE.id, wrongRecoveryCode),
+    /RECOVERY_CODE_REJECTED/,
+  );
+  assert.equal(database.profiles.size, 1);
+  assert.equal(database.events.size, 2);
+
+  await deleteCloudProfile(fetcher, PROFILE.id, recoveryCode);
+  assert.equal(database.profiles.size, 0);
+  assert.equal(database.events.size, 0);
+
+  await deleteCloudProfile(fetcher, PROFILE.id, recoveryCode);
+  assert.equal(database.profiles.size, 0);
+  assert.equal(database.events.size, 0);
 });
 
 test("leaderboard stats are server-derived from valid crowns and known mastered cards", async () => {

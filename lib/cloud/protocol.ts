@@ -143,6 +143,20 @@ export function confirmPendingEvents(
   };
 }
 
+export function removeCloudProfile(
+  cache: CloudCache,
+  profileId: string,
+): CloudCache {
+  if (!isCanonicalString(profileId, 160)) {
+    throw new Error("INVALID_CLOUD_PROFILE");
+  }
+  if (!Object.hasOwn(cache.profiles, profileId)) return cache;
+  const profiles = Object.fromEntries(
+    Object.entries(cache.profiles).filter(([id]) => id !== profileId),
+  ) as CloudCache["profiles"];
+  return { ...cache, profiles };
+}
+
 export function makeRecoveryCode(randomBytes: Uint8Array): string {
   if (randomBytes.byteLength < 24) throw new Error("RECOVERY_CODE_RANDOMNESS");
   const payload = Array.from(randomBytes)

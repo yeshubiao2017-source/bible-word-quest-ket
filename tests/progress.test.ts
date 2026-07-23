@@ -159,6 +159,50 @@ test("profiles are separate, normalized, immutable, and limited to three", async
   assert.deepEqual(selectedState.profiles.b.progress, {});
 });
 
+test("removing one profile preserves the others and selects a safe fallback", async () => {
+  const {
+    addProfile,
+    createInitialState,
+    removeProfile,
+    selectProfile,
+  } = await loadProgress();
+  let state = addProfile(
+    createInitialState(),
+    { id: "a", name: "Ester", avatar: "sun" },
+    NOW,
+  );
+  state = addProfile(
+    state,
+    { id: "b", name: "Du", avatar: "dove" },
+    NOW,
+  );
+  state = addProfile(
+    state,
+    { id: "c", name: "Ruth", avatar: "lamb" },
+    NOW,
+  );
+  state = selectProfile(state, "b");
+
+  const removedActive = removeProfile(state, "b");
+  assert.deepEqual(Object.keys(removedActive.profiles), ["a", "c"]);
+  assert.equal(removedActive.activeProfileId, "a");
+  assert.strictEqual(removedActive.profiles.a, state.profiles.a);
+  assert.strictEqual(removedActive.profiles.c, state.profiles.c);
+  assert.equal(Object.hasOwn(state.profiles, "b"), true);
+
+  const removedInactive = removeProfile(removedActive, "c");
+  assert.equal(removedInactive.activeProfileId, "a");
+  assert.deepEqual(Object.keys(removedInactive.profiles), ["a"]);
+
+  const removedLast = removeProfile(removedInactive, "a");
+  assert.deepEqual(removedLast.profiles, {});
+  assert.equal(removedLast.activeProfileId, null);
+  assert.throws(
+    () => removeProfile(removedLast, "missing"),
+    hasMessage("PROFILE_NOT_FOUND:missing"),
+  );
+});
+
 test("four mastery tracks stay independent with bounded UTC review spacing", async () => {
   const { TRACKS, addProfile, createInitialState, recordAnswer } =
     await loadProgress();

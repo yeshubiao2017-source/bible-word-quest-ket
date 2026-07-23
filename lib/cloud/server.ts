@@ -293,6 +293,28 @@ async function exportRecords(request: Request, db: D1DatabaseLike): Promise<Resp
   return response({ profile, events: (result.results ?? []).map(eventFromRow) });
 }
 
+async function deleteProfile(request: Request, db: D1DatabaseLike): Promise<Response> {
+  const payload = record(await requestBody(request));
+  const profileId = payload?.profileId;
+  const recoveryCode = payload?.recoveryCode;
+  if (!isCanonicalString(profileId, 160) || !isRecoveryCode(recoveryCode)) {
+    return error("INVALID_CLOUD_DELETE", 400);
+  }
+  const profileRow = await requireProfile(db, profileId, recoveryCode);
+  if (profileRow instanceof Response) {
+    return profileRow.status === 404 ? response({ deleted: true }) : profileRow;
+  }
+  await db.batch([
+    db
+      .prepare("DELETE FROM answer_events WHERE profile_id = ?")
+      .bind(profileId),
+    db
+      .prepare("DELETE FROM cloud_profiles WHERE id = ?")
+      .bind(profileId),
+  ]);
+  return response({ deleted: true });
+}
+
 async function leaderboard(db: D1DatabaseLike): Promise<Response> {
   const result = await db
     .prepare(
@@ -333,6 +355,7 @@ export async function handleCloudRequest(
     if (pathname === "/api/cloud/sync") return await sync(request, db);
     if (pathname === "/api/cloud/recover") return await recover(request, db);
     if (pathname === "/api/cloud/export") return await exportRecords(request, db);
+    if (pathname === "/api/cloud/delete") return await deleteProfile(request, db);
     return error("CLOUD_ROUTE_NOT_FOUND", 404);
   } catch (caught) {
     const message = caught instanceof Error ? caught.message : "CLOUD_REQUEST_FAILED";

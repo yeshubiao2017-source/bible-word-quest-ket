@@ -158,6 +158,24 @@ export function selectProfile(
   return { ...state, activeProfileId: profileId };
 }
 
+export function removeProfile(
+  state: LearningState,
+  profileId: string,
+): LearningState {
+  requireProfile(state, profileId);
+  const profiles = Object.fromEntries(
+    Object.entries(state.profiles).filter(([id]) => id !== profileId),
+  ) as Readonly<Record<string, ChildProfile>>;
+  return {
+    ...state,
+    activeProfileId:
+      state.activeProfileId === profileId
+        ? (Object.keys(profiles)[0] ?? null)
+        : state.activeProfileId,
+    profiles,
+  };
+}
+
 /** Restores a profile returned by the protected cloud backup endpoint. */
 export function restoreCloudProfile(
   state: LearningState,
