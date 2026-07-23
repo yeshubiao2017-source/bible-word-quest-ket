@@ -1,7 +1,7 @@
 # V18｜头像选择器去除可见文字
 
 日期：2026-07-23
-状态：等待公开发布确认
+状态：已完成并已公开发布
 真实源码 checkout：`/private/tmp/bible-ket-christian-context-pilot`
 
 ## 目标与边界
@@ -21,7 +21,7 @@
 
 - Task 1/3：调整头像选择器的可见文案与布局 — completed
 - Task 2/3：补充回归测试并完成本机/浏览器验证 — completed
-- Task 3/3：记录并发布独立 Sites Version 18 — pending
+- Task 3/3：记录并发布独立 Sites Version 18 — completed
 
 ## 已完成验证
 
@@ -29,3 +29,9 @@
 - `pixi run npm test`：121 / 121 通过；`pixi run npm run test:full-source`：13 / 13 通过；Python 来源测试：27 / 27 通过。
 - `lint`、`typecheck`、生产 `build`、难度运行时核对、全课程来源元数据审计与 `git diff --check` 均通过。
 - 本机生产浏览器：375 × 667 下 `scrollWidth = 367 ≤ innerWidth = 375`；12 张头像卡片的可见文本均为空，选择读书小羊后其 `aria-pressed = true`，浏览器控制台无 error/warn。
+
+## 发布结果
+
+- Sites Version 18 已从提交 `2aae44279cfd479b9fb720bd227c0674c1198cb8` 保存并公开部署成功。
+- 访问模式保持 `public`；Version 10–17 均继续保留，未覆盖、删除或改变访问设置。
+- 交接记录：`docs/handoffs/2026-07-23-sites-v18-avatar-picker-label-free-release.md`。
