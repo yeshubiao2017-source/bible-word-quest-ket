@@ -272,11 +272,13 @@
 - TypeScript：已删除 `typescript.ignoreBuildErrors`，新增 `typecheck: tsc --noEmit`；`next build` 输出确认执行 `Running TypeScript`。
 - 安全审计：Next.js 从 16.0.10 升级到 npm registry 当前稳定版 16.2.10；PostCSS 固定并覆盖为 8.5.17，消除原有 1 high 和 1 moderate 漏洞。
 
-## 当前任务
+## 2026-07-12｜当时的本地正式分支与后续验收项（历史记录）
 
-`feature/ket-bible-mvp` 的正式本地服务为 `http://localhost:3000/`；它已完成本轮 HTTP 与真实浏览器最小交互验收。候选 worktree 与 `http://localhost:3001/` 保留作开发对照，不作为正式交付地址。
+以下内容是 2026-07-12 的阶段记录，不代表当前源码、测评题量或公开部署终态。
 
-250词内容、官方词表映射和覆盖审计已实施，但仍不得表述为完整 Cambridge 官方词表覆盖。完整 50 题端到端浏览器长流程、测评完成后练习/挑战路径，以及 iPad 视口复验仍可作为下一轮的扩展验收，不应把它们写成已完成的浏览器事实。
+当时 `feature/ket-bible-mvp` 的正式本地服务为 `http://localhost:3000/`，并已完成该阶段的 HTTP 与真实浏览器最小交互验收；候选 worktree 与 `http://localhost:3001/` 仅作为开发对照，不是稳定交付地址。
+
+当时已实施 250 词内容、官方词表映射和覆盖审计，但仍不得表述为完整 Cambridge 官方词表覆盖。完整 50 题端到端浏览器长流程、测评完成后练习／挑战路径和 iPad 视口复验在该阶段仍属于后续验收项。
 
 ## 验证记录
 
