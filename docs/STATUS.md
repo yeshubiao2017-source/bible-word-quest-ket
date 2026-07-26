@@ -2,7 +2,7 @@
 
 更新时间：2026-07-26
 
-## 2026-07-26｜首轮挑战开放与就近“下一题”本地候选（未发布）
+## 2026-07-26｜首轮挑战开放与就近“下一题”Cloudflare Preview
 
 - 一关全部词第一次完成时，正确率达到 92% 即直接开放最终挑战；第 1 关的 25 题对应至少答对 23 题。
 - 如果第一次低于 23 / 25，以后不再要求某一整轮必须答对 23 题；改为本关至少 80% 的词达到既有完全掌握状态。第 1 关对应至少 20 / 25 个完全掌握词，达到后可从关卡地图或练习结果页进入最终挑战。
@@ -11,7 +11,8 @@
 - 词义题作答后，“下一题”只保留一处：`640px` 起显示在绿色正确选项右侧，手机宽度显示在该选项正下方；底部反馈栏只显示正确／错误结果。排序题作答后仍保留可访问的继续按钮，Enter／Space 快捷键逻辑未改变。
 - 四个中文选项文字已改为水平居中；左侧数字和右侧正确／错误状态图标使用等宽网格位置，未作答时也保留透明占位，因此文字不会因状态图标出现而左右跳动。
 - 自动验证通过：应用测试 129 / 129、lint、typecheck、Sites build 和 `git diff --check`。本地生产页面在 375×667 与 768×1024 下均无横向溢出；iPad 布局中正确选项与按钮同高并列，手机布局中按钮紧贴正确选项下方；页面控制台 0 error/warn。
-- 本候选仅在本机实现和验收，尚未提交、推送或发布。实施与验收定义见 `docs/plans/2026-07-26-first-pass-challenge-and-inline-next.md`。
+- 精确内容提交 `c8533931d00b28b8f4f541180a1a24796a5aecbc` 已推送到 GitHub `origin/codex/christian-context-pilot`，并用 `wrangler versions upload` 上传为不接管正式流量的 Cloudflare Worker Preview：<https://challenge-test-bible-word-quest-ket.yeshubiao2017.workers.dev>。正式 Workers 地址和 Sites Version 10–20 均未替换、覆盖或删除。
+- Preview 线上首页可正常加载；`GET /api/cloud/leaderboard` 返回 `200`；375×667 下无横向溢出，页面自身没有 console error/warn。实施与验收定义见 `docs/plans/2026-07-26-first-pass-challenge-and-inline-next.md`。
 
 ## 2026-07-23｜档案永久删除与独立 Cloudflare Workers 已公开发布
 
