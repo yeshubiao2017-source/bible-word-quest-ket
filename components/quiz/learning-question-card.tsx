@@ -232,7 +232,7 @@ export function LearningQuestionCard({
               </div>
             </>
           ) : (
-            <div className="grid gap-3" role="radiogroup" aria-label="选择答案">
+            <fieldset className="grid gap-3 border-0 p-0" aria-label="选择答案">
               {question.choices.map((choice, index) => {
                 const state = choiceState(
                   choice,
@@ -241,41 +241,80 @@ export function LearningQuestionCard({
                   answered,
                 );
                 return (
-                  <button
+                  <div
                     key={choice}
-                    type="button"
-                    className="quiz-option"
-                    data-answer={choice}
-                    data-state={state}
-                    disabled={answered}
-                    role="radio"
-                    aria-checked={selectedAnswer === choice}
-                    onClick={() => onAnswer(choice)}
+                    className={`quiz-option-row ${
+                      answered && state === "correct"
+                        ? "quiz-option-row--with-next"
+                        : ""
+                    }`}
+                    data-answer-row={choice}
                   >
-                    <span className="quiz-option__number" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    <span className="flex-1 text-left">{choice}</span>
-                    {state === "correct" ? (
-                      <span className="quiz-option__status" aria-label="正确答案">✓</span>
-                    ) : state === "wrong" ? (
-                      <span className="quiz-option__status" aria-label="所选答案错误">✕</span>
+                    <button
+                      type="button"
+                      className="quiz-option"
+                      data-answer={choice}
+                      data-state={state}
+                      disabled={answered}
+                      aria-pressed={selectedAnswer === choice}
+                      onClick={() => onAnswer(choice)}
+                    >
+                      <span className="quiz-option__number" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <span
+                        className="text-center"
+                        data-answer-label={choice}
+                      >
+                        {choice}
+                      </span>
+                      {state === "correct" ? (
+                        <span className="quiz-option__status" aria-label="正确答案">✓</span>
+                      ) : state === "wrong" ? (
+                        <span className="quiz-option__status" aria-label="所选答案错误">✕</span>
+                      ) : (
+                        <span
+                          className="quiz-option__status-spacer"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                    {answered && state === "correct" ? (
+                      <button
+                        type="button"
+                        className="quiz-next-button quiz-next-button--inline"
+                        aria-label="下一题"
+                        onClick={onContinue}
+                      >
+                        下一题 <span aria-hidden="true">→</span>
+                      </button>
                     ) : null}
-                  </button>
+                  </div>
                 );
               })}
-            </div>
+            </fieldset>
           )}
 
           {isOrdering ? (
-            <button
-              type="button"
-              className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white disabled:opacity-50`}
-              disabled={answered || !hasAnswer}
-              onClick={onCheck}
-            >
-              检查答案
-            </button>
+            answered ? (
+              <button
+                type="button"
+                className="quiz-next-button quiz-next-button--ordering w-full"
+                aria-label="下一题"
+                onClick={onContinue}
+              >
+                下一题 <span aria-hidden="true">→</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`${buttonClass} w-full border-emerald-700 bg-emerald-600 text-white disabled:opacity-50`}
+                disabled={!hasAnswer}
+                onClick={onCheck}
+              >
+                检查答案
+              </button>
+            )
           ) : null}
         </section>
       </div>
@@ -302,14 +341,6 @@ export function LearningQuestionCard({
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              className="quiz-next-button"
-              aria-label="下一题"
-              onClick={onContinue}
-            >
-              下一题 <span aria-hidden="true">→</span>
-            </button>
           </div>
         </section>
       ) : null}

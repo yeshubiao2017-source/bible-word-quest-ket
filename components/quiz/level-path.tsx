@@ -3,10 +3,7 @@
 import { useState, type ReactNode } from "react";
 import type { LevelDefinition } from "../../lib/content/levels";
 import { BANDS, bandForLevel } from "../../lib/learning/bands";
-import {
-  MASTERED_AT,
-  canOpenChallenge,
-} from "../../lib/learning/levels";
+import { canProfileOpenChallenge } from "../../lib/learning/levels";
 import type { ChildProfile } from "../../lib/learning/progress";
 
 export type LevelStatus = "locked" | "learning" | "challenge" | "crown";
@@ -25,16 +22,7 @@ export function levelStatusFor(
 ): LevelStatus {
   if (profile.crowns.includes(level.id)) return "crown";
   if (level.id > profile.unlockedThrough) return "locked";
-  const progress = level.wordIds.map((wordId) =>
-    Object.hasOwn(profile.progress, wordId)
-      ? profile.progress[wordId]?.meaning
-      : undefined,
-  );
-  const seen = progress.filter((word) => (word?.attempts ?? 0) > 0).length;
-  const mastered = progress.filter(
-    (word) => (word?.mastery ?? 0) >= MASTERED_AT,
-  ).length;
-  return canOpenChallenge({ seen, mastered, total: level.wordIds.length })
+  return canProfileOpenChallenge(level.wordIds, profile)
     ? "challenge"
     : "learning";
 }
