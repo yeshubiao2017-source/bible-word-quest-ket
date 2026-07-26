@@ -12,7 +12,10 @@
 - 四个中文选项文字已改为水平居中；左侧数字和右侧正确／错误状态图标使用等宽网格位置，未作答时也保留透明占位，因此文字不会因状态图标出现而左右跳动。
 - 自动验证通过：应用测试 129 / 129、lint、typecheck、Sites build 和 `git diff --check`。本地生产页面在 375×667 与 768×1024 下均无横向溢出；iPad 布局中正确选项与按钮同高并列，手机布局中按钮紧贴正确选项下方；页面控制台 0 error/warn。
 - 精确内容提交 `c8533931d00b28b8f4f541180a1a24796a5aecbc` 已推送到 GitHub `origin/codex/christian-context-pilot`，并用 `wrangler versions upload` 上传为不接管正式流量的 Cloudflare Worker Preview：<https://challenge-test-bible-word-quest-ket.yeshubiao2017.workers.dev>。正式 Workers 地址和 Sites Version 10–20 均未替换、覆盖或删除。
-- Preview 线上首页可正常加载；`GET /api/cloud/leaderboard` 返回 `200`；375×667 下无横向溢出，页面自身没有 console error/warn。实施与验收定义见 `docs/plans/2026-07-26-first-pass-challenge-and-inline-next.md`。
+- Preview Worker Version ID 为 `02dc069d-7ca0-458b-98d2-4879550c5235`。Preview 线上首页可正常加载；`GET /api/cloud/leaderboard` 返回 `200`；375×667 下无横向溢出，页面自身没有 console error/warn。
+- Preview 与正式 Workers 共用独立 Cloudflare D1 `bible-word-quest-ket-db`，并非隔离测试数据库；在 Preview 创建的测试档案属于真实云端记录。Preview 与正式地址是不同浏览器 origin，本机 `localStorage` 不会自动互通。
+- 当前跨设备能力只支持单向交接：旧设备先等待“已保存到本机和云端”并停止作答，新设备再使用恢复码读取完整快照。客户端启动时会自动上传本机快照，服务端不合并并发快照，因此暂不支持两台设备同时答题或安全地频繁来回切换。
+- 2026-07-26 收尾审计发现当前 checkout 的 `.git` 链接和 204 个 tracked 文件已从磁盘消失，但分支提交、Git worktree 登记和 `origin/codex/christian-context-pilot` 跟踪引用仍指向 `ca1df296b97e628cf44eb86f1ecffd9887df9f7b`。已从该精确提交恢复 Git 链接与全部缺失 tracked 文件；没有删除依赖、构建产物、历史 worktree 或临时文件。实施与验收定义见 `docs/plans/2026-07-26-first-pass-challenge-and-inline-next.md`。
 
 ## 2026-07-23｜档案永久删除与独立 Cloudflare Workers 已公开发布
 
