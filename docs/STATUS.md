@@ -2,6 +2,16 @@
 
 更新时间：2026-07-28
 
+## 2026-07-28｜依赖安全补丁完成本地验证（未发布）
+
+- 已按独立安全切片升级 `next`／`eslint-config-next` 至 `16.2.12`，React 三件套至 `19.2.8`，PostCSS 至 `8.5.23`，`@cloudflare/vite-plugin` 至 `1.47.0`，Wrangler 至 `4.114.0`，并在父依赖允许范围内更新 `fast-uri` 至 `3.1.4`。`package.json` 与 lockfile 审查未发现批准范围外的直接依赖变化、异常删除或 peer dependency 冲突。
+- 完整 `npm audit` 从迁移时的 17 个 high package nodes 降至 11 个，critical 为 0；`--omit=dev` 只剩 `next` 与其 optional `sharp@0.34.5` 形成的同一条 high 链，`--omit=dev --omit=optional` 为 0。ESLint／brace 工具链仍需等待兼容的非 major 修复；未运行 `npm audit fix --force`，也未接受 audit 建议的异常 Next 降级。
+- Cloudflare 工具链的 Miniflare 已使用嵌套 `sharp@0.35.2`；Next 的 optional 范围 `^0.34.5` 不接受 `0.35.x`，因此保留 `sharp@0.34.5`，没有进行越界 override。Sites bundle 中的 `react-server-dom-webpack` 为 `19.2.8`，且未打入 `sharp`、`fast-uri`、`.node` 或 `.wasm` 文件。
+- 机械质量门通过：应用测试 129 项（126 pass、3 个按设计 skip）、lint、typecheck、Sites build、Cloudflare build 和 `git diff --check`。构建只有既有的大 chunk／动态路由分类提示，以及沙箱阻止 Wrangler 把 debug log 写到工作区外的提示；两个构建均完整产出并以 0 退出。
+- 补充来源门中，Python 测试为 21 pass、6 个 official PDF fixture skip；`test:full-source` 的 2 项和 `test:selection-source` 的 1 项只因当前活跃仓库未提供私有文件 `data/derived/private/cambridge-a2-2025-entries.json` 而未通过，其余断言全部通过。未从旧备份复制或改写私有来源文件。
+- 本地生产构建在 375×667 与 768×1024 下均无横向溢出；真实完成档案创建，并进入 80 题测评第 1 题和第 1 关词义题，页面控制台 0 error/warn。本机预览未连接 D1，云端不可用提示按设计出现，学习流程保持可用。
+- 本轮没有修改业务代码、D1 schema、Cloudflare 流量、公开地址或历史 Sites Version，也没有保存、上传或部署任何新版本。实施与验收边界见 `docs/plans/2026-07-28-dependency-security-slice.md`。
+
 ## 2026-07-28｜核心仓库迁移到长期项目路径
 
 - 当前唯一活跃 Git 仓库已迁移为独立 checkout：`/Users/yebill/Desktop/AI 项目/Ester_English_study`。
@@ -249,9 +259,9 @@
 - 保留上游 MIT `LICENSE`。
 - 创建 `feature/ket-bible-mvp` 分支。
 - 使用 pixi 固定 Node.js 22 环境并完成 `npm ci`。
-- 升级到当前稳定版 Next.js 16.2.10，并保留 React 19.2.0。
+- 当前依赖安全基线为 Next.js 16.2.12 与 React 19.2.8。
 - 使用 Next.js 16 官方 flat config 接入 `core-web-vitals` 与 TypeScript ESLint 规则。
-- 将直接和传递 PostCSS 统一到 8.5.17，依赖审计为 0 个漏洞。
+- 将直接和传递 PostCSS 统一到 8.5.23；当前完整审计的剩余项另见顶部 2026-07-28 依赖安全记录。
 - 上游生产构建可以生成静态页面，并会真实执行 TypeScript 检查。
 - 使用 pixi 查询并固定兼容 Node.js 22 的 `tsx` 4.23.0，新增统一 TypeScript 测试入口。
 - 从已验证原型逐字段迁移 12 个 A2/KET 词、3 个 B1/PET 挑战词和一段故事听力；内容对象及嵌套数组/对象均已冻结。
@@ -295,9 +305,9 @@
 
 ## 已修复的上游问题
 
-- lint：已安装兼容的 ESLint 9.39.5，以及与 Next.js 同版的 `eslint-config-next` 16.2.10；`eslint . --max-warnings=0` 为 0 errors、0 warnings。ESLint 10.7.0 与当前配置内的 `eslint-plugin-react` 实测不兼容，因此使用 npm registry 中最新的 ESLint 9 稳定版。
+- lint：已安装兼容的 ESLint 9.39.5，以及与 Next.js 同版的 `eslint-config-next` 16.2.12；`eslint . --max-warnings=0` 为 0 errors、0 warnings。ESLint 10 与当前配置内的插件仍存在兼容边界，因此没有为消除 audit 工具链提示而进行 major 升级。
 - TypeScript：已删除 `typescript.ignoreBuildErrors`，新增 `typecheck: tsc --noEmit`；`next build` 输出确认执行 `Running TypeScript`。
-- 安全审计：Next.js 从 16.0.10 升级到 npm registry 当前稳定版 16.2.10；PostCSS 固定并覆盖为 8.5.17，消除原有 1 high 和 1 moderate 漏洞。
+- 安全审计：Next.js 当前为 16.2.12，PostCSS 固定并覆盖为 8.5.23；完整审计剩余 ESLint／brace 工具链和 Next optional `sharp` 链，生产必需依赖在排除 optional 后为 0 个 high／critical。
 
 ## 2026-07-12｜当时的本地正式分支与后续验收项（历史记录）
 
