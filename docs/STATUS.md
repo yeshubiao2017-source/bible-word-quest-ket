@@ -1,6 +1,18 @@
 # 当前状态
 
-更新时间：2026-07-26
+更新时间：2026-07-28
+
+## 2026-07-28｜核心仓库迁移到长期项目路径
+
+- 当前唯一活跃 Git 仓库已迁移为独立 checkout：`/Users/yebill/Desktop/AI 项目/Ester_English_study`。
+- 当前分支保持 `codex/christian-context-pilot`，迁移基线 HEAD 保持 `a25401b89c602520578b7e83b472a8f28b9e19df`；`origin` 继续指向 `git@github.com:yeshubiao2017-source/bible-word-quest-ket.git`，`upstream` 继续指向 `https://github.com/kiku-jw/bible-quiz-kids.git`。
+- 新仓库从旧 Git common repository 完整复制对象、11 个本地分支和 `sites-v8-stable` tag，再检出当前开发分支；迁移后是普通独立仓库，不再依赖旧 linked worktree 的绝对路径。
+- 迁移审计发现 `/private/tmp/bible-ket-christian-context-pilot` 再次缺少 52 个 tracked 文件，同时保留 1 个已批准的 `README.md` 修改。新仓库按精确 HEAD 恢复全部 300 个 tracked 文件，只保留并补充已批准的文档修改；没有把意外缺失误记为产品删除。
+- 迁移前的 linked worktree、旧 Git common repository 和项目入口仓库暂不删除、不清理，作为可恢复备份与路径指针保留；后续开发和发布只能从新路径进行。
+- 本次只迁移本地 Git 仓库和路径记录，没有修改代码、D1 schema、Cloudflare 流量、公开地址或任何历史 Sites Version。
+- Git 机械核验：新仓库 `git fsck --full` 通过；分支、tag、HEAD、remotes、300 个 tracked 文件和关键 Cloudflare／应用文件均已核对。
+- 新路径质量门通过：应用测试 129 项（126 pass、3 个按设计 skip）、lint、typecheck、production build 和 `git diff --check`。
+- `npm ci` 成功，但当前 registry 审计报告 17 个 high severity 依赖项，与 2026-07-23 的 0 vulnerabilities 历史基线不同。本次迁移未自动升级或强制修复依赖，需在独立依赖安全任务中评估锁文件变化和回归风险。
 
 ## 2026-07-26｜首轮挑战开放与就近“下一题”Cloudflare Preview
 

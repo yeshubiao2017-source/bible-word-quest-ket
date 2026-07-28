@@ -4,6 +4,13 @@
 
 项目基于开源项目 [kiku-jw/bible-quiz-kids](https://github.com/kiku-jw/bible-quiz-kids) 改造，保留其 MIT `LICENSE` 和来源说明。
 
+## 本地源码位置
+
+- 当前唯一活跃 Git 仓库：`/Users/yebill/Desktop/AI 项目/Ester_English_study`
+- 当前开发分支：`codex/christian-context-pilot`
+- 迁移前的 `/private/tmp/bible-ket-christian-context-pilot` linked worktree 和 `/Users/yebill/Desktop/AI_data_analysis/english games ester/bible-ket-kids` 主仓库暂时只作为可恢复备份保留，不再作为编辑或发布入口。
+- `/Users/yebill/Documents/ester 学习英语 bible web` 只保留项目入口说明，不是可编辑源码。
+
 ## 当前功能
 
 - 最多 3 个儿童档案；每个孩子的测评、进度、皇冠、答题记录和导出均相互独立。
@@ -64,6 +71,12 @@ pixi run npm run deploy:cloudflare
 当前可供其他孩子直接访问的 Cloudflare Workers 地址：
 
 <https://bible-word-quest-ket.yeshubiao2017.workers.dev>
+
+### 海外版部署决策（2026-07-26）
+
+- 海外版继续以 Cloudflare Workers + 独立 D1 作为正式运行环境。
+- 保留当前稳定版本和全部历史 Sites Version，不覆盖、不删除。
+- 当前不迁移到中国大陆托管环境，也不办理中国大陆 ICP 备案；中国大陆网络不能保证直接访问，部分网络或设备可能需要代理。
 
 当前挑战规则与答题按钮布局的公开测试 Preview：
 
