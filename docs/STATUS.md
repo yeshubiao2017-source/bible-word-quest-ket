@@ -2,7 +2,15 @@
 
 更新时间：2026-07-28
 
-## 2026-07-28｜依赖安全补丁完成本地验证（未发布）
+## 2026-07-28｜挑战规则、就近“下一题”与依赖补丁已发布为 Sites Version 21
+
+- 已从精确源码提交 `c1d06825655ba4923f97b2d8681c01309bb522a0` 保存并公开部署 Sites Version 21：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。站点保持 `public`；Version 1–20 全部保留，没有覆盖或删除历史版本。
+- Version 21 把此前只在 Cloudflare Preview 验证的首轮挑战开放规则和就近“下一题”布局纳入 Sites：`640px` 起按钮位于绿色正确选项右侧，手机宽度位于该选项下方；四个中文选项文字继续保持真正居中。
+- 同一版本包含已验证的依赖安全补丁：Next.js／`eslint-config-next` `16.2.12`、React 三件套 `19.2.8`、PostCSS `8.5.23`、`@cloudflare/vite-plugin` `1.47.0`、Wrangler `4.114.0` 和 `fast-uri` `3.1.4`。
+- 发布构建完整成功；线上主地址返回 HTTP 200，加载的哈希资源包含 `quiz-option-row--with-next` 与 `quiz-next-button--inline`。真实浏览器在 375×667 和 768×1024 下均无横向溢出，页面控制台没有应用 error。
+- 本次只更新 Sites，没有重新部署独立 Cloudflare Workers、切换其正式流量或修改任何 D1 schema。正式 Workers、挑战 Preview 与 Sites 仍是三条独立运行线；完整边界见 `docs/handoffs/2026-07-28-sites-v21-challenge-inline-next-dependency-release.md`。
+
+## 2026-07-28｜依赖安全补丁完成验证（随后随 Sites V21 发布）
 
 - 已按独立安全切片升级 `next`／`eslint-config-next` 至 `16.2.12`，React 三件套至 `19.2.8`，PostCSS 至 `8.5.23`，`@cloudflare/vite-plugin` 至 `1.47.0`，Wrangler 至 `4.114.0`，并在父依赖允许范围内更新 `fast-uri` 至 `3.1.4`。`package.json` 与 lockfile 审查未发现批准范围外的直接依赖变化、异常删除或 peer dependency 冲突。
 - 完整 `npm audit` 从迁移时的 17 个 high package nodes 降至 11 个，critical 为 0；`--omit=dev` 只剩 `next` 与其 optional `sharp@0.34.5` 形成的同一条 high 链，`--omit=dev --omit=optional` 为 0。ESLint／brace 工具链仍需等待兼容的非 major 修复；未运行 `npm audit fix --force`，也未接受 audit 建议的异常 Next 降级。
@@ -10,7 +18,7 @@
 - 机械质量门通过：应用测试 129 项（126 pass、3 个按设计 skip）、lint、typecheck、Sites build、Cloudflare build 和 `git diff --check`。构建只有既有的大 chunk／动态路由分类提示，以及沙箱阻止 Wrangler 把 debug log 写到工作区外的提示；两个构建均完整产出并以 0 退出。
 - 补充来源门中，Python 测试为 21 pass、6 个 official PDF fixture skip；`test:full-source` 的 2 项和 `test:selection-source` 的 1 项只因当前活跃仓库未提供私有文件 `data/derived/private/cambridge-a2-2025-entries.json` 而未通过，其余断言全部通过。未从旧备份复制或改写私有来源文件。
 - 本地生产构建在 375×667 与 768×1024 下均无横向溢出；真实完成档案创建，并进入 80 题测评第 1 题和第 1 关词义题，页面控制台 0 error/warn。本机预览未连接 D1，云端不可用提示按设计出现，学习流程保持可用。
-- 本轮没有修改业务代码、D1 schema、Cloudflare 流量、公开地址或历史 Sites Version，也没有保存、上传或部署任何新版本。实施与验收边界见 `docs/plans/2026-07-28-dependency-security-slice.md`。
+- 该安全切片完成时没有修改业务代码、D1 schema、Cloudflare 流量、公开地址或历史 Sites Version，也没有保存、上传或部署新版本。随后在用户单独确认发布后，精确提交 `c1d0682` 被保存并公开部署为 Sites Version 21；独立 Cloudflare Workers 和 D1 仍未改变。实施与原始验收边界见 `docs/plans/2026-07-28-dependency-security-slice.md`。
 
 ## 2026-07-28｜核心仓库迁移到长期项目路径
 

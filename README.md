@@ -13,6 +13,8 @@
 
 ## 当前功能
 
+以下清单以当前源码和公开 Sites Version 21 为准。独立 Cloudflare Workers 正式线没有随 V21 更新，三条公开运行线的差异见“当前公开运行线”。
+
 - 最多 3 个儿童档案；每个孩子的测评、进度、皇冠、答题记录和导出均相互独立。
 - 学习进度先即时保存在当前设备，同时备份到当前访问环境对应的 D1 云端；离线时不阻断答题，待联网后自动同步。
 - 每个档案有随机生成的家长恢复码。手机转到 iPad 等单向换设备时，先在旧设备等待“已保存到本机和云端”并停止作答，再在新设备输入恢复码；昵称不能用于读取云端记录。
@@ -68,7 +70,15 @@ pixi run npm run deploy:cloudflare
 
 直接 Cloudflare 地址与 Sites 地址是两个不同浏览器 origin，本机 `localStorage` 不会自动互通；两个托管环境的 D1 也保持独立。
 
-当前可供其他孩子直接访问的 Cloudflare Workers 地址：
+### 当前公开运行线（2026-07-28）
+
+| 运行线 | 当前内容基线 | 地址与用途 |
+|---|---|---|
+| Sites 公开网站 | Version 21，提交 `c1d0682` | <https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>；包含首轮挑战规则、就近“下一题”和依赖安全补丁 |
+| Cloudflare Workers 正式线 | 2026-07-23 的 Version 20 内容提交 `225a838`；本次未重新部署 | <https://bible-word-quest-ket.yeshubiao2017.workers.dev>；海外版正式运行环境，使用独立 D1 |
+| 挑战规则 Preview | 提交 `c853393`；不接管正式流量 | <https://challenge-test-bible-word-quest-ket.yeshubiao2017.workers.dev>；与正式 Workers 共用独立 D1，但浏览器 `localStorage` 不互通 |
+
+当前可供其他孩子直接访问的正式 Cloudflare Workers 地址：
 
 <https://bible-word-quest-ket.yeshubiao2017.workers.dev>
 
@@ -123,6 +133,10 @@ pixi run npm run test:cloud
 - 第一段故事听力取材于 Mark 4:35–41，采用简化英文。
 - 上游代码和保留资源继续受根目录 MIT `LICENSE` 约束。
 - 详细迁移决策见 `docs/plans/2026-07-11-ket-bible-migration.md`。
+
+## 产品路线参考
+
+- 海外 Bible Word Quest 定位与国内 KET/PET 独立实验线的调研快照见 `docs/references/2026-07-28-bible-word-quest-market-positioning-summary.md`。该文档用于产品决策，不代表已实施、已迁移或已改变当前稳定课程。
 
 ## 项目结构
 
