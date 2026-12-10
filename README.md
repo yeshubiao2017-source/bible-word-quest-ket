@@ -6,10 +6,10 @@
 
 ## 本地源码位置
 
-- 当前唯一活跃 Git 仓库：`/Users/yebill/Desktop/AI 项目/Ester_English_study`
+- 当前唯一活跃 Git 仓库：本机的独立 checkout（与本 GitHub 仓库同步）
 - 当前开发分支：`codex/christian-context-pilot`
-- 迁移前的 `/private/tmp/bible-ket-christian-context-pilot` linked worktree 和 `/Users/yebill/Desktop/AI_data_analysis/english games ester/bible-ket-kids` 主仓库暂时只作为可恢复备份保留，不再作为编辑或发布入口。
-- `/Users/yebill/Documents/ester 学习英语 bible web` 只保留项目入口说明，不是可编辑源码。
+- 迁移前的 `/private/tmp/bible-ket-christian-context-pilot` linked worktree 和本机旧的 `bible-ket-kids` 主仓库暂时只作为可恢复备份保留，不再作为编辑或发布入口。
+- 本机 Documents 下的项目入口目录只保留项目入口说明，不是可编辑源码。
 
 ## 当前功能
 

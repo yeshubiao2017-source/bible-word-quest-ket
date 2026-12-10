@@ -13,7 +13,7 @@
 - 替换部分：原约西亚/耶利米题库、乌克兰语/俄语主流程、固定图片路径和单一测验状态
 - 新增部分：KET/PET 词库、中文词义、英式朗读、儿童档案、双轨测评、独立掌握度和本地复习进度
 
-现有原型 `/Users/yebill/Desktop/AI_data_analysis/english games ester/bible-vocabulary-mvp` 保留，作为已经过单元测试的内容、测评、档案、存储和朗读规则参考。
+现有原型（本机 `bible-vocabulary-mvp` 目录）保留，作为已经过单元测试的内容、测评、档案、存储和朗读规则参考。
 
 ## 2. GitHub 调研记录
 

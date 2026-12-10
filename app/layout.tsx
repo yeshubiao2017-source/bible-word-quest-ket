@@ -14,11 +14,11 @@ export const metadata: Metadata = {
     openGraph: {
         title: "Bible Word Quest｜A2 Key 圣经单词闯关",
         description: "儿童英语单词学习：圣经情境、分层闯关与家长学习记录。",
-        images: [{ url: "/og.png", width: 1536, height: 1024, alt: "Bible Word Quest 儿童学习伙伴插画" }],
+        images: [{ url: "/og.jpg", width: 1200, height: 800, alt: "Bible Word Quest 儿童学习伙伴插画" }],
     },
     twitter: {
         card: "summary_large_image",
-        images: ["/og.png"],
+        images: ["/og.jpg"],
     },
 };
 

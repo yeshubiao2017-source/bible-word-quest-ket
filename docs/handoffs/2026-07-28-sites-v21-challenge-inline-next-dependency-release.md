@@ -5,7 +5,7 @@
 
 ## 1. 现役源码与发布身份
 
-- 唯一活跃源码仓库：`/Users/yebill/Desktop/AI 项目/Ester_English_study`
+- 唯一活跃源码仓库：本机的独立 checkout
 - 分支：`codex/christian-context-pilot`
 - 精确提交：`c1d06825655ba4923f97b2d8681c01309bb522a0`
 - GitHub 跟踪分支：`origin/codex/christian-context-pilot`，发布时与本地 HEAD 对齐
