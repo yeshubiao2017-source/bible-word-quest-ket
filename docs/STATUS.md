@@ -22,7 +22,7 @@
 
 ## 2026-07-28｜核心仓库迁移到长期项目路径
 
-- 当前唯一活跃 Git 仓库已迁移为独立 checkout：`/Users/yebill/Desktop/AI 项目/Ester_English_study`。
+- 当前唯一活跃 Git 仓库已迁移为本机的独立 checkout。
 - 当前分支保持 `codex/christian-context-pilot`，迁移基线 HEAD 保持 `a25401b89c602520578b7e83b472a8f28b9e19df`；`origin` 继续指向 `git@github.com:yeshubiao2017-source/bible-word-quest-ket.git`，`upstream` 继续指向 `https://github.com/kiku-jw/bible-quiz-kids.git`。
 - 新仓库从旧 Git common repository 完整复制对象、11 个本地分支和 `sites-v8-stable` tag，再检出当前开发分支；迁移后是普通独立仓库，不再依赖旧 linked worktree 的绝对路径。
 - 迁移审计发现 `/private/tmp/bible-ket-christian-context-pilot` 再次缺少 52 个 tracked 文件，同时保留 1 个已批准的 `README.md` 修改。新仓库按精确 HEAD 恢复全部 300 个 tracked 文件，只保留并补充已批准的文档修改；没有把意外缺失误记为产品删除。
