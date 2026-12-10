@@ -1,6 +1,51 @@
 # 当前状态
 
-更新时间：2026-07-23
+更新时间：2026-07-28
+
+## 2026-07-28｜挑战规则、就近“下一题”与依赖补丁已发布为 Sites Version 21
+
+- 已从精确源码提交 `c1d06825655ba4923f97b2d8681c01309bb522a0` 保存并公开部署 Sites Version 21：<https://bible-word-quest-ket.yeshubiao2017.chatgpt.site>。站点保持 `public`；Version 1–20 全部保留，没有覆盖或删除历史版本。
+- Version 21 把此前只在 Cloudflare Preview 验证的首轮挑战开放规则和就近“下一题”布局纳入 Sites：`640px` 起按钮位于绿色正确选项右侧，手机宽度位于该选项下方；四个中文选项文字继续保持真正居中。
+- 同一版本包含已验证的依赖安全补丁：Next.js／`eslint-config-next` `16.2.12`、React 三件套 `19.2.8`、PostCSS `8.5.23`、`@cloudflare/vite-plugin` `1.47.0`、Wrangler `4.114.0` 和 `fast-uri` `3.1.4`。
+- 发布构建完整成功；线上主地址返回 HTTP 200，加载的哈希资源包含 `quiz-option-row--with-next` 与 `quiz-next-button--inline`。真实浏览器在 375×667 和 768×1024 下均无横向溢出，页面控制台没有应用 error。
+- 本次只更新 Sites，没有重新部署独立 Cloudflare Workers、切换其正式流量或修改任何 D1 schema。正式 Workers、挑战 Preview 与 Sites 仍是三条独立运行线；完整边界见 `docs/handoffs/2026-07-28-sites-v21-challenge-inline-next-dependency-release.md`。
+
+## 2026-07-28｜依赖安全补丁完成验证（随后随 Sites V21 发布）
+
+- 已按独立安全切片升级 `next`／`eslint-config-next` 至 `16.2.12`，React 三件套至 `19.2.8`，PostCSS 至 `8.5.23`，`@cloudflare/vite-plugin` 至 `1.47.0`，Wrangler 至 `4.114.0`，并在父依赖允许范围内更新 `fast-uri` 至 `3.1.4`。`package.json` 与 lockfile 审查未发现批准范围外的直接依赖变化、异常删除或 peer dependency 冲突。
+- 完整 `npm audit` 从迁移时的 17 个 high package nodes 降至 11 个，critical 为 0；`--omit=dev` 只剩 `next` 与其 optional `sharp@0.34.5` 形成的同一条 high 链，`--omit=dev --omit=optional` 为 0。ESLint／brace 工具链仍需等待兼容的非 major 修复；未运行 `npm audit fix --force`，也未接受 audit 建议的异常 Next 降级。
+- Cloudflare 工具链的 Miniflare 已使用嵌套 `sharp@0.35.2`；Next 的 optional 范围 `^0.34.5` 不接受 `0.35.x`，因此保留 `sharp@0.34.5`，没有进行越界 override。Sites bundle 中的 `react-server-dom-webpack` 为 `19.2.8`，且未打入 `sharp`、`fast-uri`、`.node` 或 `.wasm` 文件。
+- 机械质量门通过：应用测试 129 项（126 pass、3 个按设计 skip）、lint、typecheck、Sites build、Cloudflare build 和 `git diff --check`。构建只有既有的大 chunk／动态路由分类提示，以及沙箱阻止 Wrangler 把 debug log 写到工作区外的提示；两个构建均完整产出并以 0 退出。
+- 补充来源门中，Python 测试为 21 pass、6 个 official PDF fixture skip；`test:full-source` 的 2 项和 `test:selection-source` 的 1 项只因当前活跃仓库未提供私有文件 `data/derived/private/cambridge-a2-2025-entries.json` 而未通过，其余断言全部通过。未从旧备份复制或改写私有来源文件。
+- 本地生产构建在 375×667 与 768×1024 下均无横向溢出；真实完成档案创建，并进入 80 题测评第 1 题和第 1 关词义题，页面控制台 0 error/warn。本机预览未连接 D1，云端不可用提示按设计出现，学习流程保持可用。
+- 该安全切片完成时没有修改业务代码、D1 schema、Cloudflare 流量、公开地址或历史 Sites Version，也没有保存、上传或部署新版本。随后在用户单独确认发布后，精确提交 `c1d0682` 被保存并公开部署为 Sites Version 21；独立 Cloudflare Workers 和 D1 仍未改变。实施与原始验收边界见 `docs/plans/2026-07-28-dependency-security-slice.md`。
+
+## 2026-07-28｜核心仓库迁移到长期项目路径
+
+- 当前唯一活跃 Git 仓库已迁移为独立 checkout：`/Users/yebill/Desktop/AI 项目/Ester_English_study`。
+- 当前分支保持 `codex/christian-context-pilot`，迁移基线 HEAD 保持 `a25401b89c602520578b7e83b472a8f28b9e19df`；`origin` 继续指向 `git@github.com:yeshubiao2017-source/bible-word-quest-ket.git`，`upstream` 继续指向 `https://github.com/kiku-jw/bible-quiz-kids.git`。
+- 新仓库从旧 Git common repository 完整复制对象、11 个本地分支和 `sites-v8-stable` tag，再检出当前开发分支；迁移后是普通独立仓库，不再依赖旧 linked worktree 的绝对路径。
+- 迁移审计发现 `/private/tmp/bible-ket-christian-context-pilot` 再次缺少 52 个 tracked 文件，同时保留 1 个已批准的 `README.md` 修改。新仓库按精确 HEAD 恢复全部 300 个 tracked 文件，只保留并补充已批准的文档修改；没有把意外缺失误记为产品删除。
+- 迁移前的 linked worktree、旧 Git common repository 和项目入口仓库暂不删除、不清理，作为可恢复备份与路径指针保留；后续开发和发布只能从新路径进行。
+- 本次只迁移本地 Git 仓库和路径记录，没有修改代码、D1 schema、Cloudflare 流量、公开地址或任何历史 Sites Version。
+- Git 机械核验：新仓库 `git fsck --full` 通过；分支、tag、HEAD、remotes、300 个 tracked 文件和关键 Cloudflare／应用文件均已核对。
+- 新路径质量门通过：应用测试 129 项（126 pass、3 个按设计 skip）、lint、typecheck、production build 和 `git diff --check`。
+- `npm ci` 成功，但当前 registry 审计报告 17 个 high severity 依赖项，与 2026-07-23 的 0 vulnerabilities 历史基线不同。本次迁移未自动升级或强制修复依赖，需在独立依赖安全任务中评估锁文件变化和回归风险。
+
+## 2026-07-26｜首轮挑战开放与就近“下一题”Cloudflare Preview
+
+- 一关全部词第一次完成时，正确率达到 92% 即直接开放最终挑战；第 1 关的 25 题对应至少答对 23 题。
+- 如果第一次低于 23 / 25，以后不再要求某一整轮必须答对 23 题；改为本关至少 80% 的词达到既有完全掌握状态。第 1 关对应至少 20 / 25 个完全掌握词，达到后可从关卡地图或练习结果页进入最终挑战。
+- 既有完全掌握字段和排行榜计算保持兼容，但它只作为首次未达线后的补救条件。本轮没有修改 D1 schema、儿童档案、80 题测评或历史 Sites Version。
+- 最终挑战按当前词语进度从弱到强抽题：本关首轮错词优先，其后优先选择同等进度下练习次数更多、较容易出错的词。23 / 25 达线时，两道错词都会进入 8 题最终挑战。
+- 词义题作答后，“下一题”只保留一处：`640px` 起显示在绿色正确选项右侧，手机宽度显示在该选项正下方；底部反馈栏只显示正确／错误结果。排序题作答后仍保留可访问的继续按钮，Enter／Space 快捷键逻辑未改变。
+- 四个中文选项文字已改为水平居中；左侧数字和右侧正确／错误状态图标使用等宽网格位置，未作答时也保留透明占位，因此文字不会因状态图标出现而左右跳动。
+- 自动验证通过：应用测试 129 / 129、lint、typecheck、Sites build 和 `git diff --check`。本地生产页面在 375×667 与 768×1024 下均无横向溢出；iPad 布局中正确选项与按钮同高并列，手机布局中按钮紧贴正确选项下方；页面控制台 0 error/warn。
+- 精确内容提交 `c8533931d00b28b8f4f541180a1a24796a5aecbc` 已推送到 GitHub `origin/codex/christian-context-pilot`，并用 `wrangler versions upload` 上传为不接管正式流量的 Cloudflare Worker Preview：<https://challenge-test-bible-word-quest-ket.yeshubiao2017.workers.dev>。正式 Workers 地址和 Sites Version 10–20 均未替换、覆盖或删除。
+- Preview Worker Version ID 为 `02dc069d-7ca0-458b-98d2-4879550c5235`。Preview 线上首页可正常加载；`GET /api/cloud/leaderboard` 返回 `200`；375×667 下无横向溢出，页面自身没有 console error/warn。
+- Preview 与正式 Workers 共用独立 Cloudflare D1 `bible-word-quest-ket-db`，并非隔离测试数据库；在 Preview 创建的测试档案属于真实云端记录。Preview 与正式地址是不同浏览器 origin，本机 `localStorage` 不会自动互通。
+- 当前跨设备能力只支持单向交接：旧设备先等待“已保存到本机和云端”并停止作答，新设备再使用恢复码读取完整快照。客户端启动时会自动上传本机快照，服务端不合并并发快照，因此暂不支持两台设备同时答题或安全地频繁来回切换。
+- 2026-07-26 收尾审计发现当前 checkout 的 `.git` 链接和 204 个 tracked 文件已从磁盘消失，但分支提交、Git worktree 登记和 `origin/codex/christian-context-pilot` 跟踪引用仍指向 `ca1df296b97e628cf44eb86f1ecffd9887df9f7b`。已从该精确提交恢复 Git 链接与全部缺失 tracked 文件；没有删除依赖、构建产物、历史 worktree 或临时文件。实施与验收定义见 `docs/plans/2026-07-26-first-pass-challenge-and-inline-next.md`。
 
 ## 2026-07-23｜档案永久删除与独立 Cloudflare Workers 已公开发布
 
@@ -222,9 +267,9 @@
 - 保留上游 MIT `LICENSE`。
 - 创建 `feature/ket-bible-mvp` 分支。
 - 使用 pixi 固定 Node.js 22 环境并完成 `npm ci`。
-- 升级到当前稳定版 Next.js 16.2.10，并保留 React 19.2.0。
+- 当前依赖安全基线为 Next.js 16.2.12 与 React 19.2.8。
 - 使用 Next.js 16 官方 flat config 接入 `core-web-vitals` 与 TypeScript ESLint 规则。
-- 将直接和传递 PostCSS 统一到 8.5.17，依赖审计为 0 个漏洞。
+- 将直接和传递 PostCSS 统一到 8.5.23；当前完整审计的剩余项另见顶部 2026-07-28 依赖安全记录。
 - 上游生产构建可以生成静态页面，并会真实执行 TypeScript 检查。
 - 使用 pixi 查询并固定兼容 Node.js 22 的 `tsx` 4.23.0，新增统一 TypeScript 测试入口。
 - 从已验证原型逐字段迁移 12 个 A2/KET 词、3 个 B1/PET 挑战词和一段故事听力；内容对象及嵌套数组/对象均已冻结。
@@ -268,15 +313,17 @@
 
 ## 已修复的上游问题
 
-- lint：已安装兼容的 ESLint 9.39.5，以及与 Next.js 同版的 `eslint-config-next` 16.2.10；`eslint . --max-warnings=0` 为 0 errors、0 warnings。ESLint 10.7.0 与当前配置内的 `eslint-plugin-react` 实测不兼容，因此使用 npm registry 中最新的 ESLint 9 稳定版。
+- lint：已安装兼容的 ESLint 9.39.5，以及与 Next.js 同版的 `eslint-config-next` 16.2.12；`eslint . --max-warnings=0` 为 0 errors、0 warnings。ESLint 10 与当前配置内的插件仍存在兼容边界，因此没有为消除 audit 工具链提示而进行 major 升级。
 - TypeScript：已删除 `typescript.ignoreBuildErrors`，新增 `typecheck: tsc --noEmit`；`next build` 输出确认执行 `Running TypeScript`。
-- 安全审计：Next.js 从 16.0.10 升级到 npm registry 当前稳定版 16.2.10；PostCSS 固定并覆盖为 8.5.17，消除原有 1 high 和 1 moderate 漏洞。
+- 安全审计：Next.js 当前为 16.2.12，PostCSS 固定并覆盖为 8.5.23；完整审计剩余 ESLint／brace 工具链和 Next optional `sharp` 链，生产必需依赖在排除 optional 后为 0 个 high／critical。
 
-## 当前任务
+## 2026-07-12｜当时的本地正式分支与后续验收项（历史记录）
 
-`feature/ket-bible-mvp` 的正式本地服务为 `http://localhost:3000/`；它已完成本轮 HTTP 与真实浏览器最小交互验收。候选 worktree 与 `http://localhost:3001/` 保留作开发对照，不作为正式交付地址。
+以下内容是 2026-07-12 的阶段记录，不代表当前源码、测评题量或公开部署终态。
 
-250词内容、官方词表映射和覆盖审计已实施，但仍不得表述为完整 Cambridge 官方词表覆盖。完整 50 题端到端浏览器长流程、测评完成后练习/挑战路径，以及 iPad 视口复验仍可作为下一轮的扩展验收，不应把它们写成已完成的浏览器事实。
+当时 `feature/ket-bible-mvp` 的正式本地服务为 `http://localhost:3000/`，并已完成该阶段的 HTTP 与真实浏览器最小交互验收；候选 worktree 与 `http://localhost:3001/` 仅作为开发对照，不是稳定交付地址。
+
+当时已实施 250 词内容、官方词表映射和覆盖审计，但仍不得表述为完整 Cambridge 官方词表覆盖。完整 50 题端到端浏览器长流程、测评完成后练习／挑战路径和 iPad 视口复验在该阶段仍属于后续验收项。
 
 ## 验证记录
 

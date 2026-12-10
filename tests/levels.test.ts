@@ -49,6 +49,8 @@ test("round and challenge thresholds follow the approved percentages", async () 
     passedChallenge,
     practiceQuestionCount,
     requiredChallengeCorrect,
+    requiredMasteredForChallenge,
+    requiredPracticeCorrect,
   } = await loadLevels();
 
   assert.equal(MASTERED_AT, 2);
@@ -69,18 +71,50 @@ test("round and challenge thresholds follow the approved percentages", async () 
   assert.equal(requiredChallengeCorrect(2), 2);
   assert.equal(requiredChallengeCorrect(8), 7);
   assert.equal(requiredChallengeCorrect(15), 12);
+  assert.equal(requiredPracticeCorrect(25), 23);
+  assert.equal(requiredPracticeCorrect(30), 28);
+  assert.equal(requiredMasteredForChallenge(25), 20);
+  assert.equal(requiredMasteredForChallenge(30), 24);
   assert.equal(passedChallenge(7, 8), true);
   assert.equal(passedChallenge(6, 8), false);
   assert.equal(
-    canOpenChallenge({ seen: 5, mastered: 4, total: 5 }),
+    canOpenChallenge({
+      seen: 25,
+      firstPassAttempts: 25,
+      firstPassCorrect: 23,
+      mastered: 0,
+      total: 25,
+    }),
     true,
   );
   assert.equal(
-    canOpenChallenge({ seen: 4, mastered: 4, total: 5 }),
+    canOpenChallenge({
+      seen: 25,
+      firstPassAttempts: 25,
+      firstPassCorrect: 22,
+      mastered: 0,
+      total: 25,
+    }),
     false,
   );
   assert.equal(
-    canOpenChallenge({ seen: 5, mastered: 3, total: 5 }),
+    canOpenChallenge({
+      seen: 25,
+      firstPassAttempts: 0,
+      firstPassCorrect: 0,
+      mastered: 20,
+      total: 25,
+    }),
+    true,
+  );
+  assert.equal(
+    canOpenChallenge({
+      seen: 25,
+      firstPassAttempts: 0,
+      firstPassCorrect: 0,
+      mastered: 19,
+      total: 25,
+    }),
     false,
   );
 });
@@ -106,9 +140,37 @@ test("practice and challenge prioritize weak words without duplicates", async ()
   const challenge = buildChallengeWordIds(wordIds, profile, () => 0.5);
   assert.equal(challenge.length, 2);
   assert.equal(new Set(challenge).size, 2);
-  assert.equal(challenge[0], "a2-e");
+  assert.equal(challenge[0], "a2-b");
+  assert.equal(challenge[1], "a2-e");
   assert.deepEqual(profile, snapshot);
   assert.deepEqual(wordIds, ["a2-a", "a2-b", "a2-c", "a2-d", "a2-e"]);
+});
+
+test("a 23-of-25 first pass sends every wrong word and the weakest words into challenge", async () => {
+  const { buildChallengeWordIds } = await loadLevels();
+  const wordIds = Array.from({ length: 25 }, (_, index) => `a2-word-${index + 1}`);
+  const profile = profileWithMeaningProgress(
+    Object.fromEntries(
+      wordIds.map((wordId, index) => [
+        wordId,
+        index < 2
+          ? { mastery: 0, attempts: 1, nextReviewAt: "2026-07-26" }
+          : index === 2
+            ? { mastery: 1, attempts: 3, nextReviewAt: "2026-07-26" }
+            : { mastery: 1, attempts: 1, nextReviewAt: "2026-07-26" },
+      ]),
+    ),
+  );
+
+  const challenge = buildChallengeWordIds(wordIds, profile, () => 0.5);
+
+  assert.equal(challenge.length, 8);
+  assert.equal(new Set(challenge).size, 8);
+  assert.deepEqual(challenge.slice(0, 3), [
+    "a2-word-1",
+    "a2-word-2",
+    "a2-word-3",
+  ]);
 });
 
 test("practice covers every card in a full level", async () => {
@@ -165,6 +227,8 @@ test("level rules reject malformed counts and duplicate word ids", async () => {
     challengeQuestionCount,
     passedChallenge,
     practiceQuestionCount,
+    requiredMasteredForChallenge,
+    requiredPracticeCorrect,
   } = await loadLevels();
   const profile = profileWithMeaningProgress({});
 
@@ -177,9 +241,24 @@ test("level rules reject malformed counts and duplicate word ids", async () => {
       () => challengeQuestionCount(count),
       hasMessage("INVALID_LEVEL_WORD_COUNT"),
     );
+    assert.throws(
+      () => requiredPracticeCorrect(count),
+      hasMessage("INVALID_LEVEL_WORD_COUNT"),
+    );
+    assert.throws(
+      () => requiredMasteredForChallenge(count),
+      hasMessage("INVALID_LEVEL_WORD_COUNT"),
+    );
   }
   assert.throws(
-    () => canOpenChallenge({ seen: 6, mastered: 4, total: 5 }),
+    () =>
+      canOpenChallenge({
+        seen: 26,
+        firstPassAttempts: 25,
+        firstPassCorrect: 23,
+        mastered: 0,
+        total: 25,
+      }),
     hasMessage("INVALID_CHALLENGE_PROGRESS"),
   );
   assert.throws(

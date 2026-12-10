@@ -6,9 +6,14 @@ import {
 import type { ChildProfile, TrackProgress } from "./progress";
 
 export const MASTERED_AT = 2;
+export const CHALLENGE_READY_AT = 1;
+const PRACTICE_CHALLENGE_RATE = 0.92;
+const FALLBACK_MASTERY_RATE = 0.8;
 
 type ChallengeProgress = Readonly<{
   seen: number;
+  firstPassAttempts: number;
+  firstPassCorrect: number;
   mastered: number;
   total: number;
 }>;
@@ -85,8 +90,43 @@ function prioritizedIds(
     .map(({ wordId }) => wordId);
 }
 
+function challengePrioritizedIds(
+  wordIds: readonly string[],
+  profile: ChildProfile,
+  rng: () => number,
+): string[] {
+  return wordIds
+    .map((wordId) => ({
+      wordId,
+      progress: meaningProgress(profile, wordId),
+      tieBreaker: randomValue(rng),
+    }))
+    .sort((left, right) => {
+      if (left.progress.mastery !== right.progress.mastery) {
+        return left.progress.mastery - right.progress.mastery;
+      }
+      if (left.progress.attempts !== right.progress.attempts) {
+        return right.progress.attempts - left.progress.attempts;
+      }
+      const leftDate = left.progress.nextReviewAt ?? "9999-12-31";
+      const rightDate = right.progress.nextReviewAt ?? "9999-12-31";
+      const dateOrder = leftDate.localeCompare(rightDate);
+      if (dateOrder !== 0) return dateOrder;
+      return left.tieBreaker - right.tieBreaker;
+    })
+    .map(({ wordId }) => wordId);
+}
+
 export function practiceQuestionCount(total: number): number {
   return requirePositiveInteger(total);
+}
+
+export function requiredPracticeCorrect(total: number): number {
+  return Math.ceil(requirePositiveInteger(total) * PRACTICE_CHALLENGE_RATE);
+}
+
+export function requiredMasteredForChallenge(total: number): number {
+  return Math.ceil(requirePositiveInteger(total) * FALLBACK_MASTERY_RATE);
 }
 
 export function challengeQuestionCount(total: number): number {
@@ -115,6 +155,8 @@ export function passedChallenge(
 
 export function canOpenChallenge({
   seen,
+  firstPassAttempts,
+  firstPassCorrect,
   mastered,
   total,
 }: ChallengeProgress): boolean {
@@ -124,13 +166,54 @@ export function canOpenChallenge({
     !Number.isSafeInteger(seen) ||
     seen < 0 ||
     seen > total ||
+    !Number.isSafeInteger(firstPassAttempts) ||
+    firstPassAttempts < 0 ||
+    firstPassAttempts > seen ||
+    !Number.isSafeInteger(firstPassCorrect) ||
+    firstPassCorrect < 0 ||
+    firstPassCorrect > firstPassAttempts ||
     !Number.isSafeInteger(mastered) ||
     mastered < 0 ||
     mastered > seen
   ) {
     throw new Error("INVALID_CHALLENGE_PROGRESS");
   }
-  return seen === total && mastered / total >= 0.7;
+  if (seen !== total) return false;
+  const firstPassQualified =
+    firstPassAttempts === total &&
+    firstPassCorrect >= requiredPracticeCorrect(total);
+  const fallbackQualified =
+    mastered >= requiredMasteredForChallenge(total);
+  return firstPassQualified || fallbackQualified;
+}
+
+export function canProfileOpenChallenge(
+  levelWordIds: readonly string[],
+  profile: ChildProfile,
+): boolean {
+  validateWordIds(levelWordIds);
+  const progress = levelWordIds.map((wordId) =>
+    meaningProgress(profile, wordId),
+  );
+  const seen = progress.filter((word) => word.attempts > 0).length;
+  const firstPassAttempts = progress.filter(
+    (word) => word.attempts === 1,
+  ).length;
+  const firstPassCorrect = progress.filter(
+    (word) =>
+      word.attempts === 1 &&
+      word.mastery >= CHALLENGE_READY_AT,
+  ).length;
+  const mastered = progress.filter(
+    (word) => word.mastery >= MASTERED_AT,
+  ).length;
+  return canOpenChallenge({
+    seen,
+    firstPassAttempts,
+    firstPassCorrect,
+    mastered,
+    total: levelWordIds.length,
+  });
 }
 
 export function buildPracticeWordIds(
@@ -154,15 +237,9 @@ export function buildChallengeWordIds(
 ): readonly string[] {
   validateWordIds(levelWordIds);
   const count = challengeQuestionCount(levelWordIds.length);
-  const weakCount = Math.ceil(count / 2);
-  const prioritized = prioritizedIds(levelWordIds, profile, rng);
-  const weak = prioritized.slice(0, weakCount);
-  const remaining = prioritizedIds(
-    levelWordIds.filter((wordId) => !weak.includes(wordId)),
-    profile,
-    rng,
-  ).slice(0, count - weak.length);
-  return Object.freeze([...weak, ...remaining]);
+  return Object.freeze(
+    challengePrioritizedIds(levelWordIds, profile, rng).slice(0, count),
+  );
 }
 
 export function resolveQuestionIds<T extends CardVariant>(

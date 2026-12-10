@@ -18,6 +18,7 @@ import {
 import {
   buildChallengeWordIds,
   buildPracticeWordIds,
+  canProfileOpenChallenge,
   passedChallenge,
   resolveQuestionIds,
 } from "../../lib/learning/levels";
@@ -1137,6 +1138,13 @@ export function BibleQuiz() {
     const challengeMessage = screen.passed
       ? "挑战成功，获得皇冠！"
       : "挑战还差一点，错词已加入复习。";
+    const resultLevel = LEVELS[screen.levelId - 1];
+    const canEnterChallenge =
+      !screen.challenge &&
+      !screen.review &&
+      profile !== null &&
+      resultLevel !== undefined &&
+      canProfileOpenChallenge(resultLevel.wordIds, profile);
     content = (
       <div className="mx-auto w-full max-w-xl space-y-5 p-6 text-center">
         <div className="rounded-3xl border-2 border-emerald-200 bg-white p-7 shadow-[0_6px_0_#a7f3d0]">
@@ -1150,9 +1158,22 @@ export function BibleQuiz() {
             {screen.score} / {screen.total} 题正确
           </p>
         </div>
+        {canEnterChallenge ? (
+          <button
+            type="button"
+            className="min-h-12 w-full rounded-2xl border-2 border-emerald-700 bg-emerald-600 px-5 py-3 font-extrabold text-white"
+            onClick={() => beginRound(screen.levelId, true)}
+          >
+            进入最终挑战
+          </button>
+        ) : null}
         <button
           type="button"
-          className="min-h-12 w-full rounded-2xl border-2 border-emerald-700 bg-emerald-600 px-5 py-3 font-extrabold text-white"
+          className={`min-h-12 w-full rounded-2xl border-2 px-5 py-3 font-extrabold ${
+            canEnterChallenge
+              ? "border-slate-300 bg-white text-slate-800"
+              : "border-emerald-700 bg-emerald-600 text-white"
+          }`}
           onClick={() =>
             setScreen(screen.review ? { kind: "admin-review" } : { kind: "home" })
           }

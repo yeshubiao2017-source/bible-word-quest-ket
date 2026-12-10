@@ -215,6 +215,15 @@ test("question card keeps Bible context first and submits a Chinese choice immed
     idleChoices.map((element) => element.props["data-state"]),
     ["idle", "idle", "idle", "idle"],
   );
+  const centeredChoiceLabels = elements(beforeTree).filter(
+    (element) => typeof element.props["data-answer-label"] === "string",
+  );
+  assert.equal(centeredChoiceLabels.length, 4);
+  assert.ok(
+    centeredChoiceLabels.every((element) =>
+      String(element.props.className).includes("text-center"),
+    ),
+  );
   const contextSpeak = elements(beforeTree).find(
     (element) => element.props["aria-label"] === "朗读情境句",
   );
@@ -323,6 +332,21 @@ test("question card keeps Bible context first and submits a Chinese choice immed
     (element) => element.props["aria-label"] === "下一题",
   );
   assert.ok(next);
+  const correctAnswerRow = elements(afterTree).find(
+    (element) => element.props["data-answer-row"] === meaning.correctAnswer,
+  );
+  assert.ok(correctAnswerRow);
+  assert.ok(
+    elements(correctAnswerRow.props.children as ReactNode).some(
+      (element) => element.props["aria-label"] === "下一题",
+    ),
+  );
+  assert.equal(
+    elements(feedback.props.children as ReactNode).some(
+      (element) => element.props["aria-label"] === "下一题",
+    ),
+    false,
+  );
 
   const correctTree = LearningQuestionCard({
     ...baseProps,
@@ -334,7 +358,7 @@ test("question card keeps Bible context first and submits a Chinese choice immed
     (element) => element.props["data-answer"] === meaning.correctAnswer,
   );
   assert.equal(correctSelected?.props["data-state"], "correct");
-  assert.equal(correctSelected?.props["aria-checked"], true);
+  assert.equal(correctSelected?.props["aria-pressed"], true);
   const answeredWordSpeak = elements(afterTree).find(
     (element) => element.props["aria-label"] === "朗读单词",
   );
@@ -401,6 +425,20 @@ test("question card keeps Bible context first and submits a Chinese choice immed
   assert.ok(orderingWordSpeak);
   (orderingWordSpeak.props.onClick as () => void)();
   assert.equal(contextSpoken, ordering.targetWord);
+  const answeredOrderingTree = LearningQuestionCard({
+    ...baseProps,
+    question: ordering,
+    mode: "spelling",
+    answered: true,
+    correct: true,
+    selectedAnswer: ordering.correctAnswer,
+    selectedTileIndexes: ordering.tiles.map((_: string, index: number) => index),
+  });
+  assert.ok(
+    elements(answeredOrderingTree).some(
+      (element) => element.props["aria-label"] === "下一题",
+    ),
+  );
 });
 
 test("placement result exposes eighty-question mastery, confidence, and five-band scores", async () => {
@@ -486,6 +524,54 @@ test("placement result exposes eighty-question mastery, confidence, and five-ban
   assert.equal(levelStatusFor(LEVELS[1], profile), "challenge");
   assert.equal(levelStatusFor(LEVELS[2], profile), "learning");
   assert.equal(levelStatusFor(LEVELS[3], profile), "locked");
+
+  const firstPassProgress = {
+    meaning: { mastery: 1, attempts: 1, nextReviewAt: "2026-07-20" },
+    listening: { mastery: 0, attempts: 0, nextReviewAt: null },
+    phonics: { mastery: 0, attempts: 0, nextReviewAt: null },
+    spelling: { mastery: 0, attempts: 0, nextReviewAt: null },
+  } as const;
+  const twentyThreeCorrectProfile = {
+    ...base,
+    unlockedThrough: 2,
+    progress: Object.fromEntries(
+      LEVELS[1].wordIds.map((wordId: string, index: number) => [
+        wordId,
+        index < 23
+          ? firstPassProgress
+          : {
+              ...firstPassProgress,
+              meaning: { ...firstPassProgress.meaning, mastery: 0 as const },
+            },
+      ]),
+    ),
+  } as const;
+  assert.equal(
+    levelStatusFor(LEVELS[1], twentyThreeCorrectProfile),
+    "challenge",
+  );
+
+  const masteredFallbackProfile = {
+    ...base,
+    unlockedThrough: 2,
+    progress: Object.fromEntries(
+      LEVELS[1].wordIds.map((wordId: string, index: number) => [
+        wordId,
+        {
+          ...firstPassProgress,
+          meaning: {
+            ...firstPassProgress.meaning,
+            mastery: (index < 20 ? 2 : 0) as 0 | 2,
+            attempts: 2,
+          },
+        },
+      ]),
+    ),
+  } as const;
+  assert.equal(
+    levelStatusFor(LEVELS[1], masteredFallbackProfile),
+    "challenge",
+  );
 });
 
 test("placement break marks each twenty-question boundary without giving an early level", async () => {
